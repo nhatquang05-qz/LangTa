@@ -1,5 +1,12 @@
 # Quyết định kỹ thuật
 
+## Gameplay Experience Overhaul & Large World HD Foundation
+
+- **Chuyển định hướng mỹ thuật từ Pixel Art sang High-Resolution Stylized 2D (Non-Pixel Art):** Tắt hoàn toàn `pixelArt`, `roundPixels` và `image-rendering: pixelated`, chuyển sang `Phaser.AUTO` với `antialias: true`, `LINEAR` filtering và tách biệt kích thước ô logic (`32px`) với độ phân giải texture HD (`64px/tile` trên chunk; ảnh nguồn `128px–2048px`).
+- **Chunk-based Rendering (`ChunkManager.ts`) cho bản đồ lớn `256×256` / `512×512`:** Chia địa hình thành các chunk `16×16` ô (`1024×1024px` mỗi chunk), chỉ render & gắn các chunk trong camera viewport + 1 chunk đệm, áp dụng LRU eviction (`maxCachedChunks = 40`) và spatial indexing cho vật thể tự nhiên để tránh vượt giới hạn `MAX_TEXTURE_SIZE` WebGL và giữ bộ nhớ texture ổn định dù mở rộng bản đồ.
+- **Đặt `256×256` làm bản đồ mặc định, giữ tương thích tuyệt đối với file lưu cũ:** Benchmark thực tế xác nhận `256×256` tạo thế giới trong `~167–229ms`, mô phỏng `~0.01–0.04ms/tick` và A* `< 1ms`; mọi bản đồ đã lưu trước đó giữ nguyên kích thước gốc khi tải lại.
+- **Thời gian gameplay cố định `1×` và bảo vệ hàng hóa khi điều khiển NPC trực tiếp:** Gỡ bỏ mọi tua nhanh `2×`/`5×`/`10×`, tự chuẩn hóa save cũ có `gameSpeed !== 1` về `1×`, và từ chối ngắt lệnh NPC đang `TRANSPORTING` khi click di chuyển trực tiếp để bảo toàn 100% hàng hóa vật lý.
+
 ## Mega Milestone (Phase 7.1 – 9.2)
 
 - **Mạng điện toàn làng làm gameplay abstraction (Phase 7.2):** Sử dụng cân bằng phát/cầu toàn làng theo mức ưu tiên công trình thay vì kéo dây từng ô, giúp giữ hiệu năng và độ rõ ràng gameplay ở mức MVP.

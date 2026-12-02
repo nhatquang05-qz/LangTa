@@ -1,5 +1,13 @@
 # Lịch sử thay đổi
 
+## 2026-12-03 · Gameplay Experience Overhaul & Large World HD Foundation
+
+- **Fullscreen Gameplay & HUD Redesign:** Chuyển layout chơi game sang toàn màn hình `100vw × 100vh` (`overflow: hidden`), thêm nút Fullscreen API thực sự, bố trí HUD nổi theo 4 cạnh với tối đa 1 drawer mở cùng lúc, Contextual Inspector góc dưới trái, thanh thu phóng hiển thị `%` + Minimap thu gọn góc dưới phải, và ẩn công cụ Dev sau Developer Mode.
+- **Direct NPC Interaction & Camera Overhaul:** Thêm `directMoveSelectedVillager` (click NPC → click ô đất đi được để di chuyển A*, bảo toàn hàng hóa khi `TRANSPORTING`, có vòng tròn đích động) và hỗ trợ kéo chuột trái (`left-mouse drag`, ngưỡng `6px` chống click nhầm) song song chuột giữa & WASD.
+- **Chunk-based HD 2D Rendering & Large World:** Triển khai `ChunkManager.ts` (chunk `16×16` ở độ phân giải HD `64px/tile`, camera viewport culling, spatial indexing, incremental chunk dirtying, LRU eviction, lọc `LINEAR`, chồng mép `+0.5px`), nâng cấp `landscape.ts` vẽ địa hình liền mạch không viền ô, tối ưu `Minimap.tsx` `O(MINIMAP_PX²)`, chuyển `config.ts` sang `Phaser.AUTO` (`pixelArt: false`, `antialias: true`, `roundPixels: false`), mở rộng bản đồ mặc định lên **`256×256`** (`[128, 256, 512]`, validator `32..1024`) và nâng cấp `assetManifest.ts` theo quy chuẩn HD Stylized 2D (PNG/WebP/Atlas).
+- **Fixed Game Time (`1×`):** Gỡ toàn bộ nút/phím tắt `2×`/`5×`/`10×`, khóa tốc độ gameplay cố định `1×` và tự chuẩn hóa save cũ về `1×` khi tải lại (`snapshot.ts`).
+- **Kiểm thử & Tài liệu:** Thêm `tests/simulation/overhaul.test.mjs` (Fixed Time + benchmark `128×128`/`256×256`/`512×512`) và 8 tài liệu mới gồm `docs/art/ART_DIRECTION.md`, `docs/art/ASSET_SPECIFICATIONS.md`, `docs/WORLD_SCALABILITY.md`, `docs/CAMERA_CONTROLS.md`, `docs/HUD_LAYOUT.md`, `docs/FIXED_TIME_POLICY.md`, `docs/GAMEPLAY_EXPERIENCE_OVERHAUL.md`, `docs/GAMEPLAY_OVERHAUL_PROGRESS.md`.
+
 ## 2026-12-03 · v0.1.0-beta.1 (Phase 10 & Phase 11)
 
 - **Phase 10.1–10.5:** Thêm hệ thống Social & Friends, Tham quan làng chỉ đọc (`PublicVillageSnapshot`), Server-Authoritative Online Economy & Marketplace nguyên tử (escrow, chống race condition mua trùng hàng cuối, hoàn trả khi hủy), Thương nhân NPC cục bộ chống arbitrage, Hợp tác xã, Sự kiện UTC, Bảng xếp hạng xác minh, Thông báo, Góp ý Beta và SQL migration `002_online_social.sql`.

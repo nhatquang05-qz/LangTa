@@ -123,8 +123,8 @@ import {
   formatVillagerError,
 } from './placementMessages.ts'
 
-export const testSizes = [32, 48, 64]
-export const defaultSize = startingScenario.world.width
+export const testSizes = [128, 256, 512]
+export const defaultSize = 256
 export const defaultSeed = 'song-hong'
 
 const pathCache = new PathCache(navigationConfig.maxPathCacheEntries)
@@ -159,6 +159,9 @@ interface ViewState {
   devMode: boolean
   graphicsQuality: GraphicsQuality
   difficulty: DifficultyPreset
+  destinationMarker: { tile: TilePosition; expiresAt: number } | null
+  closeAllPanels: () => void
+  directMoveSelectedVillager: (tile: TilePosition) => void
   currentWorldId: string
   currentWorldName: string
   saveRevision: number
@@ -375,7 +378,7 @@ export const useGameView = create<ViewState>((set, get) => ({
   ...generate(defaultSeed, defaultSize),
   ready: false,
   gridVisible: false,
-  spawnVisible: true,
+  spawnVisible: false,
   objectsVisible: true,
   minimapVisible: true,
   buildMenuOpen: false,
@@ -393,6 +396,64 @@ export const useGameView = create<ViewState>((set, get) => ({
   devMode: false,
   graphicsQuality: 'high',
   difficulty: 'normal',
+  destinationMarker: null,
+  closeAllPanels: () =>
+    set({
+      buildMenuOpen: false,
+      villagerPanelOpen: false,
+      jobPanelOpen: false,
+      inventoryPanelOpen: false,
+      economyPanelOpen: false,
+      populationPanelOpen: false,
+      progressionPanelOpen: false,
+      cultureWeatherPanelOpen: false,
+      saveAccountPanelOpen: false,
+      communityPanelOpen: false,
+      guidePanelOpen: false,
+    }),
+  directMoveSelectedVillager: (tile) => {
+    const { village, selection } = get()
+    if (!village || selection?.kind !== 'villager') return
+    const villager = village.villagers[selection.villagerId]
+    if (!villager) return
+    // Protect active cargo transport from unsafe interruption
+    if (villager.state === 'TRANSPORTING') {
+      set({
+        actionFeedback: `${villager.fullName} đang vận chuyển hàng, không thể gián đoạn giữa đường.`,
+      })
+      return
+    }
+    let workingState = village
+    if (villager.currentJobId) {
+      const unassigned = unassignVillagerFromJob(
+        workingState,
+        villager.id,
+        'Manual direct movement command',
+      )
+      if (unassigned.ok) workingState = unassigned.state
+    }
+    const moveRes = requestMoveToTile(
+      workingState,
+      villager.id,
+      tile,
+      catalogs,
+      'HIGH',
+      navigationConfig,
+      villagerTraits,
+      pathCache,
+    )
+    if (!moveRes.result.ok) {
+      set({
+        actionFeedback: `Không thể đi tới ô (${tile.x}, ${tile.y}): vị trí bị chặn hoặc không tiếp cận được.`,
+      })
+      return
+    }
+    set({
+      village: moveRes.state,
+      destinationMarker: { tile, expiresAt: performance.now() + 1800 },
+      actionFeedback: `${villager.fullName} đang di chuyển tới (${tile.x}, ${tile.y}).`,
+    })
+  },
   currentWorldId: 'local_default_world',
   currentWorldName: 'Làng Sông Hồng',
   saveRevision: 0,
@@ -419,26 +480,162 @@ export const useGameView = create<ViewState>((set, get) => ({
           actionFeedback: '',
         }
       }
-      return { buildMenuOpen: nextOpen }
+      return nextOpen
+        ? {
+            buildMenuOpen: true,
+            villagerPanelOpen: false,
+            jobPanelOpen: false,
+            inventoryPanelOpen: false,
+            economyPanelOpen: false,
+            populationPanelOpen: false,
+            progressionPanelOpen: false,
+            cultureWeatherPanelOpen: false,
+            saveAccountPanelOpen: false,
+            communityPanelOpen: false,
+            guidePanelOpen: false,
+          }
+        : { buildMenuOpen: false }
     }),
   toggleVillagerPanel: () =>
-    set((s) => ({ villagerPanelOpen: !s.villagerPanelOpen })),
-  toggleJobPanel: () => set((s) => ({ jobPanelOpen: !s.jobPanelOpen })),
+    set((s) => ({
+      buildMenuOpen: false,
+      villagerPanelOpen: !s.villagerPanelOpen,
+      jobPanelOpen: false,
+      inventoryPanelOpen: false,
+      economyPanelOpen: false,
+      populationPanelOpen: false,
+      progressionPanelOpen: false,
+      cultureWeatherPanelOpen: false,
+      saveAccountPanelOpen: false,
+      communityPanelOpen: false,
+      guidePanelOpen: false,
+    })),
+  toggleJobPanel: () =>
+    set((s) => ({
+      buildMenuOpen: false,
+      villagerPanelOpen: false,
+      jobPanelOpen: !s.jobPanelOpen,
+      inventoryPanelOpen: false,
+      economyPanelOpen: false,
+      populationPanelOpen: false,
+      progressionPanelOpen: false,
+      cultureWeatherPanelOpen: false,
+      saveAccountPanelOpen: false,
+      communityPanelOpen: false,
+      guidePanelOpen: false,
+    })),
   toggleInventoryPanel: () =>
-    set((s) => ({ inventoryPanelOpen: !s.inventoryPanelOpen })),
+    set((s) => ({
+      buildMenuOpen: false,
+      villagerPanelOpen: false,
+      jobPanelOpen: false,
+      inventoryPanelOpen: !s.inventoryPanelOpen,
+      economyPanelOpen: false,
+      populationPanelOpen: false,
+      progressionPanelOpen: false,
+      cultureWeatherPanelOpen: false,
+      saveAccountPanelOpen: false,
+      communityPanelOpen: false,
+      guidePanelOpen: false,
+    })),
   toggleEconomyPanel: () =>
-    set((s) => ({ economyPanelOpen: !s.economyPanelOpen })),
+    set((s) => ({
+      buildMenuOpen: false,
+      villagerPanelOpen: false,
+      jobPanelOpen: false,
+      inventoryPanelOpen: false,
+      economyPanelOpen: !s.economyPanelOpen,
+      populationPanelOpen: false,
+      progressionPanelOpen: false,
+      cultureWeatherPanelOpen: false,
+      saveAccountPanelOpen: false,
+      communityPanelOpen: false,
+      guidePanelOpen: false,
+    })),
   togglePopulationPanel: () =>
-    set((s) => ({ populationPanelOpen: !s.populationPanelOpen })),
+    set((s) => ({
+      buildMenuOpen: false,
+      villagerPanelOpen: false,
+      jobPanelOpen: false,
+      inventoryPanelOpen: false,
+      economyPanelOpen: false,
+      populationPanelOpen: !s.populationPanelOpen,
+      progressionPanelOpen: false,
+      cultureWeatherPanelOpen: false,
+      saveAccountPanelOpen: false,
+      communityPanelOpen: false,
+      guidePanelOpen: false,
+    })),
   toggleProgressionPanel: () =>
-    set((s) => ({ progressionPanelOpen: !s.progressionPanelOpen })),
+    set((s) => ({
+      buildMenuOpen: false,
+      villagerPanelOpen: false,
+      jobPanelOpen: false,
+      inventoryPanelOpen: false,
+      economyPanelOpen: false,
+      populationPanelOpen: false,
+      progressionPanelOpen: !s.progressionPanelOpen,
+      cultureWeatherPanelOpen: false,
+      saveAccountPanelOpen: false,
+      communityPanelOpen: false,
+      guidePanelOpen: false,
+    })),
   toggleCultureWeatherPanel: () =>
-    set((s) => ({ cultureWeatherPanelOpen: !s.cultureWeatherPanelOpen })),
+    set((s) => ({
+      buildMenuOpen: false,
+      villagerPanelOpen: false,
+      jobPanelOpen: false,
+      inventoryPanelOpen: false,
+      economyPanelOpen: false,
+      populationPanelOpen: false,
+      progressionPanelOpen: false,
+      cultureWeatherPanelOpen: !s.cultureWeatherPanelOpen,
+      saveAccountPanelOpen: false,
+      communityPanelOpen: false,
+      guidePanelOpen: false,
+    })),
   toggleSaveAccountPanel: () =>
-    set((s) => ({ saveAccountPanelOpen: !s.saveAccountPanelOpen })),
+    set((s) => ({
+      buildMenuOpen: false,
+      villagerPanelOpen: false,
+      jobPanelOpen: false,
+      inventoryPanelOpen: false,
+      economyPanelOpen: false,
+      populationPanelOpen: false,
+      progressionPanelOpen: false,
+      cultureWeatherPanelOpen: false,
+      saveAccountPanelOpen: !s.saveAccountPanelOpen,
+      communityPanelOpen: false,
+      guidePanelOpen: false,
+    })),
   toggleCommunityPanel: () =>
-    set((s) => ({ communityPanelOpen: !s.communityPanelOpen })),
-  toggleGuidePanel: () => set((s) => ({ guidePanelOpen: !s.guidePanelOpen })),
+    set((s) => ({
+      buildMenuOpen: false,
+      villagerPanelOpen: false,
+      jobPanelOpen: false,
+      inventoryPanelOpen: false,
+      economyPanelOpen: false,
+      populationPanelOpen: false,
+      progressionPanelOpen: false,
+      cultureWeatherPanelOpen: false,
+      saveAccountPanelOpen: false,
+      communityPanelOpen: !s.communityPanelOpen,
+      guidePanelOpen: false,
+    })),
+  toggleGuidePanel: () =>
+    set((s) => ({
+      buildMenuOpen: false,
+      villagerPanelOpen: false,
+      jobPanelOpen: false,
+      inventoryPanelOpen: false,
+      economyPanelOpen: false,
+      populationPanelOpen: false,
+      progressionPanelOpen: false,
+      cultureWeatherPanelOpen: false,
+      saveAccountPanelOpen: false,
+      communityPanelOpen: false,
+      guidePanelOpen: !s.guidePanelOpen,
+    })),
   openMainMenu: () => set({ mainMenuOpen: true }),
   closeMainMenu: () => set({ mainMenuOpen: false }),
   setDevMode: (devMode) => set({ devMode }),
@@ -1267,10 +1464,13 @@ export const useGameView = create<ViewState>((set, get) => ({
         'Đã hủy công trường và hoàn trả nguyên liệu chưa sử dụng.',
     })
   },
-  setSpeed: (speed) => {
+  setSpeed: () => {
+    // Fixed Game Time policy: simulation speed is locked to 1x in gameplay
     const { village } = get()
     if (!village) return
-    set({ village: setGameSpeed(village, speed, constructionConfig) })
+    if (village.gameSpeed !== 1) {
+      set({ village: setGameSpeed(village, 1, constructionConfig) })
+    }
   },
   togglePause: () => {
     const { village } = get()

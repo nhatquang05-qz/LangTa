@@ -1,12 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { catalogs, regionsCatalog, registry } from '@langta/game-data'
-import { GAME_VERSION, type RegionId } from '@langta/shared'
-import { validateBuildingPlacement } from '@langta/simulation'
+import type { RegionId } from '@langta/shared'
+import {
+  getAverageHappiness,
+  getResourceBalance,
+  validateBuildingPlacement,
+} from '@langta/simulation'
 import { PhaserGame } from './game/PhaserGame'
 import { useGameView, testSizes, defaultSeed, defaultSize } from './game/bridge'
 import { formatPlacementErrors } from './game/placementMessages'
-import { ResourceHud } from './components/ResourceHud'
-import { TimeControls } from './components/TimeControls'
 import { BuildMenu } from './components/BuildMenu'
 import { BuildingInspector } from './components/BuildingInspector'
 import { VillagerInspector } from './components/VillagerInspector'
@@ -21,22 +23,40 @@ import { SaveAccountPanel } from './components/SaveAccountPanel'
 import { CommunityPanel } from './components/CommunityPanel'
 import { GuidePanel } from './components/GuidePanel'
 import { MainMenuModal } from './components/MainMenuModal'
-import { ConstructionPanel } from './components/ConstructionPanel'
-import { CameraControls } from './components/CameraControls'
 import { Minimap } from './components/Minimap'
 import { TileInspector } from './components/TileInspector'
 import './App.css'
+
+const SEASON_LABELS: Record<string, string> = {
+  spring: 'Xuân',
+  summer: 'Hạ',
+  autumn: 'Thu',
+  winter: 'Đông',
+}
+
+const WEATHER_ICONS: Record<string, string> = {
+  sunny: '☀️',
+  cloudy: '⛅',
+  light_rain: '🌦️',
+  heavy_rain: '🌧️',
+  thunderstorm: '⛈️',
+  fog: '🌫️',
+  heatwave: '🔥',
+  cold_spell: '❄️',
+  drought: '🌵',
+  storm: '🌀',
+}
 
 export default function App() {
   const ready = useGameView((s) => s.ready)
   const world = useGameView((s) => s.world)
   const village = useGameView((s) => s.village)
-  const stats = useGameView((s) => s.stats)
-  const durationMs = useGameView((s) => s.durationMs)
-  const error = useGameView((s) => s.error)
+  const currentWorldName = useGameView((s) => s.currentWorldName)
+  const saveStatus = useGameView((s) => s.saveStatus)
+  const authUser = useGameView((s) => s.authUser)
+  const devMode = useGameView((s) => s.devMode)
   const gridVisible = useGameView((s) => s.gridVisible)
   const spawnVisible = useGameView((s) => s.spawnVisible)
-  const objectsVisible = useGameView((s) => s.objectsVisible)
   const minimapVisible = useGameView((s) => s.minimapVisible)
   const buildMenuOpen = useGameView((s) => s.buildMenuOpen)
   const villagerPanelOpen = useGameView((s) => s.villagerPanelOpen)
@@ -49,26 +69,23 @@ export default function App() {
   const saveAccountPanelOpen = useGameView((s) => s.saveAccountPanelOpen)
   const communityPanelOpen = useGameView((s) => s.communityPanelOpen)
   const guidePanelOpen = useGameView((s) => s.guidePanelOpen)
-  const currentWorldName = useGameView((s) => s.currentWorldName)
   const inputMode = useGameView((s) => s.inputMode)
   const activeBuildId = useGameView((s) => s.activeBuildId)
   const previewRotation = useGameView((s) => s.previewRotation)
   const hoveredTile = useGameView((s) => s.hoveredTile)
   const selection = useGameView((s) => s.selection)
   const demolishConfirmId = useGameView((s) => s.demolishConfirmId)
-  const moveTargetVillagerId = useGameView((s) => s.moveTargetVillagerId)
   const debugNavGrid = useGameView((s) => s.debugNavGrid)
   const debugPaths = useGameView((s) => s.debugPaths)
-  const debugAccessPoints = useGameView((s) => s.debugAccessPoints)
-  const lastPathStats = useGameView((s) => s.lastPathStats)
   const actionFeedback = useGameView((s) => s.actionFeedback)
+  const zoom = useGameView((s) => s.zoom)
+  const cameraActions = useGameView((s) => s.cameraActions)
 
   const toggleGrid = useGameView((s) => s.toggleGrid)
   const toggleSpawn = useGameView((s) => s.toggleSpawn)
-  const toggleObjects = useGameView((s) => s.toggleObjects)
+  const toggleMinimap = useGameView((s) => s.toggleMinimap)
   const toggleDebugNavGrid = useGameView((s) => s.toggleDebugNavGrid)
   const toggleDebugPaths = useGameView((s) => s.toggleDebugPaths)
-  const toggleDebugAccessPoints = useGameView((s) => s.toggleDebugAccessPoints)
   const toggleBuildMenu = useGameView((s) => s.toggleBuildMenu)
   const toggleVillagerPanel = useGameView((s) => s.toggleVillagerPanel)
   const toggleJobPanel = useGameView((s) => s.toggleJobPanel)
@@ -82,20 +99,66 @@ export default function App() {
   const toggleSaveAccountPanel = useGameView((s) => s.toggleSaveAccountPanel)
   const toggleCommunityPanel = useGameView((s) => s.toggleCommunityPanel)
   const toggleGuidePanel = useGameView((s) => s.toggleGuidePanel)
-  const openMainMenu = useGameView((s) => s.openMainMenu)
   const toggleDemolishMode = useGameView((s) => s.toggleDemolishMode)
+  const openMainMenu = useGameView((s) => s.openMainMenu)
+  const closeAllPanels = useGameView((s) => s.closeAllPanels)
   const rotatePreview = useGameView((s) => s.rotatePreview)
   const cancelAction = useGameView((s) => s.cancelAction)
   const requestDemolish = useGameView((s) => s.requestDemolish)
   const confirmDemolish = useGameView((s) => s.confirmDemolish)
   const generate = useGameView((s) => s.generate)
 
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const [inspectorCollapsed, setInspectorCollapsed] = useState(false)
   const [seed, setSeed] = useState(defaultSeed)
   const [size, setSize] = useState(defaultSize)
   const [regionId, setRegionId] = useState<RegionId>('bac_bo')
 
-  const percentage = (n: number) =>
-    ((n / (stats?.tiles || 1)) * 100).toFixed(1) + '%'
+  useEffect(() => {
+    const onFsChange = () =>
+      setIsFullscreen(Boolean(document.fullscreenElement))
+    document.addEventListener('fullscreenchange', onFsChange)
+    return () => document.removeEventListener('fullscreenchange', onFsChange)
+  }, [])
+
+  // Escape closes active drawer cleanly if in default mode
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        const st = useGameView.getState()
+        if (st.inputMode === 'default') {
+          st.closeAllPanels()
+        }
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
+  const toggleFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen()
+      } else {
+        await document.exitFullscreen()
+      }
+    } catch {
+      // Browser may block fullscreen if not triggered by direct gesture
+    }
+  }
+
+  const anyPanelOpen =
+    buildMenuOpen ||
+    villagerPanelOpen ||
+    jobPanelOpen ||
+    inventoryPanelOpen ||
+    economyPanelOpen ||
+    populationPanelOpen ||
+    progressionPanelOpen ||
+    cultureWeatherPanelOpen ||
+    saveAccountPanelOpen ||
+    communityPanelOpen ||
+    guidePanelOpen
 
   const livePreviewError =
     inputMode === 'build' && activeBuildId && hoveredTile && village
@@ -119,280 +182,326 @@ export default function App() {
     ? registry.buildings.get(demolishTarget.definitionId)
     : null
 
+  const pop = village ? Object.keys(village.villagers).length : 0
+  const avgHappiness = village ? Math.round(getAverageHappiness(village)) : 0
+  const cal = village?.calendar
+  const weather = village?.weather
+
+  const essentialResources = village
+    ? [
+        {
+          id: 'wood',
+          label: 'Gỗ',
+          val: getResourceBalance(village.resources, 'wood'),
+        },
+        {
+          id: 'stone',
+          label: 'Đá',
+          val: getResourceBalance(village.resources, 'stone'),
+        },
+        {
+          id: 'bamboo',
+          label: 'Tre',
+          val: getResourceBalance(village.resources, 'bamboo'),
+        },
+        {
+          id: 'rice',
+          label: 'Gạo',
+          val: getResourceBalance(village.resources, 'rice'),
+        },
+        {
+          id: 'water',
+          label: 'Nước',
+          val: getResourceBalance(village.resources, 'water'),
+        },
+        {
+          id: 'cooked_meal',
+          label: 'Thức ăn',
+          val:
+            getResourceBalance(village.resources, 'cooked_meal') +
+            getResourceBalance(village.resources, 'rice'),
+        },
+        {
+          id: 'coin',
+          label: 'Xu',
+          val: getResourceBalance(village.resources, 'coin'),
+        },
+      ]
+    : []
+
   return (
-    <>
-      <header>
-        <div className="brand">
-          <span aria-hidden="true">❖</span> Làng Ta · {currentWorldName}
+    <div className="game-viewport">
+      {/* Fullscreen Phaser Canvas Background */}
+      <div className="canvas-backdrop">
+        <PhaserGame />
+      </div>
+
+      {/* Edge-Distributed Overlay HUD */}
+      <div className="hud-layer">
+        {/* TOP-LEFT: Village Identity, Level, EXP, Pop/Housing, Happiness */}
+        <div className="hud-card hud-top-left" aria-label="Thông tin làng">
+          <div className="hud-village-title">
+            <strong>❖ {currentWorldName}</strong>
+            <span className="hud-badge">Cấp {village?.villageLevel ?? 1}</span>
+            <span
+              role="status"
+              className="hud-ready-dot"
+              title={ready ? 'Đã vào làng' : 'Đang tải'}
+            >
+              <i className={ready ? 'ready' : ''} />
+              <span className="sr-only">
+                {ready ? 'Đã vào làng' : 'Đang tải làng'}
+              </span>
+            </span>
+          </div>
+          <div className="hud-metrics-row">
+            <span>EXP {village?.progression.experience.current ?? 0}</span>
+            <span>
+              Dân {pop}/{village?.housingCapacity ?? 0}
+            </span>
+            <span>Hạnh phúc {avgHappiness}</span>
+          </div>
         </div>
-        <div className="switches">
-          <button type="button" className="header-btn" onClick={openMainMenu}>
-            Menu chính
-          </button>
-          <small>{GAME_VERSION}</small>
+
+        {/* TOP-CENTER: Compact Essential Resources (click to open Inventory) */}
+        <div
+          className="hud-card hud-top-center"
+          aria-label="Tài nguyên thiết yếu"
+        >
+          {essentialResources.map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              className="res-pill"
+              title={`Xem chi tiết ${r.label} trong Kho chứa`}
+              onClick={toggleInventoryPanel}
+            >
+              <span className="res-label">{r.label}</span>
+              <strong>{r.val}</strong>
+            </button>
+          ))}
         </div>
-      </header>
-      <MainMenuModal />
-      <ResourceHud />
-      <main>
-        <div className="title-row">
-          <h1>Bản đồ làng</h1>
-          <TimeControls />
-          <span role="status" className="status">
-            <i className={ready ? 'ready' : ''} />
-            {ready ? 'Đã vào làng' : 'Đang tải làng'}
+
+        {/* TOP-RIGHT: Fixed-Time Clock, Season, Weather, Save, Connection, Fullscreen, Menu (NO speed controls!) */}
+        <div
+          className="hud-card hud-top-right"
+          aria-label="Thời gian và trạng thái"
+        >
+          {cal && weather && (
+            <span className="hud-clock" data-testid="game-clock">
+              Ngày {cal.day}/{cal.month} N{cal.year} ·{' '}
+              {String(cal.hour).padStart(2, '0')}:
+              {String(cal.minute).padStart(2, '0')} ·{' '}
+              {SEASON_LABELS[weather.season] ?? weather.season}{' '}
+              {WEATHER_ICONS[weather.currentWeather] ?? '☀️'}{' '}
+              {weather.temperatureC}°C
+            </span>
+          )}
+          <span className="hud-sub-meta">
+            {saveStatus} · {authUser ? authUser.username : 'Cục bộ'}
           </span>
+          <div className="hud-top-actions">
+            <button
+              type="button"
+              className="icon-chip"
+              title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+              aria-label="Toàn màn hình"
+              onClick={toggleFullscreen}
+            >
+              {isFullscreen ? '🗗' : '⛶'}
+            </button>
+            <button type="button" className="icon-chip" onClick={openMainMenu}>
+              Menu chính
+            </button>
+          </div>
         </div>
-        <div className="workspace">
-          <section className="map">
-            <PhaserGame />
-            {(inputMode === 'build' ||
-              inputMode === 'demolish' ||
-              inputMode === 'move_target' ||
-              actionFeedback ||
-              demolishTarget) && (
-              <div className="mode-banner" role="status">
-                {inputMode === 'move_target' && moveTargetVillagerId && (
-                  <div className="mode-row">
-                    <span>
-                      <strong>Chế độ di chuyển (Dev):</strong> Chọn ô/công trình
-                      đích cho{' '}
-                      {village?.villagers[moveTargetVillagerId]?.fullName ??
-                        moveTargetVillagerId}
-                    </span>
-                    <button type="button" onClick={cancelAction}>
-                      Hủy (Esc)
-                    </button>
-                  </div>
-                )}
-                {inputMode === 'build' && activeBuildId && (
-                  <div className="mode-row">
-                    <span>
-                      <strong>Chế độ xây:</strong>{' '}
-                      {registry.buildings.get(activeBuildId)?.name} (xoay{' '}
-                      {previewRotation}°)
-                    </span>
-                    <div className="switches">
-                      <button type="button" onClick={rotatePreview}>
-                        Xoay (R)
-                      </button>
-                      <button type="button" onClick={cancelAction}>
-                        Hủy (Esc)
-                      </button>
-                    </div>
-                  </div>
-                )}
-                {inputMode === 'demolish' && (
-                  <div className="mode-row">
-                    <span>
-                      <strong>Chế độ phá dỡ:</strong> Chọn công trình cần phá
-                      trên bản đồ.
-                    </span>
-                    <button type="button" onClick={cancelAction}>
-                      Thoát (Esc)
-                    </button>
-                  </div>
-                )}
-                {demolishTarget && demolishDef && (
-                  <div className="mode-row confirm-inline">
-                    <span>
-                      Phá dỡ <strong>{demolishDef.name}</strong> tại (
-                      {demolishTarget.x}, {demolishTarget.y})? (Không hoàn tài
-                      nguyên)
-                    </span>
-                    <div className="switches">
-                      <button
-                        type="button"
-                        className="danger-btn"
-                        onClick={confirmDemolish}
-                      >
-                        Xác nhận phá
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => requestDemolish(null)}
-                      >
-                        Hủy
-                      </button>
-                    </div>
-                  </div>
-                )}
-                {livePreviewError && (
-                  <p className="mode-error">{livePreviewError}</p>
-                )}
-                {!livePreviewError && actionFeedback && (
-                  <p className="mode-feedback">{actionFeedback}</p>
-                )}
-              </div>
-            )}
-            <footer>
-              <div className="switches">
-                <button
-                  type="button"
-                  aria-pressed={buildMenuOpen}
-                  onClick={toggleBuildMenu}
-                >
-                  Xây dựng (B)
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={villagerPanelOpen}
-                  onClick={toggleVillagerPanel}
-                >
-                  Dân làng (
-                  {village ? Object.keys(village.villagers).length : 0})
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={jobPanelOpen}
-                  onClick={toggleJobPanel}
-                >
-                  Công việc (
-                  {village
-                    ? Object.values(village.jobs).filter(
-                        (j) =>
-                          j.status === 'PENDING' ||
-                          j.status === 'ACTIVE' ||
-                          j.status === 'PAUSED' ||
-                          j.status === 'BLOCKED',
-                      ).length
-                    : 0}
-                  )
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={inventoryPanelOpen}
-                  onClick={toggleInventoryPanel}
-                >
-                  Kho chứa
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={economyPanelOpen}
-                  onClick={toggleEconomyPanel}
-                >
-                  Kinh tế & Vận chuyển
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={populationPanelOpen}
-                  onClick={togglePopulationPanel}
-                >
-                  Đời sống & Dân số
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={progressionPanelOpen}
-                  onClick={toggleProgressionPanel}
-                >
-                  Phát triển & CN (Cấp {village?.villageLevel ?? 1})
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={cultureWeatherPanelOpen}
-                  onClick={toggleCultureWeatherPanel}
-                >
-                  Văn hóa & Thời tiết
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={saveAccountPanelOpen}
-                  onClick={toggleSaveAccountPanel}
-                >
-                  Lưu & Tài khoản
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={communityPanelOpen}
-                  onClick={toggleCommunityPanel}
-                >
-                  Giao thương & Cộng đồng
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={guidePanelOpen}
-                  onClick={toggleGuidePanel}
-                >
-                  Hướng dẫn & Sổ tay
-                </button>
-                <button
-                  type="button"
-                  className={inputMode === 'demolish' ? 'danger-active' : ''}
-                  aria-pressed={inputMode === 'demolish'}
-                  onClick={toggleDemolishMode}
-                >
-                  Phá dỡ (X)
-                </button>
-              </div>
-              <div className="switches">
-                <button
-                  type="button"
-                  aria-pressed={gridVisible}
-                  onClick={toggleGrid}
-                >
-                  {gridVisible ? 'Ẩn lưới' : 'Hiện lưới'}
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={spawnVisible}
-                  onClick={toggleSpawn}
-                >
-                  Vùng khởi đầu
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={objectsVisible}
-                  onClick={toggleObjects}
-                >
-                  Vật thể
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={debugNavGrid}
-                  onClick={toggleDebugNavGrid}
-                >
-                  Lưới tìm đường
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={debugPaths}
-                  onClick={toggleDebugPaths}
-                >
-                  Đường đi
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={debugAccessPoints}
-                  onClick={toggleDebugAccessPoints}
-                >
-                  Điểm tiếp cận
-                </button>
-              </div>
-            </footer>
-            {(debugNavGrid || debugPaths || debugAccessPoints) && village && (
-              <div className="mode-banner" aria-label="Thống kê tìm đường">
-                <div className="mode-row">
-                  <span>
-                    <strong>Nav Rev:</strong> {village.navigation.revision} ·{' '}
-                    <strong>Hàng đợi:</strong> {village.pathQueue.length}
-                    {lastPathStats && (
-                      <>
-                        {' '}
-                        · <strong>Độ dài:</strong> {lastPathStats.pathLength} ·{' '}
-                        <strong>Chi phí:</strong>{' '}
-                        {lastPathStats.totalCost.toFixed(1)} ·{' '}
-                        <strong>Nút duyệt:</strong> {lastPathStats.visitedNodes}{' '}
-                        · <strong>Thời gian:</strong>{' '}
-                        {lastPathStats.durationMs.toFixed(2)} ms ·{' '}
-                        <strong>Repath:</strong> {lastPathStats.repathCount}
-                      </>
-                    )}
-                  </span>
+
+        {/* TOP-CENTER MODE / FEEDBACK BANNER */}
+        {(inputMode === 'build' ||
+          inputMode === 'demolish' ||
+          actionFeedback ||
+          demolishTarget) && (
+          <div className="hud-banner" role="status">
+            {inputMode === 'build' && activeBuildId && (
+              <div className="mode-row">
+                <span>
+                  <strong>Xây dựng:</strong>{' '}
+                  {registry.buildings.get(activeBuildId)?.name} (
+                  {previewRotation}°)
+                </span>
+                <div className="switches">
+                  <button type="button" onClick={rotatePreview}>
+                    Xoay (R)
+                  </button>
+                  <button type="button" onClick={cancelAction}>
+                    Hủy (Esc)
+                  </button>
                 </div>
               </div>
             )}
-          </section>
-          <aside>
+            {inputMode === 'demolish' && (
+              <div className="mode-row">
+                <span>
+                  <strong>Phá dỡ:</strong> Chọn công trình trên bản đồ
+                </span>
+                <button type="button" onClick={cancelAction}>
+                  Thoát (Esc)
+                </button>
+              </div>
+            )}
+            {demolishTarget && demolishDef && (
+              <div className="mode-row">
+                <span>
+                  Phá dỡ <strong>{demolishDef.name}</strong>?
+                </span>
+                <div className="switches">
+                  <button
+                    type="button"
+                    className="danger-btn"
+                    onClick={confirmDemolish}
+                  >
+                    Xác nhận
+                  </button>
+                  <button type="button" onClick={() => requestDemolish(null)}>
+                    Hủy
+                  </button>
+                </div>
+              </div>
+            )}
+            {livePreviewError && (
+              <p className="mode-error">{livePreviewError}</p>
+            )}
+            {!livePreviewError && actionFeedback && (
+              <p className="mode-feedback">{actionFeedback}</p>
+            )}
+          </div>
+        )}
+
+        {/* LEFT-SIDE ICON RAIL */}
+        <nav
+          className="hud-rail hud-left-rail"
+          aria-label="Công cụ quản lý làng"
+        >
+          <button
+            type="button"
+            className="rail-btn"
+            aria-pressed={buildMenuOpen}
+            title="Xây dựng (B)"
+            onClick={toggleBuildMenu}
+          >
+            🏗️<span>Xây</span>
+          </button>
+          <button
+            type="button"
+            className="rail-btn"
+            aria-pressed={villagerPanelOpen}
+            title="Dân cư"
+            onClick={toggleVillagerPanel}
+          >
+            👥<span>Dân</span>
+          </button>
+          <button
+            type="button"
+            className="rail-btn"
+            aria-pressed={jobPanelOpen}
+            title="Công việc"
+            onClick={toggleJobPanel}
+          >
+            ⚒️<span>Việc</span>
+          </button>
+          <button
+            type="button"
+            className="rail-btn"
+            aria-pressed={inventoryPanelOpen}
+            title="Kho chứa"
+            onClick={toggleInventoryPanel}
+          >
+            📦<span>Kho</span>
+          </button>
+          <button
+            type="button"
+            className="rail-btn"
+            aria-pressed={economyPanelOpen}
+            title="Nông nghiệp, Chăn nuôi & Sản xuất"
+            onClick={toggleEconomyPanel}
+          >
+            🌾<span>Kinh tế</span>
+          </button>
+          <button
+            type="button"
+            className="rail-btn"
+            aria-pressed={progressionPanelOpen}
+            title="Phát triển, Nâng cấp & Công nghệ"
+            onClick={toggleProgressionPanel}
+          >
+            🔬<span>Phát triển</span>
+          </button>
+          <button
+            type="button"
+            className={`rail-btn ${inputMode === 'demolish' ? 'danger-active' : ''}`}
+            aria-pressed={inputMode === 'demolish'}
+            title="Phá dỡ (X)"
+            onClick={toggleDemolishMode}
+          >
+            🪓<span>Phá dỡ</span>
+          </button>
+        </nav>
+
+        {/* RIGHT-SIDE ICON RAIL */}
+        <nav
+          className="hud-rail hud-right-rail"
+          aria-label="Cộng đồng và tiện ích"
+        >
+          <button
+            type="button"
+            className="rail-btn"
+            aria-pressed={guidePanelOpen}
+            title="Hướng dẫn, Nhiệm vụ & Sổ tay"
+            onClick={toggleGuidePanel}
+          >
+            📖<span>Sổ tay</span>
+          </button>
+          <button
+            type="button"
+            className="rail-btn"
+            aria-pressed={communityPanelOpen}
+            title="Thương nhân NPC & Cộng đồng Online"
+            onClick={toggleCommunityPanel}
+          >
+            🤝<span>Chợ</span>
+          </button>
+          <button
+            type="button"
+            className="rail-btn"
+            aria-pressed={cultureWeatherPanelOpen}
+            title="Văn hóa, Lễ hội & Thời tiết"
+            onClick={toggleCultureWeatherPanel}
+          >
+            🏮<span>Văn hóa</span>
+          </button>
+          <button
+            type="button"
+            className="rail-btn"
+            aria-pressed={populationPanelOpen}
+            title="Đời sống, Nhu cầu & Nhập cư"
+            onClick={togglePopulationPanel}
+          >
+            🏠<span>Đời sống</span>
+          </button>
+          <button
+            type="button"
+            className="rail-btn"
+            aria-pressed={saveAccountPanelOpen}
+            title="Lưu game & Tài khoản"
+            onClick={toggleSaveAccountPanel}
+          >
+            💾<span>Lưu</span>
+          </button>
+        </nav>
+
+        {/* FLOATING SINGLE MANAGEMENT DRAWER (Closed by default) */}
+        {anyPanelOpen && (
+          <aside className="hud-drawer" aria-label="Bảng quản lý">
             <BuildMenu />
             <VillagerPanel />
             <JobManagementPanel />
@@ -404,107 +513,183 @@ export default function App() {
             <SaveAccountPanel />
             <CommunityPanel />
             <GuidePanel />
-            {selection?.kind === 'villager' ? (
-              <VillagerInspector />
-            ) : selection?.kind === 'building' ? (
-              <BuildingInspector />
-            ) : (
-              <TileInspector />
+            <div style={{ textAlign: 'right', marginTop: '0.25rem' }}>
+              <button
+                type="button"
+                className="ghost-btn"
+                onClick={closeAllPanels}
+              >
+                Đóng bảng (Esc)
+              </button>
+            </div>
+          </aside>
+        )}
+
+        {/* BOTTOM-LEFT: Contextual Inspector (only when entity selected) */}
+        {selection && (
+          <div
+            className="hud-card hud-bottom-left"
+            aria-label="Thanh kiểm tra ngữ cảnh"
+          >
+            <div className="inspector-toggle-bar">
+              <span className="hint">
+                {selection.kind === 'villager'
+                  ? 'Dân làng · Nhấp ô trống để di chuyển trực tiếp'
+                  : selection.kind === 'building'
+                    ? 'Công trình đang chọn'
+                    : 'Ô địa hình'}
+              </span>
+              <button
+                type="button"
+                className="ghost-btn"
+                onClick={() => setInspectorCollapsed((v) => !v)}
+              >
+                {inspectorCollapsed ? 'Mở rộng' : 'Thu gọn'}
+              </button>
+            </div>
+            {!inspectorCollapsed && (
+              <div className="hud-inspector-scroll">
+                {selection.kind === 'villager' ? (
+                  <VillagerInspector />
+                ) : selection.kind === 'building' ? (
+                  <BuildingInspector />
+                ) : (
+                  <TileInspector />
+                )}
+              </div>
             )}
-            <ConstructionPanel />
-            <CameraControls />
-            {minimapVisible && <Minimap />}
-            <section>
-              <h2>Tạo thế giới</h2>
+          </div>
+        )}
+
+        {/* BOTTOM-RIGHT: Collapsible Minimap + Compact Zoom + Dev Mode Strip */}
+        <div className="hud-bottom-right">
+          {devMode && world && (
+            <div
+              className="hud-card dev-strip"
+              aria-label="Công cụ nhà phát triển"
+            >
+              <div className="switches">
+                <button
+                  type="button"
+                  aria-pressed={gridVisible}
+                  onClick={toggleGrid}
+                >
+                  Lưới
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={spawnVisible}
+                  onClick={toggleSpawn}
+                >
+                  Vùng đầu
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={debugNavGrid}
+                  onClick={toggleDebugNavGrid}
+                >
+                  Nav
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={debugPaths}
+                  onClick={toggleDebugPaths}
+                >
+                  Paths
+                </button>
+              </div>
               <form
+                className="dev-regen-row"
                 onSubmit={(e) => {
                   e.preventDefault()
                   generate(seed, size, regionId)
                 }}
               >
-                <label htmlFor="region">Vùng miền</label>
+                <input
+                  aria-label="Dev Seed"
+                  value={seed}
+                  onChange={(e) => setSeed(e.target.value)}
+                  style={{ width: '5.5rem' }}
+                />
                 <select
-                  id="region"
-                  value={regionId}
-                  onChange={(e) => setRegionId(e.target.value as RegionId)}
-                >
-                  {regionsCatalog.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.name}
-                    </option>
-                  ))}
-                </select>
-                <label htmlFor="seed">Seed</label>
-                <div className="seed-row">
-                  <input
-                    id="seed"
-                    value={seed}
-                    required
-                    onChange={(e) => setSeed(e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setSeed(
-                        crypto
-                          .getRandomValues(new Uint32Array(1))[0]
-                          .toString(36),
-                      )
-                    }
-                  >
-                    Ngẫu nhiên
-                  </button>
-                </div>
-                <label htmlFor="size">Kích thước bản đồ</label>
-                <select
-                  id="size"
+                  aria-label="Dev Size"
                   value={size}
                   onChange={(e) => setSize(Number(e.target.value))}
                 >
                   {testSizes.map((n) => (
                     <option key={n} value={n}>
-                      {n} × {n}
+                      {n}×{n}
                     </option>
                   ))}
                 </select>
-                <button className="primary" type="submit">
-                  Tạo bản đồ
-                </button>
+                <select
+                  aria-label="Dev Region"
+                  value={regionId}
+                  onChange={(e) => setRegionId(e.target.value as RegionId)}
+                >
+                  {regionsCatalog.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.id}
+                    </option>
+                  ))}
+                </select>
+                <button type="submit">Tạo</button>
               </form>
-              {error && <p role="alert">Tạo thất bại · {error}</p>}
-            </section>
-            {stats && world && (
-              <section>
-                <h2>Thống kê</h2>
-                <dl>
-                  <dt>Seed bản đồ</dt>
-                  <dd>{world.seed}</dd>
-                  <dt>Tổng số ô</dt>
-                  <dd>{stats.tiles}</dd>
-                  <dt>Mặt nước / rừng</dt>
-                  <dd>
-                    {percentage(stats.water)} / {percentage(stats.forest)}
-                  </dd>
-                  <dt>Đất canh tác</dt>
-                  <dd>{stats.farmable} ô</dd>
-                  <dt>Đất xây dựng</dt>
-                  <dd>{stats.buildable} ô</dd>
-                  <dt>Công trình đang có</dt>
-                  <dd>{village ? Object.keys(village.buildings).length : 0}</dd>
-                  <dt>Vật thể / nguồn tài nguyên</dt>
-                  <dd>
-                    {stats.objects} / {stats.deposits}
-                  </dd>
-                  <dt>Lần tạo gần nhất</dt>
-                  <dd>{durationMs.toFixed(1)} ms</dd>
-                  <dt>Kiểm tra bản đồ</dt>
-                  <dd>Hợp lệ · lần {world.attempt}</dd>
-                </dl>
-              </section>
-            )}
-          </aside>
+            </div>
+          )}
+
+          <div className="hud-card minimap-dock">
+            <div className="minimap-dock-bar">
+              <button
+                type="button"
+                className="icon-chip"
+                title="Thu phóng nhỏ"
+                onClick={() => cameraActions?.zoomOut()}
+              >
+                −
+              </button>
+              <span
+                className="zoom-readout"
+                aria-label="Mức thu phóng"
+                style={{
+                  fontSize: '0.76rem',
+                  fontWeight: 700,
+                  minWidth: '2.7rem',
+                  textAlign: 'center',
+                }}
+              >
+                {Math.round(zoom * 100)}%
+              </span>
+              <button
+                type="button"
+                className="icon-chip"
+                title="Phóng to"
+                onClick={() => cameraActions?.zoomIn()}
+              >
+                +
+              </button>
+              <button
+                type="button"
+                className="icon-chip"
+                title="Về trung tâm làng"
+                onClick={() => cameraActions?.focusStartingArea()}
+              >
+                ⌖
+              </button>
+              <button
+                type="button"
+                className="icon-chip"
+                onClick={toggleMinimap}
+              >
+                {minimapVisible ? 'Ẩn bản đồ' : 'Bản đồ'}
+              </button>
+            </div>
+            {minimapVisible && <Minimap />}
+          </div>
         </div>
-      </main>
-    </>
+      </div>
+
+      <MainMenuModal />
+    </div>
   )
 }

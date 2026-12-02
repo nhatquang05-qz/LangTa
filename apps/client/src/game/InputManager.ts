@@ -46,6 +46,7 @@ export class InputManager {
   private middleLast: ScreenPosition | null = null
   private middleDragging = false
   private leftDownStart: ScreenPosition | null = null
+  private leftLast: ScreenPosition | null = null
   private leftDragged = false
 
   constructor(
@@ -132,6 +133,7 @@ export class InputManager {
     this.middleLast = null
     this.middleDragging = false
     this.leftDownStart = null
+    this.leftLast = null
     this.leftDragged = false
     this.pointerScreen = null
   }
@@ -223,6 +225,7 @@ export class InputManager {
     }
     if (pointer.leftButtonDown()) {
       this.leftDownStart = point
+      this.leftLast = point
       this.leftDragged = false
     }
   }
@@ -247,13 +250,21 @@ export class InputManager {
       this.middleLast = point
     }
 
-    if (
-      this.leftDownStart &&
-      pointer.leftButtonDown() &&
-      !this.leftDragged &&
-      exceedsDragThreshold(this.leftDownStart, point, this.dragThresholdPx)
-    ) {
-      this.leftDragged = true
+    if (this.leftDownStart && pointer.leftButtonDown()) {
+      if (
+        !this.leftDragged &&
+        exceedsDragThreshold(this.leftDownStart, point, this.dragThresholdPx)
+      ) {
+        this.leftDragged = true
+      }
+      // Left-mouse drag pans camera smoothly (and prevents click/select/place on pointerup)
+      if (this.leftDragged && this.leftLast) {
+        this.callbacks.onDragDelta(
+          point.x - this.leftLast.x,
+          point.y - this.leftLast.y,
+        )
+      }
+      this.leftLast = point
     }
 
     this.callbacks.onHoverScreen(point)
@@ -271,6 +282,7 @@ export class InputManager {
     if (pointer.button === 0 && this.leftDownStart) {
       const wasDrag = this.leftDragged
       this.leftDownStart = null
+      this.leftLast = null
       this.leftDragged = false
       if (wasDrag) return
       if (this.mode === 'build') {

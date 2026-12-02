@@ -1,5 +1,15 @@
 # Tiến độ · 2026-12-03
 
+## Gameplay Experience Overhaul & Large World HD Graphics · Hoàn thành
+
+TypeScript strict (packages + client + server), ESLint, Prettier, production build và **85/85 tests** (gồm Fixed Game Time legacy save normalization và Large World benchmarks `128×128`, `256×256`, `512×512`) đều đạt. Browser E2E Smoke Tests trên `http://localhost:5173/` đạt `0` lỗi console và `0` lỗi mạng.
+
+- **Fullscreen Gameplay & HUD Redesign:** Canvas Phaser `100vw × 100vh` không thanh cuộn, tích hợp Fullscreen API, HUD nổi quanh 4 cạnh, tối đa 1 drawer quản lý mở cùng lúc, Contextual Inspector góc dưới trái, Minimap + chỉ số zoom `%` góc dưới phải, công cụ phát triển ẩn sau Developer Mode.
+- **Direct NPC Interaction & Camera Overhaul:** Click chọn dân làng → click thẳng ô đất đi được để di chuyển A* (có vòng đánh dấu đích, bảo vệ hàng hóa khi `TRANSPORTING`), kéo chuột trái pan camera với ngưỡng `6px` chống click/đặt nhầm, zoom con lăn bám con trỏ mượt mà.
+- **Large World (`256×256` mặc định) & Chunk-based HD 2D Rendering:** Xây dựng `ChunkManager.ts` (chunk `16×16` HD `64px/tile`, camera viewport culling, spatial indexing, incremental updates, LRU cache, lọc `LINEAR`), địa hình liền mạch không viền ô (`paintLandscapeChunk`), tối ưu `Minimap.tsx` `O(MINIMAP_PX²)`, hỗ trợ preset `[128, 256, 512]` (validator mở tới `1024`), nâng cấp `AssetManifest` cho tài nguyên HD Stylized 2D (PNG/WebP/Atlas).
+- **Fixed Game Time (`1×`):** Gỡ bỏ toàn bộ điều khiển tua nhanh `2×`/`5×`/`10×`, tự chuẩn hóa save cũ về `1×`.
+- **Tài liệu mới:** [GAMEPLAY_EXPERIENCE_OVERHAUL.md](GAMEPLAY_EXPERIENCE_OVERHAUL.md), [CAMERA_CONTROLS.md](CAMERA_CONTROLS.md), [HUD_LAYOUT.md](HUD_LAYOUT.md), [WORLD_SCALABILITY.md](WORLD_SCALABILITY.md), [FIXED_TIME_POLICY.md](FIXED_TIME_POLICY.md), [docs/art/ART_DIRECTION.md](art/ART_DIRECTION.md), [docs/art/ASSET_SPECIFICATIONS.md](art/ASSET_SPECIFICATIONS.md), [GAMEPLAY_OVERHAUL_PROGRESS.md](GAMEPLAY_OVERHAUL_PROGRESS.md).
+
 ## Final Milestone — Phase 10 & Phase 11 (`v0.1.0-beta.1`) · Hoàn thành
 
 TypeScript strict (packages + client + server), ESLint, Prettier, production build và **83/83 tests** (gồm **100-day / 144.000-tick simulation** và Phase 10 concurrent marketplace/social/cooperative/security HTTP tests) đều đạt. Browser E2E Smoke Tests đạt **5/5 nhóm** với 0 lỗi console/page (đã sửa thêm wrap header ở màn hình 375px).

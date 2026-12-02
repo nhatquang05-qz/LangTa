@@ -16,16 +16,9 @@ import { InputManager } from '../InputManager.ts'
 import { BuildingRenderer } from '../BuildingRenderer.ts'
 import { PathfindingDebugOverlay } from '../PathfindingDebugOverlay.ts'
 import { VillagerRenderer } from '../VillagerRenderer.ts'
-import {
-  isWithinTileBounds,
-  tileBounds,
-  worldPixelSize,
-  worldToTile,
-} from '../coordinates.ts'
-import { paintLandscape } from '../landscape'
+import { isWithinTileBounds, tileBounds, worldToTile } from '../coordinates.ts'
+import { ChunkManager } from '../ChunkManager.ts'
 import { useGameView } from '../bridge'
-
-const TEXTURE_KEY = 'generated_landscape'
 
 function sameTile(a: TilePosition | null, b: TilePosition | null): boolean {
   if (a === b) return true
@@ -50,14 +43,14 @@ export class WorldScene extends Phaser.Scene {
   private cameraController: CameraController | null = null
   private inputManager: InputManager | null = null
   private villagerRenderer: VillagerRenderer | null = null
-  private mapImage: Phaser.GameObjects.Image | null = null
+  private chunkManager: ChunkManager | null = null
   private hoverGraphics: Phaser.GameObjects.Graphics | null = null
   private selectionGraphics: Phaser.GameObjects.Graphics | null = null
+  private destinationMarkerGraphics: Phaser.GameObjects.Graphics | null = null
   private dayNightOverlay: Phaser.GameObjects.Rectangle | null = null
   private weatherGraphics: Phaser.GameObjects.Graphics | null = null
   private lastDayPhase: string | null = null
   private weatherAnimTick = 0
-  private textureSize = { width: 0, height: 0 }
   private lastReportedZoom = -1
   private lastReportedViewport: CameraViewportRect | null = null
   private lastWorldRef: WorldState | null = null
@@ -68,8 +61,6 @@ export class WorldScene extends Phaser.Scene {
   }
 
   create() {
-    this.mapImage = null
-    this.textureSize = { width: 0, height: 0 }
     this.lastReportedZoom = -1
     this.lastReportedViewport = null
     this.lastWorldRef = null
@@ -77,6 +68,7 @@ export class WorldScene extends Phaser.Scene {
 
     this.hoverGraphics = this.add.graphics().setDepth(10)
     this.selectionGraphics = this.add.graphics().setDepth(11)
+    this.destinationMarkerGraphics = this.add.graphics().setDepth(12)
     this.dayNightOverlay = this.add
       .rectangle(0, 0, this.scale.width, this.scale.height, 0x101833, 0)
       .setOrigin(0, 0)
@@ -157,6 +149,9 @@ export class WorldScene extends Phaser.Scene {
           : undefined
         if (building) {
           state.selectBuilding(building.id)
+        } else if (state.selection?.kind === 'villager') {
+          // Direct NPC Click-to-Move when a villager is already selected
+          state.directMoveSelectedVillager(tile)
         } else {
           state.selectTile(tile)
         }
@@ -209,45 +204,16 @@ export class WorldScene extends Phaser.Scene {
     input.setMode(initialState.inputMode)
     this.inputManager = input
 
+    this.chunkManager = new ChunkManager(this)
+
     const drawTerrain = (s: ReturnType<typeof useGameView.getState>) => {
-      if (!s.world) return
-      const size = worldPixelSize(s.world)
-      const needsNewTexture =
-        !this.textures.exists(TEXTURE_KEY) ||
-        this.textureSize.width !== size.width ||
-        this.textureSize.height !== size.height
-
-      let texture: Phaser.Textures.CanvasTexture
-      if (needsNewTexture) {
-        if (this.mapImage) {
-          this.mapImage.destroy()
-          this.mapImage = null
-        }
-        if (this.textures.exists(TEXTURE_KEY)) this.textures.remove(TEXTURE_KEY)
-        texture = this.textures.createCanvas(
-          TEXTURE_KEY,
-          size.width,
-          size.height,
-        )!
-        this.textureSize = size
-        this.mapImage = this.add
-          .image(0, 0, TEXTURE_KEY)
-          .setOrigin(0)
-          .setDepth(0)
-      } else {
-        texture = this.textures.get(
-          TEXTURE_KEY,
-        ) as Phaser.Textures.CanvasTexture
-      }
-
-      paintLandscape(
-        texture.context,
-        s.world,
-        s.objectsVisible,
-        s.spawnVisible,
-        s.gridVisible,
-      )
-      texture.refresh()
+      if (!s.world || !this.chunkManager) return
+      this.chunkManager.syncWorld(s.world, {
+        objectsVisible: s.objectsVisible,
+        spawnVisible: s.devMode && s.spawnVisible,
+        gridVisible: s.gridVisible || s.inputMode === 'build',
+      })
+      this.chunkManager.update(this.cameras.main)
     }
 
     const drawTileHover = (s: ReturnType<typeof useGameView.getState>) => {
@@ -439,7 +405,9 @@ export class WorldScene extends Phaser.Scene {
       } else if (
         s.gridVisible !== prev.gridVisible ||
         s.spawnVisible !== prev.spawnVisible ||
-        s.objectsVisible !== prev.objectsVisible
+        s.objectsVisible !== prev.objectsVisible ||
+        s.devMode !== prev.devMode ||
+        (s.inputMode === 'build') !== (prev.inputMode === 'build')
       ) {
         drawTerrain(s)
       }
@@ -547,15 +515,17 @@ export class WorldScene extends Phaser.Scene {
       this.inputManager = null
       this.cameraController = null
       this.villagerRenderer = null
-      this.mapImage = null
       this.hoverGraphics = null
       this.selectionGraphics = null
+      this.destinationMarkerGraphics?.destroy()
+      this.destinationMarkerGraphics = null
       this.dayNightOverlay?.destroy()
       this.dayNightOverlay = null
       this.weatherGraphics?.destroy()
       this.weatherGraphics = null
       this.lastDayPhase = null
-      if (this.textures.exists(TEXTURE_KEY)) this.textures.remove(TEXTURE_KEY)
+      this.chunkManager?.destroy()
+      this.chunkManager = null
       const view = useGameView.getState()
       view.registerCameraActions(null)
       view.setHoveredTile(null)
@@ -578,8 +548,30 @@ export class WorldScene extends Phaser.Scene {
     }
     const postStep = useGameView.getState()
     const paused = postStep.village?.paused ?? false
-    const gameSpeed = postStep.village?.gameSpeed ?? 1
-    this.villagerRenderer?.updateAnimation(delta, paused, gameSpeed)
+    this.villagerRenderer?.updateAnimation(delta, paused, 1)
+    if (this.destinationMarkerGraphics) {
+      this.destinationMarkerGraphics.clear()
+      const marker = postStep.destinationMarker
+      if (marker && postStep.world) {
+        const remaining = marker.expiresAt - performance.now()
+        if (remaining > 0) {
+          const t = 1 - remaining / 1800
+          const ts = postStep.world.tileSizePx
+          const cx = (marker.tile.x + 0.5) * ts
+          const cy = (marker.tile.y + 0.5) * ts
+          this.destinationMarkerGraphics.lineStyle(
+            2,
+            0xfff0a6,
+            Math.max(0.1, 1 - t),
+          )
+          this.destinationMarkerGraphics.strokeCircle(
+            cx,
+            cy,
+            ts * (0.25 + t * 0.45),
+          )
+        }
+      }
+    }
     if (this.weatherGraphics) {
       this.weatherGraphics.clear()
       const w = postStep.village?.weather
@@ -620,6 +612,9 @@ export class WorldScene extends Phaser.Scene {
     const controller = this.cameraController
     const input = this.inputManager
     if (!controller || !input) return
+    if (this.chunkManager && this.chunkManager.getStats().activeChunks === 0) {
+      this.chunkManager.update(this.cameras.main)
+    }
     const moved = controller.update(
       delta,
       input.getMovementVector(),
@@ -627,6 +622,7 @@ export class WorldScene extends Phaser.Scene {
     )
     if (moved) {
       this.syncCameraSnapshot()
+      this.chunkManager?.update(this.cameras.main)
       const pointer = input.getPointerScreen()
       if (pointer) {
         const world = useGameView.getState().world
@@ -656,6 +652,7 @@ export class WorldScene extends Phaser.Scene {
       this.lastReportedZoom = snapshot.zoom
       this.lastReportedViewport = snapshot.viewport
       useGameView.getState().setCameraState(snapshot.zoom, snapshot.viewport)
+      this.chunkManager?.update(this.cameras.main)
     }
   }
 }

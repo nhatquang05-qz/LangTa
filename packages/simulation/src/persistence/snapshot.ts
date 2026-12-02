@@ -286,6 +286,8 @@ export function restoreVillageFromSnapshot(
     snapshot: mig.snapshot,
     state: {
       ...restored,
+      // Fixed Game Time policy: normalize any legacy save speed (!== 1) to 1x on load
+      gameSpeed: 1,
       navigation: rebuiltNav,
       resources: rebuiltResources,
     },

@@ -30,8 +30,8 @@ export function validateWorldInputs(input: WorldInputs) {
   const { config: c, catalogs, scenario } = input
   check(c.version === 1, 'generation version')
   check(
-    integer(c.width, 32, 64) &&
-      integer(c.height, 32, 64) &&
+    integer(c.width, 32, 1024) &&
+      integer(c.height, 32, 1024) &&
       integer(c.tileSizePx, 1, 128),
     'world dimensions',
   )
