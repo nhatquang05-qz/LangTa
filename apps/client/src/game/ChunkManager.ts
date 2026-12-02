@@ -1,6 +1,10 @@
 import Phaser from 'phaser'
 import type { WorldState } from '@langta/simulation'
-import { paintLandscapeChunk, type WorldNaturalObject } from './landscape'
+import {
+  paintLandscapeChunk,
+  type HDChunkTextures,
+  type WorldNaturalObject,
+} from './landscape'
 
 export interface ChunkManagerConfig {
   /** Logical tiles per chunk side (e.g. 16 => 16x16 tiles per chunk) */
@@ -249,6 +253,52 @@ export class ChunkManager {
     }
   }
 
+  private getHDTextures(): HDChunkTextures {
+    const pick = (key: string): CanvasImageSource | null => {
+      if (!this.scene.textures.exists(key)) return null
+      const tex = this.scene.textures.get(key)
+      if (!tex || tex.key === '__MISSING') return null
+      return tex.getSourceImage() as CanvasImageSource
+    }
+    return {
+      grass: pick('terrain_grass'),
+      dirt: pick('terrain_dirt'),
+      shallowWater: pick('terrain_shallow_water'),
+      riverbankTransition: pick('terrain_riverbank_transition'),
+      timberTree: pick('nature_timber_tree'),
+      bambooClump: pick('nature_bamboo_clump'),
+    }
+  }
+
+  private getChunkObjectsWithLookahead(
+    cx: number,
+    cy: number,
+    startX: number,
+    startY: number,
+    endX: number,
+    endY: number,
+  ): WorldNaturalObject[] {
+    const result: WorldNaturalObject[] = []
+    // Include own chunk + immediate neighbor chunks for tall canopies overlapping chunk edges
+    for (let ny = cy; ny <= cy + 1; ny++) {
+      for (let nx = cx - 1; nx <= cx + 1; nx++) {
+        const bucket = this.objectsByChunk.get(this.chunkKey(nx, ny))
+        if (!bucket) continue
+        for (const o of bucket) {
+          if (
+            o.x >= startX - 1 &&
+            o.x <= endX &&
+            o.y >= startY &&
+            o.y <= endY + 1
+          ) {
+            result.push(o)
+          }
+        }
+      }
+    }
+    return result
+  }
+
   private renderChunkTexture(rec: ChunkRecord, w: WorldState) {
     const cs = this.config.chunkSizeTiles
     const startX = rec.cx * cs
@@ -288,7 +338,15 @@ export class ChunkManager {
       this.config.tileRenderPx,
       {
         ...this.options,
-        chunkObjects: this.objectsByChunk.get(rec.key) ?? [],
+        chunkObjects: this.getChunkObjectsWithLookahead(
+          rec.cx,
+          rec.cy,
+          startX,
+          startY,
+          startX + tilesW,
+          startY + tilesH,
+        ),
+        hdTextures: this.getHDTextures(),
       },
     )
     tex.refresh()

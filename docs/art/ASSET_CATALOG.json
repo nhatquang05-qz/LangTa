@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0-visual-phase-01",
+  "version": "1.1.0-visual-phase-02",
   "generatedAt": "2026-12-03",
   "artDirection": "High-Resolution Stylized 2D Vietnamese Village (Non-Pixel Art)",
   "logicalTileSizePx": 32,
@@ -25,7 +25,7 @@
         "y": 0
       },
       "priority": "must_have",
-      "status": "pending_hd_art"
+      "status": "integrated_phase_02"
     },
     {
       "id": "terrain_fertile_soil",
@@ -57,7 +57,7 @@
         "y": 0
       },
       "priority": "must_have",
-      "status": "pending_hd_art"
+      "status": "integrated_phase_02"
     },
     {
       "id": "terrain_sand",
@@ -89,7 +89,7 @@
         "y": 0
       },
       "priority": "must_have",
-      "status": "pending_hd_art"
+      "status": "integrated_phase_02"
     },
     {
       "id": "terrain_deep_water",
@@ -185,7 +185,7 @@
         "y": 0
       },
       "priority": "must_have",
-      "status": "pending_hd_art"
+      "status": "integrated_phase_02"
     },
     {
       "id": "terrain_pond_edge",
@@ -250,10 +250,10 @@
       },
       "origin": {
         "x": 0.5,
-        "y": 0.88
+        "y": 0.87
       },
       "priority": "must_have",
-      "status": "pending_hd_art"
+      "status": "integrated_phase_02"
     },
     {
       "id": "nature_bamboo_clump",
@@ -273,7 +273,7 @@
         "y": 0.88
       },
       "priority": "must_have",
-      "status": "pending_hd_art"
+      "status": "integrated_phase_02"
     },
     {
       "id": "nature_grass_tuft",
@@ -450,10 +450,10 @@
       },
       "origin": {
         "x": 0.5,
-        "y": 0.85
+        "y": 0.86
       },
       "priority": "must_have",
-      "status": "pending_hd_art"
+      "status": "integrated_phase_02"
     },
     {
       "id": "building_tile_house",
@@ -1130,10 +1130,10 @@
       },
       "origin": {
         "x": 0.5,
-        "y": 0.85
+        "y": 0.9
       },
       "priority": "must_have",
-      "status": "pending_hd_art"
+      "status": "integrated_phase_02"
     },
     {
       "id": "building_granary",
@@ -1600,13 +1600,13 @@
       "name": "Dân làng mẫu (Nông dân áo bà ba + nón lá)",
       "category": "villagers",
       "filePath": "/assets/villagers/villager_farmer_base_sheet.webp",
-      "sourceWidth": 1024,
-      "sourceHeight": 1536,
+      "sourceWidth": 256,
+      "sourceHeight": 384,
       "displayWidth": 28,
       "displayHeight": 42,
       "origin": {
         "x": 0.5,
-        "y": 0.88
+        "y": 0.94
       },
       "animationRequirements": {
         "frameWidth": 256,
@@ -1620,7 +1620,7 @@
         }
       },
       "priority": "must_have",
-      "status": "pending_hd_art"
+      "status": "integrated_phase_02"
     },
     {
       "id": "villager_builder_base",

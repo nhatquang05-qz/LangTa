@@ -290,15 +290,27 @@ export class BuildingRenderer {
   private readonly scene: Phaser.Scene
   private readonly visuals = new Map<
     BuildingInstanceId,
-    { g: Phaser.GameObjects.Graphics; signature: string }
+    {
+      g: Phaser.GameObjects.Graphics
+      sprite?: Phaser.GameObjects.Image
+      signature: string
+    }
   >()
   private readonly highlightGraphics: Phaser.GameObjects.Graphics
   private readonly previewGraphics: Phaser.GameObjects.Graphics
+  private previewSprite: Phaser.GameObjects.Image | null = null
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene
     this.highlightGraphics = scene.add.graphics().setDepth(12)
     this.previewGraphics = scene.add.graphics().setDepth(15)
+  }
+
+  private getHDBuildingTextureKey(definitionId: string): string | null {
+    const key = `building_${definitionId}`
+    if (!this.scene.textures.exists(key)) return null
+    const tex = this.scene.textures.get(key)
+    return tex && tex.key !== '__MISSING' ? key : null
   }
 
   syncBuildings(
@@ -315,6 +327,7 @@ export class BuildingRenderer {
     for (const [id, entry] of this.visuals.entries()) {
       if (!activeIds.has(id)) {
         entry.g.destroy()
+        entry.sprite?.destroy()
         this.visuals.delete(id)
       }
     }
@@ -324,20 +337,56 @@ export class BuildingRenderer {
       if (!def) continue
       const site = siteByBuilding.get(building.id)
       const pct = Math.round(building.constructionProgress * 100)
-      const signature = `${building.definitionId}:${building.x}:${building.y}:${building.rotation}:${building.status}:${pct}:${site?.status ?? ''}:${tileSizePx}`
+      const hdKey =
+        building.status === 'completed'
+          ? this.getHDBuildingTextureKey(building.definitionId)
+          : null
+      const signature = `${building.definitionId}:${building.x}:${building.y}:${building.rotation}:${building.status}:${pct}:${site?.status ?? ''}:${tileSizePx}:${hdKey ?? ''}`
       const existing = this.visuals.get(building.id)
       if (existing && existing.signature === signature) continue
 
       const g = existing ? existing.g : this.scene.add.graphics()
       g.clear()
       const fp = rotateFootprint(def.footprint, building.rotation)
-      g.setDepth(2 + (building.y + fp.height) * 0.01)
-      if (building.status === 'completed') {
-        drawBuildingVisual(g, building, def, tileSizePx)
+      const baseDepth = 2 + (building.y + fp.height) * 0.01
+
+      if (building.status === 'completed' && hdKey) {
+        const x = building.x * tileSizePx
+        const y = building.y * tileSizePx
+        const w = fp.width * tileSizePx
+        const h = fp.height * tileSizePx
+        // Soft elliptical ground shadow underneath HD building
+        g.setDepth(baseDepth - 0.002)
+        g.fillStyle(0x182b1c, 0.28)
+        g.fillEllipse(x + w * 0.52, y + h * 0.88, w * 1.08, h * 0.44)
+
+        const originY = def.id === 'storehouse' ? 0.9 : 0.86
+        const visualScale = 1.28
+        const sprite = existing?.sprite
+          ? existing.sprite.setTexture(hdKey)
+          : this.scene.add.image(0, 0, hdKey)
+        sprite
+          .setOrigin(0.5, originY)
+          .setPosition(x + w * 0.5, y + h)
+          .setDisplaySize(w * visualScale, h * visualScale)
+          .setFlipX(building.rotation === 90 || building.rotation === 270)
+          .setDepth(baseDepth)
+          .setVisible(true)
+        this.visuals.set(building.id, { g, sprite, signature })
       } else {
-        drawConstructionVisual(g, building, def, site, tileSizePx)
+        existing?.sprite?.setVisible(false)
+        g.setDepth(baseDepth)
+        if (building.status === 'completed') {
+          drawBuildingVisual(g, building, def, tileSizePx)
+        } else {
+          drawConstructionVisual(g, building, def, site, tileSizePx)
+        }
+        this.visuals.set(building.id, {
+          g,
+          sprite: existing?.sprite,
+          signature,
+        })
       }
-      this.visuals.set(building.id, { g, signature })
     }
   }
 
@@ -447,16 +496,42 @@ export class BuildingRenderer {
       rotation,
       stroke,
     )
+
+    const hdKey = this.getHDBuildingTextureKey(definitionId)
+    if (hdKey) {
+      const originY = def.id === 'storehouse' ? 0.9 : 0.86
+      const sprite = this.previewSprite
+        ? this.previewSprite.setTexture(hdKey)
+        : this.scene.add.image(0, 0, hdKey)
+      sprite
+        .setOrigin(0.5, originY)
+        .setPosition(x + w * 0.5, y + h)
+        .setDisplaySize(w * 1.28, h * 1.28)
+        .setFlipX(rotation === 90 || rotation === 270)
+        .setAlpha(0.75)
+        .setTint(valid ? 0xdfffe4 : 0xffb3b3)
+        .setDepth(16)
+        .setVisible(true)
+      this.previewSprite = sprite
+    } else if (this.previewSprite) {
+      this.previewSprite.setVisible(false)
+    }
   }
 
   clearPreview() {
     this.previewGraphics.clear()
+    this.previewSprite?.setVisible(false)
   }
 
   destroy() {
-    for (const entry of this.visuals.values()) entry.g.destroy()
+    for (const entry of this.visuals.values()) {
+      entry.g.destroy()
+      entry.sprite?.destroy()
+    }
     this.visuals.clear()
     this.highlightGraphics.destroy()
     this.previewGraphics.destroy()
+    this.previewSprite?.destroy()
+    this.previewSprite = null
   }
 }

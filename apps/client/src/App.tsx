@@ -111,11 +111,15 @@ export default function App() {
 
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [inspectorCollapsed, setInspectorCollapsed] = useState(false)
-  const [showcaseOpen, setShowcaseOpen] = useState(() =>
-    typeof window !== 'undefined'
-      ? new URLSearchParams(window.location.search).get('showcase') === '1'
-      : false,
-  )
+  const [showcaseMode, setShowcaseMode] = useState<
+    'closed' | 'showcase' | 'visual_test'
+  >(() => {
+    if (typeof window === 'undefined') return 'closed'
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('visual-test') === '1') return 'visual_test'
+    if (params.get('showcase') === '1') return 'showcase'
+    return 'closed'
+  })
   const [seed, setSeed] = useState(defaultSeed)
   const [size, setSize] = useState(defaultSize)
   const [regionId, setRegionId] = useState<RegionId>('bac_bo')
@@ -605,10 +609,17 @@ export default function App() {
                 </button>
                 <button
                   type="button"
-                  aria-pressed={showcaseOpen}
-                  onClick={() => setShowcaseOpen(true)}
+                  aria-pressed={showcaseMode === 'showcase'}
+                  onClick={() => setShowcaseMode('showcase')}
                 >
                   Showcase
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={showcaseMode === 'visual_test'}
+                  onClick={() => setShowcaseMode('visual_test')}
+                >
+                  Visual Test
                 </button>
               </div>
               <form
@@ -704,8 +715,14 @@ export default function App() {
 
       <MainMenuModal />
       <AssetShowcaseModal
-        open={showcaseOpen}
-        onClose={() => setShowcaseOpen(false)}
+        key={showcaseMode}
+        open={showcaseMode !== 'closed'}
+        initialCategory={
+          showcaseMode === 'visual_test'
+            ? 'visual_test_scenario'
+            : 'scale_comparison'
+        }
+        onClose={() => setShowcaseMode('closed')}
       />
     </div>
   )

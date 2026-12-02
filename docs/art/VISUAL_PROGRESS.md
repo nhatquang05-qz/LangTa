@@ -1,27 +1,27 @@
 # LangTa — Tiến độ Nâng cấp Đồ họa HD (Visual Progress)
 
 **Cập nhật:** 2026-12-03  
-**Phase hiện tại:** **Visual Phase 01 — HD Art Direction & Asset Audit (HOÀN THÀNH)**
+**Phase hiện tại:** **Visual Phase 02 — First HD Asset Integration (HOÀN THÀNH)**
 
 ---
 
 ## Tổng quan trạng thái các Phase Đồ họa
 
-| Phase               | Nội dung                                                                                                                                                                                                                          | Trạng thái     | Ghi chú                                                                           |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------------------------------------------------------------------------- |
-| **Visual Phase 01** | HD Art Direction, Rendering Audit, Asset Inventory (203 assets), `ASSET_CATALOG.json`, Integration Pipeline, Validation Script (`npm run assets:validate`), Dev-only Asset Showcase, 11 tài liệu nghệ thuật & Screenshots thực tế | **HOÀN THÀNH** | Đã sẵn sàng cho người dùng tạo **First Visual Test Pack (9 assets)** bằng ChatGPT |
-| **Visual Phase 02** | Nạp & nghiệm thu **First Visual Test Pack** (9 assets cốt lõi)                                                                                                                                                                    | Chưa bắt đầu   | Chờ ảnh HD từ ChatGPT                                                             |
-| **Visual Phase 03** | Sản xuất Terrain, Nature & Starting Buildings                                                                                                                                                                                     | Chưa bắt đầu   | Sau khi chốt Phase 02                                                             |
-| **Visual Phase 04** | Sản xuất Villagers, Animations, Crops, Animals & Icons                                                                                                                                                                            | Chưa bắt đầu   | Sau khi chốt Phase 03                                                             |
+| Phase               | Nội dung                                                                                                                                                                                                                                                                            | Trạng thái     | Ghi chú                                                                     |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------------------------------------------------------------------- |
+| **Visual Phase 01** | HD Art Direction, Rendering Audit, Asset Inventory (203 assets), `ASSET_CATALOG.json`, Integration Pipeline, `npm run assets:validate`, Dev-only Asset Showcase, 11 tài liệu & 5 ảnh baseline                                                                                       | **HOÀN THÀNH** | Đã hoàn tất 100%                                                            |
+| **Visual Phase 02** | Tích hợp thực tế toàn bộ **9 HD WebP Assets** (First Visual Test Pack) vào gameplay (Terrain chunks, Trees/Bamboo, Straw House, Storehouse, Prototype Farmer NPC), thống nhất Y-depth sorting, thêm Building Inspector thumbnail & Dev-only Visual Test Scenario (`?visual-test=1`) | **HOÀN THÀNH** | `9/203` assets live trong gameplay, `0` warnings validator, `0` lỗi console |
+| **Visual Phase 03** | Mở rộng Riverbank autotile (N/S/E/W + 4 góc), Terrain còn lại (`fertile_soil`, `forest`, `sand`, mỏ khoáng), thêm công trình khởi đầu (`well`, `rice_field`, 5 giai đoạn thi công)                                                                                                  | Kế tiếp        | Đề xuất ưu tiên ngay sau khi duyệt ảnh Phase 02                             |
+| **Visual Phase 04** | Spritesheet hoạt ảnh dân làng (4 hướng × `idle/walk/work/carry`), Crops, Animals & Resource Icons                                                                                                                                                                                   | Chưa bắt đầu   | Sau Phase 03                                                                |
 
 ---
 
-## Thư viện Ảnh chụp thực tế (Visual Phase 01 Baseline Screenshots)
+## Ảnh chụp thực tế Visual Phase 02 (`docs/art/screenshots/visual-phase-02/`)
 
-Lưu tại `docs/art/screenshots/` làm mốc đối chiếu trước khi thay thế bằng ảnh HD:
-
-- `01_fullscreen_default_zoom.png` — Toàn màn hình gameplay, zoom mặc định `100%`, sông & làng khởi đầu
-- `02_max_zoom_300.png` — Mức zoom tối đa `300%` (kiểm tra độ nét công trình, dân làng và cây cối)
-- `03_min_zoom_50.png` — Mức zoom tối thiểu `50%` (kiểm tra tầm nhìn rộng bản đồ `256×256` và chunk streaming)
-- `04_building_inspector.png` — Thanh kiểm tra công trình khởi đầu (`BuildingInspector`) và HUD hiện tại
-- `05_asset_showcase.png` — Giao diện **Asset Showcase (Dev Only)** hiển thị tab So sánh tỷ lệ + Footprint/Origin/Depth overlays
+- `01_fullscreen_gameplay_100pct.png` — Toàn màn hình gameplay `100%` với nền cỏ/đất/sông HD, nhà tranh, kho, cây gỗ, bụi tre và nông dân mẫu
+- `02_buildings_and_npc_150pct.png` — Cận cảnh khu vực Nhà tranh, Kho vật liệu, Nông dân đứng cạnh công trình & Building Inspector (kèm thumbnail HD)
+- `03_river_and_trees_100pct.png` — Khu vực sông, bờ sông, cây thân gỗ và bụi tre HD
+- `04_zoom_50pct.png` — Góc nhìn rộng `50%` kiểm tra độ liền mạch nền cỏ/sông và chunk streaming
+- `05_max_zoom_300pct.png` — Phóng to tối đa `300%` kiểm tra độ sắc nét tuyến tính `LINEAR` không vỡ pixel
+- `06_asset_showcase.png` — **Asset Showcase** (`?showcase=1`) hiển thị So sánh tỷ lệ Nhà tranh + Nông dân + Cây gỗ thật
+- `07_visual_test_scenario.png` — **Visual Test Scenario** (`?visual-test=1`) tổng hợp đồng thời cả 9 HD assets

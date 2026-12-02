@@ -174,6 +174,7 @@ function drawVillagerGraphic(
 interface VillagerSpriteEntry {
   container: Phaser.GameObjects.Container
   g: Phaser.GameObjects.Graphics
+  hdSprite?: Phaser.GameObjects.Image
   villager: VillagerInstance
   prevWorldX: number
   prevWorldY: number
@@ -256,24 +257,47 @@ export class VillagerRenderer {
           existing.animKey = animKey
           existing.visualSignature = visualSignature
           if (!isMoving && !isWorking) existing.walkFrame = 0
-          drawVillagerGraphic(
-            existing.g,
-            villager,
-            existing.walkFrame,
-            isMoving,
-            isWorking,
-          )
+          if (existing.hdSprite) {
+            existing.hdSprite.setFlipX(villager.facing === 'west')
+          } else {
+            drawVillagerGraphic(
+              existing.g,
+              villager,
+              existing.walkFrame,
+              isMoving,
+              isWorking,
+            )
+          }
         }
       } else {
         const g = this.scene.add.graphics()
-        drawVillagerGraphic(g, villager, 0, isMoving, isWorking)
-        const container = this.scene.add.container(targetWorldX, targetWorldY, [
-          g,
-        ])
-        container.setDepth(2.5 + (ly + 0.8) * 0.01)
+        const hasHD =
+          this.scene.textures.exists('villager_farmer_base') &&
+          this.scene.textures.get('villager_farmer_base').key !== '__MISSING'
+        let hdSprite: Phaser.GameObjects.Image | undefined
+        const children: Phaser.GameObjects.GameObject[] = [g]
+        if (hasHD) {
+          // Soft ground shadow underneath prototype HD villager sprite
+          g.fillStyle(0x182b1c, 0.3).fillEllipse(0, 8, 18, 7)
+          hdSprite = this.scene.add
+            .image(0, 8, 'villager_farmer_base')
+            .setOrigin(0.5, 0.94)
+            .setDisplaySize(28, 42)
+            .setFlipX(villager.facing === 'west')
+          children.push(hdSprite)
+        } else {
+          drawVillagerGraphic(g, villager, 0, isMoving, isWorking)
+        }
+        const container = this.scene.add.container(
+          targetWorldX,
+          targetWorldY,
+          children,
+        )
+        container.setDepth(2 + (ly + 0.85) * 0.01)
         this.sprites.set(villager.id, {
           container,
           g,
+          hdSprite,
           villager,
           prevWorldX: targetWorldX,
           prevWorldY: targetWorldY,
@@ -329,31 +353,34 @@ export class VillagerRenderer {
         entry.renderY = entry.targetWorldY
       }
 
-      if ((isMoving || isWorking) && !paused) {
-        entry.walkTimerSec += dtSec
-        if (entry.walkTimerSec >= frameIntervalSec) {
-          entry.walkTimerSec -= frameIntervalSec
-          entry.walkFrame = (entry.walkFrame + 1) % 4
-          drawVillagerGraphic(
-            entry.g,
-            entry.villager,
-            entry.walkFrame,
-            isMoving,
-            isWorking,
-          )
+      if (!entry.hdSprite) {
+        if ((isMoving || isWorking) && !paused) {
+          entry.walkTimerSec += dtSec
+          if (entry.walkTimerSec >= frameIntervalSec) {
+            entry.walkTimerSec -= frameIntervalSec
+            entry.walkFrame = (entry.walkFrame + 1) % 4
+            drawVillagerGraphic(
+              entry.g,
+              entry.villager,
+              entry.walkFrame,
+              isMoving,
+              isWorking,
+            )
+          }
+        } else if (!isMoving && !isWorking && entry.walkFrame !== 0) {
+          entry.walkFrame = 0
+          drawVillagerGraphic(entry.g, entry.villager, 0, false, false)
         }
-      } else if (!isMoving && !isWorking && entry.walkFrame !== 0) {
-        entry.walkFrame = 0
-        drawVillagerGraphic(entry.g, entry.villager, 0, false, false)
       }
 
       const idleBob =
-        !isMoving && !isWorking && !paused
+        !entry.hdSprite && !isMoving && !isWorking && !paused
           ? Math.sin(this.elapsedSec * 2.4 + entry.phase) * 0.8
           : 0
       entry.container.setPosition(entry.renderX, entry.renderY + idleBob)
+      // Unified Y-depth with BuildingRenderer (2 + groundTileY * 0.01) so villagers pass cleanly behind/in front of roofs
       entry.container.setDepth(
-        2.5 + (entry.renderY / this.lastTileSizePx + 0.25) * 0.01,
+        2 + (entry.renderY / this.lastTileSizePx + 0.35) * 0.01,
       )
     }
   }

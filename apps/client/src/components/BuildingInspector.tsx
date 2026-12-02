@@ -354,11 +354,32 @@ export function BuildingInspector() {
   }
 
   const confirming = demolishConfirmId === building.id
+  const hdThumbSrc =
+    building.definitionId === 'straw_house' ||
+    building.definitionId === 'storehouse'
+      ? `/assets/buildings/building_${building.definitionId}.webp`
+      : null
 
   return (
     <section aria-label="Thông tin công trình">
       <div className="section-head">
-        <h2>{def.name}</h2>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          {hdThumbSrc && (
+            <img
+              src={hdThumbSrc}
+              alt={def.name}
+              width={48}
+              height={48}
+              style={{
+                objectFit: 'contain',
+                borderRadius: '8px',
+                background: 'rgba(126, 168, 68, 0.14)',
+                padding: '2px',
+              }}
+            />
+          )}
+          <h2>{def.name}</h2>
+        </div>
         <button type="button" className="ghost-btn" onClick={clearSelection}>
           Bỏ chọn
         </button>

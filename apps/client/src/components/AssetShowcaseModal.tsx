@@ -3,6 +3,7 @@ import { catalogs } from '@langta/game-data'
 import { TERRAIN_PALETTE } from '../game/landscape'
 
 type ShowcaseCategory =
+  | 'visual_test_scenario'
   | 'scale_comparison'
   | 'terrain'
   | 'buildings'
@@ -30,6 +31,17 @@ interface ShowcaseItem {
 
 const SHOWCASE_ITEMS: ShowcaseItem[] = [
   {
+    id: 'visual_test_diorama',
+    name: 'Visual Test Scenario (Toàn bộ 9 HD Assets)',
+    category: 'visual_test_scenario',
+    filePath: '/assets/buildings/building_straw_house.webp',
+    sourceWidth: 512,
+    sourceHeight: 512,
+    displayWidth: 620,
+    displayHeight: 340,
+    origin: { x: 0.5, y: 0.5 },
+  },
+  {
     id: 'scale_scene',
     name: 'So sánh tỷ lệ: Nhà tranh + Nông dân + Cây gỗ',
     category: 'scale_comparison',
@@ -39,8 +51,7 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     displayWidth: 192,
     displayHeight: 128,
     footprint: { width: 2, height: 2 },
-    origin: { x: 0.5, y: 0.85 },
-    animated: true,
+    origin: { x: 0.5, y: 0.86 },
   },
   {
     id: 'terrain_grass',
@@ -49,10 +60,10 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     filePath: '/assets/terrain/terrain_grass.webp',
     sourceWidth: 256,
     sourceHeight: 256,
-    displayWidth: 32,
-    displayHeight: 32,
+    displayWidth: 64,
+    displayHeight: 64,
     footprint: { width: 1, height: 1 },
-    origin: { x: 0, y: 0 },
+    origin: { x: 0.5, y: 0.5 },
   },
   {
     id: 'terrain_dirt',
@@ -61,10 +72,10 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     filePath: '/assets/terrain/terrain_dirt.webp',
     sourceWidth: 256,
     sourceHeight: 256,
-    displayWidth: 32,
-    displayHeight: 32,
+    displayWidth: 64,
+    displayHeight: 64,
     footprint: { width: 1, height: 1 },
-    origin: { x: 0, y: 0 },
+    origin: { x: 0.5, y: 0.5 },
   },
   {
     id: 'terrain_shallow_water',
@@ -73,10 +84,22 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     filePath: '/assets/terrain/terrain_shallow_water.webp',
     sourceWidth: 256,
     sourceHeight: 256,
-    displayWidth: 32,
-    displayHeight: 32,
+    displayWidth: 64,
+    displayHeight: 64,
     footprint: { width: 1, height: 1 },
-    origin: { x: 0, y: 0 },
+    origin: { x: 0.5, y: 0.5 },
+  },
+  {
+    id: 'terrain_riverbank_transition',
+    name: 'Chuyển tiếp bờ sông (Riverbank)',
+    category: 'terrain',
+    filePath: '/assets/terrain/terrain_riverbank_transition.webp',
+    sourceWidth: 256,
+    sourceHeight: 256,
+    displayWidth: 96,
+    displayHeight: 96,
+    footprint: { width: 1, height: 1 },
+    origin: { x: 0.5, y: 0.5 },
   },
   {
     id: 'building_straw_house',
@@ -85,10 +108,10 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     filePath: '/assets/buildings/building_straw_house.webp',
     sourceWidth: 512,
     sourceHeight: 512,
-    displayWidth: 64,
-    displayHeight: 74,
+    displayWidth: 82,
+    displayHeight: 82,
     footprint: { width: 2, height: 2 },
-    origin: { x: 0.5, y: 0.85 },
+    origin: { x: 0.5, y: 0.86 },
   },
   {
     id: 'building_storehouse',
@@ -97,20 +120,20 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     filePath: '/assets/buildings/building_storehouse.webp',
     sourceWidth: 512,
     sourceHeight: 512,
-    displayWidth: 64,
-    displayHeight: 74,
+    displayWidth: 82,
+    displayHeight: 82,
     footprint: { width: 2, height: 2 },
-    origin: { x: 0.5, y: 0.85 },
+    origin: { x: 0.5, y: 0.9 },
   },
   {
     id: 'building_communal_house',
-    name: 'Đình làng (Landmark)',
+    name: 'Đình làng (Chưa có ảnh HD)',
     category: 'buildings',
     filePath: '/assets/buildings/building_communal_house.webp',
     sourceWidth: 1024,
     sourceHeight: 1024,
-    displayWidth: 64,
-    displayHeight: 74,
+    displayWidth: 82,
+    displayHeight: 82,
     footprint: { width: 2, height: 2 },
     origin: { x: 0.5, y: 0.85 },
   },
@@ -121,10 +144,10 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     filePath: '/assets/trees/nature_timber_tree.webp',
     sourceWidth: 512,
     sourceHeight: 768,
-    displayWidth: 64,
-    displayHeight: 96,
+    displayWidth: 56,
+    displayHeight: 84,
     footprint: { width: 1, height: 1 },
-    origin: { x: 0.5, y: 0.88 },
+    origin: { x: 0.5, y: 0.87 },
   },
   {
     id: 'nature_bamboo_clump',
@@ -133,8 +156,8 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     filePath: '/assets/trees/nature_bamboo_clump.webp',
     sourceWidth: 512,
     sourceHeight: 768,
-    displayWidth: 64,
-    displayHeight: 96,
+    displayWidth: 50,
+    displayHeight: 75,
     footprint: { width: 1, height: 1 },
     origin: { x: 0.5, y: 0.88 },
   },
@@ -148,12 +171,11 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     displayWidth: 28,
     displayHeight: 42,
     footprint: { width: 1, height: 1 },
-    origin: { x: 0.5, y: 0.88 },
-    animated: true,
+    origin: { x: 0.5, y: 0.94 },
   },
   {
     id: 'crop_paddy_stages',
-    name: 'Lúa nước (4 giai đoạn)',
+    name: 'Lúa nước (Chưa có ảnh HD)',
     category: 'crops',
     filePath: '/assets/crops/crop_paddy_stages.webp',
     sourceWidth: 1024,
@@ -162,11 +184,10 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     displayHeight: 32,
     footprint: { width: 1, height: 1 },
     origin: { x: 0.5, y: 0.82 },
-    animated: true,
   },
   {
     id: 'animal_chicken',
-    name: 'Gà thả vườn',
+    name: 'Gà thả vườn (Chưa có ảnh HD)',
     category: 'animals',
     filePath: '/assets/animals/animal_chicken_sheet.webp',
     sourceWidth: 256,
@@ -175,11 +196,10 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     displayHeight: 24,
     footprint: { width: 1, height: 1 },
     origin: { x: 0.5, y: 0.82 },
-    animated: true,
   },
   {
     id: 'icon_res_rice',
-    name: 'Biểu tượng Gạo (128×128)',
+    name: 'Biểu tượng Gạo (Chưa có ảnh HD)',
     category: 'icons',
     filePath: '/assets/icons/resources/icon_res_rice.png',
     sourceWidth: 128,
@@ -190,23 +210,53 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
 ]
 
+const DIORAMA_ASSET_URLS: Record<string, string> = {
+  grass: '/assets/terrain/terrain_grass.webp',
+  dirt: '/assets/terrain/terrain_dirt.webp',
+  water: '/assets/terrain/terrain_shallow_water.webp',
+  riverbank: '/assets/terrain/terrain_riverbank_transition.webp',
+  tree: '/assets/trees/nature_timber_tree.webp',
+  bamboo: '/assets/trees/nature_bamboo_clump.webp',
+  strawHouse: '/assets/buildings/building_straw_house.webp',
+  storehouse: '/assets/buildings/building_storehouse.webp',
+  farmer: '/assets/villagers/villager_farmer_base_sheet.webp',
+}
+
 interface Props {
   open: boolean
+  initialCategory?: ShowcaseCategory
   onClose: () => void
 }
 
-export function AssetShowcaseModal({ open, onClose }: Props) {
-  const [category, setCategory] = useState<ShowcaseCategory>('scale_comparison')
-  const [selectedId, setSelectedId] = useState<string>('scale_scene')
-  const [zoom, setZoom] = useState<number>(2)
+export function AssetShowcaseModal({
+  open,
+  initialCategory = 'scale_comparison',
+  onClose,
+}: Props) {
+  const [category, setCategory] = useState<ShowcaseCategory>(initialCategory)
+  const [selectedId, setSelectedId] = useState<string>(
+    initialCategory === 'visual_test_scenario'
+      ? 'visual_test_diorama'
+      : 'scale_scene',
+  )
+  const [zoom, setZoom] = useState<number>(
+    initialCategory === 'visual_test_scenario' ? 1.5 : 2,
+  )
   const [bgMode, setBgMode] = useState<BgMode>('checker')
-  const [showFootprint, setShowFootprint] = useState<boolean>(true)
-  const [showOrigin, setShowOrigin] = useState<boolean>(true)
-  const [showDepthAnchor, setShowDepthAnchor] = useState<boolean>(true)
-  const [playing, setPlaying] = useState<boolean>(true)
-  const [frame, setFrame] = useState<number>(0)
+  const [showFootprint, setShowFootprint] = useState<boolean>(
+    initialCategory !== 'visual_test_scenario',
+  )
+  const [showOrigin, setShowOrigin] = useState<boolean>(
+    initialCategory !== 'visual_test_scenario',
+  )
+  const [showDepthAnchor, setShowDepthAnchor] = useState<boolean>(
+    initialCategory !== 'visual_test_scenario',
+  )
   const [loadedImg, setLoadedImg] = useState<HTMLImageElement | null>(null)
   const [assetMissing, setAssetMissing] = useState<boolean>(true)
+  const [packImages, setPackImages] = useState<
+    Record<string, HTMLImageElement>
+  >({})
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   const filtered = SHOWCASE_ITEMS.filter((i) => i.category === category)
@@ -215,15 +265,31 @@ export function AssetShowcaseModal({ open, onClose }: Props) {
     filtered[0] ??
     SHOWCASE_ITEMS[0]
 
+  // Preload all 9 First Visual Test Pack HD images for the Visual Test Scenario & Scale Comparison
   useEffect(() => {
-    if (!open || !playing) return
-    const timer = window.setInterval(() => {
-      setFrame((f) => (f + 1) % 6)
-    }, 220)
-    return () => window.clearInterval(timer)
-  }, [open, playing])
+    if (!open) return
+    let cancelled = false
+    const entries = Object.entries(DIORAMA_ASSET_URLS)
+    const loaded: Record<string, HTMLImageElement> = {}
+    let remaining = entries.length
+    for (const [k, url] of entries) {
+      const img = new Image()
+      img.onload = () => {
+        loaded[k] = img
+        remaining--
+        if (!cancelled && remaining === 0) setPackImages({ ...loaded })
+      }
+      img.onerror = () => {
+        remaining--
+        if (!cancelled && remaining === 0) setPackImages({ ...loaded })
+      }
+      img.src = url
+    }
+    return () => {
+      cancelled = true
+    }
+  }, [open])
 
-  // Attempt to load real HD asset from /assets/...; gracefully mark missing if procedural fallback active
   useEffect(() => {
     if (!open) return
     let cancelled = false
@@ -256,107 +322,144 @@ export function AssetShowcaseModal({ open, onClose }: Props) {
     const W = canvas.width
     const H = canvas.height
     ctx.clearRect(0, 0, W, H)
+    ctx.imageSmoothingEnabled = true
+    ctx.imageSmoothingQuality = 'high'
 
     // Background
-    if (bgMode === 'checker') {
-      const sq = 16
-      for (let y = 0; y < H; y += sq) {
-        for (let x = 0; x < W; x += sq) {
-          ctx.fillStyle = ((x / sq + y / sq) & 1) === 0 ? '#e8e4d8' : '#d6d0c0'
-          ctx.fillRect(x, y, sq, sq)
+    if (item.category !== 'visual_test_scenario') {
+      if (bgMode === 'checker') {
+        const sq = 16
+        for (let y = 0; y < H; y += sq) {
+          for (let x = 0; x < W; x += sq) {
+            ctx.fillStyle =
+              ((x / sq + y / sq) & 1) === 0 ? '#e8e4d8' : '#d6d0c0'
+            ctx.fillRect(x, y, sq, sq)
+          }
         }
+      } else {
+        ctx.fillStyle =
+          bgMode === 'meadow'
+            ? TERRAIN_PALETTE.grass
+            : bgMode === 'dark'
+              ? '#1c2b22'
+              : '#faf8ef'
+        ctx.fillRect(0, 0, W, H)
       }
-    } else {
-      ctx.fillStyle =
-        bgMode === 'meadow'
-          ? TERRAIN_PALETTE.grass
-          : bgMode === 'dark'
-            ? '#1c2b22'
-            : '#faf8ef'
-      ctx.fillRect(0, 0, W, H)
     }
 
     ctx.save()
-    ctx.translate(W / 2, H / 2 + 24)
+    ctx.translate(
+      W / 2,
+      H / 2 + (item.category === 'visual_test_scenario' ? 0 : 28),
+    )
     ctx.scale(zoom, zoom)
-    ctx.imageSmoothingEnabled = true
 
-    const drawMockHouse = (ox: number, oy: number) => {
-      // Soft shadow
-      ctx.fillStyle = 'rgba(24, 42, 28, 0.28)'
+    const drawShadow = (cx: number, cy: number, rx: number, ry: number) => {
+      ctx.fillStyle = 'rgba(20, 38, 22, 0.3)'
       ctx.beginPath()
-      ctx.ellipse(ox + 3, oy + 4, 34, 16, 0, 0, Math.PI * 2)
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2)
       ctx.fill()
-      // Walls
-      ctx.fillStyle = '#e5cfa2'
-      ctx.fillRect(ox - 28, oy - 36, 56, 36)
-      // Thatched roof
-      ctx.fillStyle = '#c5924d'
+    }
+
+    if (item.category === 'visual_test_scenario') {
+      // Development-only Live Composition Diorama showcasing ALL 9 HD assets together
+      const halfW = 240
+      const halfH = 140
+      // 1. Seamless Grass meadow background
+      if (packImages.grass) {
+        const pat = ctx.createPattern(packImages.grass, 'repeat')
+        if (pat && typeof DOMMatrix !== 'undefined' && 'setTransform' in pat) {
+          pat.setTransform(new DOMMatrix().scale(0.5, 0.5))
+        }
+        ctx.fillStyle = pat ?? TERRAIN_PALETTE.grass
+      } else {
+        ctx.fillStyle = TERRAIN_PALETTE.grass
+      }
+      ctx.fillRect(-halfW, -halfH, halfW * 2, halfH * 2)
+
+      // 2. Curved Dirt Path across the village yard
+      if (packImages.dirt) {
+        ctx.save()
+        ctx.beginPath()
+        ctx.moveTo(-halfW, 38)
+        ctx.quadraticCurveTo(-20, 18, halfW, 42)
+        ctx.lineTo(halfW, 74)
+        ctx.quadraticCurveTo(-20, 50, -halfW, 70)
+        ctx.closePath()
+        ctx.clip()
+        const dPat = ctx.createPattern(packImages.dirt, 'repeat')
+        if (
+          dPat &&
+          typeof DOMMatrix !== 'undefined' &&
+          'setTransform' in dPat
+        ) {
+          dPat.setTransform(new DOMMatrix().scale(0.45, 0.45))
+        }
+        ctx.fillStyle = dPat ?? TERRAIN_PALETTE.dirt
+        ctx.fillRect(-halfW, -halfH, halfW * 2, halfH * 2)
+        ctx.restore()
+      }
+
+      // 3. Diagonal River & Riverbank Transition in bottom-right corner
+      ctx.save()
       ctx.beginPath()
-      ctx.moveTo(ox - 34, oy - 24)
-      ctx.lineTo(ox, oy - 54)
-      ctx.lineTo(ox + 34, oy - 24)
+      ctx.moveTo(45, halfH)
+      ctx.lineTo(halfW, -20)
+      ctx.lineTo(halfW, halfH)
       ctx.closePath()
-      ctx.fill()
-      ctx.fillStyle = '#5c4128'
-      ctx.fillRect(ox - 6, oy - 16, 12, 16)
-    }
+      ctx.clip()
+      if (packImages.water) {
+        const wPat = ctx.createPattern(packImages.water, 'repeat')
+        if (
+          wPat &&
+          typeof DOMMatrix !== 'undefined' &&
+          'setTransform' in wPat
+        ) {
+          wPat.setTransform(new DOMMatrix().scale(0.5, 0.5))
+        }
+        ctx.fillStyle = wPat ?? TERRAIN_PALETTE.shallow_water
+      } else {
+        ctx.fillStyle = TERRAIN_PALETTE.shallow_water
+      }
+      ctx.fillRect(-halfW, -halfH, halfW * 2, halfH * 2)
+      ctx.restore()
 
-    const drawMockTree = (ox: number, oy: number) => {
-      ctx.fillStyle = 'rgba(24, 42, 28, 0.28)'
-      ctx.beginPath()
-      ctx.ellipse(ox + 3, oy + 2, 20, 9, 0, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.fillStyle = '#6f5136'
-      ctx.fillRect(ox - 4, oy - 26, 8, 28)
-      ctx.fillStyle = '#2f5f3e'
-      ctx.beginPath()
-      ctx.arc(ox + 2, oy - 34, 22, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.fillStyle = '#4f8552'
-      ctx.beginPath()
-      ctx.arc(ox - 3, oy - 40, 18, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.fillStyle = '#86b868'
-      ctx.beginPath()
-      ctx.arc(ox - 7, oy - 46, 10, 0, Math.PI * 2)
-      ctx.fill()
-    }
+      if (packImages.riverbank) {
+        ctx.drawImage(packImages.riverbank, 68, -28, 170, 170)
+      }
 
-    const drawMockVillager = (ox: number, oy: number, f: number) => {
-      const bob = f % 2 === 1 ? -1.5 : 0
-      const stride = [0, 2, 0, -2, 0, 1][f % 6]
-      ctx.fillStyle = 'rgba(24, 42, 28, 0.32)'
-      ctx.beginPath()
-      ctx.ellipse(ox, oy + 2, 10, 4, 0, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.fillStyle = '#36322d'
-      ctx.fillRect(ox - 4, oy - 7 + stride * 0.4, 3, 8)
-      ctx.fillRect(ox + 1, oy - 7 - stride * 0.4, 3, 8)
-      ctx.fillStyle = '#6b4c35'
-      ctx.fillRect(ox - 5, oy - 18 + bob, 10, 12)
-      ctx.fillStyle = '#e5be94'
-      ctx.beginPath()
-      ctx.arc(ox, oy - 22 + bob, 4.5, 0, Math.PI * 2)
-      ctx.fill()
-      // Nón lá
-      ctx.fillStyle = '#e5d093'
-      ctx.beginPath()
-      ctx.moveTo(ox - 9, oy - 24 + bob)
-      ctx.lineTo(ox, oy - 31 + bob)
-      ctx.lineTo(ox + 9, oy - 24 + bob)
-      ctx.closePath()
-      ctx.fill()
-    }
-
-    if (item.category === 'scale_comparison') {
-      // Draw 6x3 logical 32px ground reference strip
+      // 4. Depth-sorted Bamboo Clump, Timber Trees, Straw House, Storehouse & Farmer NPC
+      if (packImages.bamboo) {
+        drawShadow(-145, -16, 22, 9)
+        ctx.drawImage(packImages.bamboo, -172, -88, 54, 81)
+      }
+      if (packImages.tree) {
+        drawShadow(-105, -24, 28, 12)
+        ctx.drawImage(packImages.tree, -138, -102, 66, 99)
+      }
+      if (packImages.strawHouse) {
+        drawShadow(-42, 16, 40, 17)
+        ctx.drawImage(packImages.strawHouse, -84, -56, 84, 84)
+      }
+      if (packImages.storehouse) {
+        drawShadow(56, 8, 38, 16)
+        ctx.drawImage(packImages.storehouse, 16, -66, 82, 82)
+      }
+      if (packImages.farmer) {
+        drawShadow(2, 42, 11, 4.5)
+        ctx.drawImage(packImages.farmer, -12, 2, 28, 42)
+      }
+      if (packImages.tree) {
+        drawShadow(-148, 66, 28, 12)
+        ctx.drawImage(packImages.tree, -180, -12, 64, 96)
+      }
+    } else if (item.category === 'scale_comparison') {
       if (showFootprint) {
         ctx.strokeStyle = 'rgba(40, 80, 180, 0.45)'
         ctx.lineWidth = 0.8
         for (let gx = -3; gx <= 3; gx++) {
           ctx.beginPath()
-          ctx.moveTo(gx * 32, -48)
+          ctx.moveTo(gx * 32, -56)
           ctx.lineTo(gx * 32, 32)
           ctx.stroke()
         }
@@ -367,27 +470,22 @@ export function AssetShowcaseModal({ open, onClose }: Props) {
           ctx.stroke()
         }
       }
-      drawMockHouse(-42, 8)
-      drawMockVillager(16, 12, frame)
-      drawMockTree(60, 10)
+      if (packImages.strawHouse) {
+        drawShadow(-46, 8, 36, 15)
+        ctx.drawImage(packImages.strawHouse, -87, -62, 82, 82)
+      }
+      if (packImages.farmer) {
+        drawShadow(14, 10, 10, 4)
+        ctx.drawImage(packImages.farmer, 0, -30, 28, 42)
+      }
+      if (packImages.tree) {
+        drawShadow(64, 8, 24, 10)
+        ctx.drawImage(packImages.tree, 34, -68, 58, 87)
+      }
     } else if (loadedImg) {
       const dx = -item.displayWidth * item.origin.x
-      const dy = -item.displayHeight * item.origin.y
+      const dy = -item.displayHeight * item.origin.y + 8
       ctx.drawImage(loadedImg, dx, dy, item.displayWidth, item.displayHeight)
-    } else if (item.category === 'terrain') {
-      ctx.fillStyle =
-        item.id === 'terrain_dirt'
-          ? TERRAIN_PALETTE.dirt
-          : item.id === 'terrain_shallow_water'
-            ? TERRAIN_PALETTE.shallow_water
-            : TERRAIN_PALETTE.grass
-      ctx.fillRect(-32, -32, 64, 64)
-    } else if (item.category === 'buildings') {
-      drawMockHouse(0, 8)
-    } else if (item.category === 'trees') {
-      drawMockTree(0, 10)
-    } else if (item.category === 'villagers') {
-      drawMockVillager(0, 10, frame)
     } else {
       ctx.fillStyle = '#c5924d'
       ctx.beginPath()
@@ -395,8 +493,8 @@ export function AssetShowcaseModal({ open, onClose }: Props) {
       ctx.fill()
     }
 
-    // Overlays (Logical footprint, Origin crosshair, Depth anchor line)
     if (
+      item.category !== 'visual_test_scenario' &&
       showFootprint &&
       item.footprint &&
       item.category !== 'scale_comparison'
@@ -407,7 +505,7 @@ export function AssetShowcaseModal({ open, onClose }: Props) {
       ctx.lineWidth = 1
       ctx.strokeRect(-fw / 2, -fh + 10, fw, fh)
     }
-    if (showDepthAnchor) {
+    if (item.category !== 'visual_test_scenario' && showDepthAnchor) {
       ctx.strokeStyle = '#dc2626'
       ctx.lineWidth = 0.8
       ctx.setLineDash([3, 3])
@@ -417,7 +515,7 @@ export function AssetShowcaseModal({ open, onClose }: Props) {
       ctx.stroke()
       ctx.setLineDash([])
     }
-    if (showOrigin) {
+    if (item.category !== 'visual_test_scenario' && showOrigin) {
       ctx.strokeStyle = '#d97706'
       ctx.lineWidth = 1.2
       ctx.beginPath()
@@ -437,8 +535,8 @@ export function AssetShowcaseModal({ open, onClose }: Props) {
     showFootprint,
     showOrigin,
     showDepthAnchor,
-    frame,
     loadedImg,
+    packImages,
   ])
 
   if (!open) return null
@@ -452,7 +550,7 @@ export function AssetShowcaseModal({ open, onClose }: Props) {
     >
       <div
         className="menu-card"
-        style={{ width: 'min(920px, 95vw)', maxHeight: '90vh' }}
+        style={{ width: 'min(960px, 95vw)', maxHeight: '92vh' }}
       >
         <div
           style={{
@@ -463,7 +561,7 @@ export function AssetShowcaseModal({ open, onClose }: Props) {
           }}
         >
           <h2 style={{ margin: 0 }}>
-            Asset Showcase (Dev Only · HD Stylized 2D)
+            Asset Showcase & Visual Test Scenario (Dev Only · HD 2D)
           </h2>
           <button type="button" className="ghost-btn" onClick={onClose}>
             Đóng
@@ -473,11 +571,12 @@ export function AssetShowcaseModal({ open, onClose }: Props) {
         <div className="switches" style={{ flexWrap: 'wrap' }}>
           {(
             [
+              ['visual_test_scenario', 'Visual Test Scenario (9 HD)'],
               ['scale_comparison', 'So sánh tỷ lệ'],
-              ['terrain', 'Địa hình'],
-              ['buildings', `Công trình (${catalogs.buildings.length})`],
-              ['trees', 'Cây cối'],
-              ['villagers', 'Nhân vật'],
+              ['terrain', 'Địa hình (4 HD)'],
+              ['buildings', `Công trình (2/${catalogs.buildings.length} HD)`],
+              ['trees', 'Cây cối (2 HD)'],
+              ['villagers', 'Nhân vật (1 HD)'],
               ['crops', `Cây trồng (${catalogs.crops.length})`],
               ['animals', `Vật nuôi (${catalogs.animals.length})`],
               ['icons', `Icon (${catalogs.resources.length})`],
@@ -501,7 +600,7 @@ export function AssetShowcaseModal({ open, onClose }: Props) {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: '220px 1fr',
+            gridTemplateColumns: '230px 1fr',
             gap: '0.75rem',
             alignItems: 'start',
           }}
@@ -524,10 +623,11 @@ export function AssetShowcaseModal({ open, onClose }: Props) {
             <div
               style={{
                 marginTop: '0.5rem',
-                padding: '0.5rem',
+                padding: '0.55rem',
                 borderRadius: '8px',
                 background: 'rgba(38, 62, 50, 0.06)',
                 fontSize: '0.78rem',
+                wordBreak: 'break-word',
               }}
             >
               <div>
@@ -554,9 +654,11 @@ export function AssetShowcaseModal({ open, onClose }: Props) {
                   fontWeight: 700,
                 }}
               >
-                {assetMissing
-                  ? '⚠ Chưa có ảnh HD — Đang hiển thị Procedural Fallback'
-                  : '✓ Đã nạp ảnh HD thành công'}
+                {item.category === 'visual_test_scenario'
+                  ? `✓ Đã nạp ${Object.keys(packImages).length}/9 HD assets`
+                  : assetMissing
+                    ? '⚠ Chưa có ảnh HD — Procedural Fallback'
+                    : '✓ Đã nạp ảnh HD WebP thực tế'}
               </div>
             </div>
           </div>
@@ -565,86 +667,80 @@ export function AssetShowcaseModal({ open, onClose }: Props) {
             style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}
           >
             <div className="switches" style={{ flexWrap: 'wrap' }}>
-              <label style={{ fontSize: '0.78rem' }}>
-                Zoom {Math.round(zoom * 100)}%{' '}
-                <input
-                  type="range"
-                  min={0.5}
-                  max={3}
-                  step={0.25}
-                  value={zoom}
-                  onChange={(e) => setZoom(Number(e.target.value))}
-                />
-              </label>
-              <button
-                type="button"
-                aria-pressed={bgMode === 'checker'}
-                onClick={() => setBgMode('checker')}
-              >
-                Trong suốt
-              </button>
-              <button
-                type="button"
-                aria-pressed={bgMode === 'meadow'}
-                onClick={() => setBgMode('meadow')}
-              >
-                Cỏ
-              </button>
-              <button
-                type="button"
-                aria-pressed={bgMode === 'dark'}
-                onClick={() => setBgMode('dark')}
-              >
-                Tối
-              </button>
-              <button
-                type="button"
-                aria-pressed={bgMode === 'paper'}
-                onClick={() => setBgMode('paper')}
-              >
-                Giấy dó
-              </button>
-            </div>
-
-            <div className="switches" style={{ flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                aria-pressed={showFootprint}
-                onClick={() => setShowFootprint((v) => !v)}
-              >
-                Footprint (Xanh)
-              </button>
-              <button
-                type="button"
-                aria-pressed={showOrigin}
-                onClick={() => setShowOrigin((v) => !v)}
-              >
-                Origin (Cam)
-              </button>
-              <button
-                type="button"
-                aria-pressed={showDepthAnchor}
-                onClick={() => setShowDepthAnchor((v) => !v)}
-              >
-                Depth Anchor (Đỏ)
-              </button>
-              {item.animated && (
+              {[0.5, 1, 1.5, 2, 3].map((z) => (
                 <button
+                  key={z}
                   type="button"
-                  aria-pressed={playing}
-                  onClick={() => setPlaying((v) => !v)}
+                  aria-pressed={Math.abs(zoom - z) < 0.05}
+                  onClick={() => setZoom(z)}
                 >
-                  {playing
-                    ? `Tạm dừng (F${frame + 1})`
-                    : `Phát (F${frame + 1})`}
+                  {Math.round(z * 100)}%
                 </button>
+              ))}
+              {item.category !== 'visual_test_scenario' && (
+                <>
+                  <button
+                    type="button"
+                    aria-pressed={bgMode === 'checker'}
+                    onClick={() => setBgMode('checker')}
+                  >
+                    Trong suốt
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={bgMode === 'meadow'}
+                    onClick={() => setBgMode('meadow')}
+                  >
+                    Cỏ
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={bgMode === 'dark'}
+                    onClick={() => setBgMode('dark')}
+                  >
+                    Tối
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={bgMode === 'paper'}
+                    onClick={() => setBgMode('paper')}
+                  >
+                    Giấy dó
+                  </button>
+                </>
               )}
             </div>
 
+            {item.category !== 'visual_test_scenario' && (
+              <div className="switches" style={{ flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  aria-pressed={showFootprint}
+                  onClick={() => setShowFootprint((v) => !v)}
+                >
+                  Footprint (Xanh)
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={showOrigin}
+                  onClick={() => setShowOrigin((v) => !v)}
+                >
+                  Origin (Cam)
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={showDepthAnchor}
+                  onClick={() => setShowDepthAnchor((v) => !v)}
+                >
+                  Depth Anchor (Đỏ)
+                </button>
+              </div>
+            )}
+
             <canvas
               ref={canvasRef}
-              width={620}
-              height={320}
+              width={640}
+              height={360}
               style={{
                 width: '100%',
                 borderRadius: '10px',
