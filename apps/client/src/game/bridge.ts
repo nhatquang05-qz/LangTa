@@ -1513,7 +1513,72 @@ export const useGameView = create<ViewState>((set, get) => ({
       },
     )
     if (result.ticksExecuted > 0) {
-      set({ village: result.state, world: result.state.world })
+      let nextState = result.state
+      if (!nextState.paused) {
+        const spawnCenterX =
+          nextState.world.spawn.x + Math.floor(nextState.world.spawn.width / 2)
+        const spawnCenterY =
+          nextState.world.spawn.y + Math.floor(nextState.world.spawn.height / 2)
+        for (const v of Object.values(nextState.villagers)) {
+          if (
+            v.state !== 'IDLE' ||
+            v.currentJobId ||
+            v.currentTaskId ||
+            (v.movement.status !== 'IDLE' && v.movement.status !== 'ARRIVED')
+          ) {
+            continue
+          }
+          let idHash = 0
+          for (let i = 0; i < v.id.length; i++) {
+            idHash = (idHash * 31 + v.id.charCodeAt(i)) >>> 0
+          }
+          const period = 12 + (idHash % 14)
+          if ((nextState.clock.tick + idHash) % period !== 0) continue
+
+          // Keep idle strolls naturally around the village center (2-4 tiles per stroll)
+          const seedVal =
+            (nextState.clock.tick * 1103515245 + idHash * 12345) >>> 0
+          const distFromSpawn = Math.hypot(
+            v.position.x - spawnCenterX,
+            v.position.y - spawnCenterY,
+          )
+          const anchorX = distFromSpawn > 10 ? spawnCenterX : v.position.x
+          const anchorY = distFromSpawn > 10 ? spawnCenterY : v.position.y
+
+          for (let attempt = 0; attempt < 6; attempt++) {
+            const h = (seedVal + attempt * 2654435761) >>> 0
+            const dx = ((h % 9) - 4)
+            const dy = (((h >>> 4) % 9) - 4)
+            if (Math.abs(dx) + Math.abs(dy) < 2) continue
+            const tx = anchorX + dx
+            const ty = anchorY + dy
+            const tile = tileAt(nextState.world, tx, ty)
+            if (
+              !tile ||
+              tile.waterBody ||
+              tile.buildingId ||
+              tile.naturalObjectId
+            ) {
+              continue
+            }
+            const moved = requestMoveToTile(
+              nextState,
+              v.id,
+              { x: tx, y: ty },
+              catalogs,
+              'LOW',
+              navigationConfig,
+              villagerTraits,
+              pathCache,
+            )
+            if (moved.result.ok) {
+              nextState = moved.state
+              break
+            }
+          }
+        }
+      }
+      set({ village: nextState, world: nextState.world })
     }
     return result.accumulatorMs
   },
