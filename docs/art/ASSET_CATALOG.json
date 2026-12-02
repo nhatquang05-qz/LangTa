@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0-visual-fix-pack",
+  "version": "1.3.0-villager-anim-complete",
   "generatedAt": "2026-12-03",
   "artDirection": "High-Resolution Stylized 2D Vietnamese Village (Non-Pixel Art)",
   "logicalTileSizePx": 32,
@@ -9,7 +9,7 @@
     "min": 0.5,
     "max": 3
   },
-  "totalAssets": 206,
+  "totalAssets": 212,
   "assets": [
     {
       "id": "terrain_grass",
@@ -3675,7 +3675,7 @@
       "displayHeight": 45,
       "origin": {
         "x": 0.5,
-        "y": 0.9
+        "y": 0.91
       },
       "animationRequirements": {
         "frameWidth": 256,
@@ -3687,7 +3687,7 @@
         "fps": 8
       },
       "priority": "must_have",
-      "status": "integrated_visual_fix"
+      "status": "verified_integrated"
     },
     {
       "id": "villager_farmer_build",
@@ -3700,7 +3700,7 @@
       "displayHeight": 48,
       "origin": {
         "x": 0.5,
-        "y": 0.9
+        "y": 0.91
       },
       "animationRequirements": {
         "frameWidth": 256,
@@ -3712,7 +3712,7 @@
         "fps": 5
       },
       "priority": "must_have",
-      "status": "integrated_visual_fix"
+      "status": "verified_integrated"
     },
     {
       "id": "building_straw_house_construction",
@@ -3733,6 +3733,138 @@
       },
       "priority": "must_have",
       "status": "integrated_visual_fix"
+    },
+    {
+      "id": "villager_farmer_idle",
+      "name": "Nông dân — Idle Spritesheet (3 FPS, 4 hướng)",
+      "category": "villagers",
+      "filePath": "/assets/villagers/villager_farmer_idle_sheet.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1536,
+      "displayWidth": 30,
+      "displayHeight": 45,
+      "origin": {
+        "x": 0.5,
+        "y": 0.91
+      },
+      "animationRequirements": {
+        "frameWidth": 256,
+        "frameHeight": 384,
+        "directions": ["south", "west", "east", "north"],
+        "fps": 3
+      },
+      "priority": "must_have",
+      "status": "verified_integrated"
+    },
+    {
+      "id": "villager_farmer_carry",
+      "name": "Nông dân — Carry Spritesheet (8 FPS, 4 hướng)",
+      "category": "villagers",
+      "filePath": "/assets/villagers/villager_farmer_carry_sheet.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1536,
+      "displayWidth": 30,
+      "displayHeight": 45,
+      "origin": {
+        "x": 0.5,
+        "y": 0.91
+      },
+      "animationRequirements": {
+        "frameWidth": 256,
+        "frameHeight": 384,
+        "directions": ["south", "west", "east", "north"],
+        "fps": 8
+      },
+      "priority": "must_have",
+      "status": "verified_integrated"
+    },
+    {
+      "id": "villager_farmer_chop",
+      "name": "Nông dân — Chop Spritesheet (5 FPS, 4 hướng)",
+      "category": "villagers",
+      "filePath": "/assets/villagers/villager_farmer_chop_sheet.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1536,
+      "displayWidth": 30,
+      "displayHeight": 45,
+      "origin": {
+        "x": 0.5,
+        "y": 0.91
+      },
+      "animationRequirements": {
+        "frameWidth": 256,
+        "frameHeight": 384,
+        "directions": ["south", "west", "east", "north"],
+        "fps": 5
+      },
+      "priority": "must_have",
+      "status": "verified_integrated"
+    },
+    {
+      "id": "villager_farmer_mine",
+      "name": "Nông dân — Mine Spritesheet (5 FPS, 4 hướng)",
+      "category": "villagers",
+      "filePath": "/assets/villagers/villager_farmer_mine_sheet.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1536,
+      "displayWidth": 30,
+      "displayHeight": 45,
+      "origin": {
+        "x": 0.5,
+        "y": 0.91
+      },
+      "animationRequirements": {
+        "frameWidth": 256,
+        "frameHeight": 384,
+        "directions": ["south", "west", "east", "north"],
+        "fps": 5
+      },
+      "priority": "must_have",
+      "status": "verified_integrated"
+    },
+    {
+      "id": "villager_farmer_dig",
+      "name": "Nông dân — Dig Spritesheet (5 FPS, 4 hướng)",
+      "category": "villagers",
+      "filePath": "/assets/villagers/villager_farmer_dig_sheet.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1536,
+      "displayWidth": 30,
+      "displayHeight": 45,
+      "origin": {
+        "x": 0.5,
+        "y": 0.91
+      },
+      "animationRequirements": {
+        "frameWidth": 256,
+        "frameHeight": 384,
+        "directions": ["south", "west", "east", "north"],
+        "fps": 5
+      },
+      "priority": "must_have",
+      "status": "verified_integrated"
+    },
+    {
+      "id": "villager_farmer_plant",
+      "name": "Nông dân — Plant Spritesheet (5 FPS, 4 hướng)",
+      "category": "villagers",
+      "filePath": "/assets/villagers/villager_farmer_plant_sheet.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1536,
+      "displayWidth": 30,
+      "displayHeight": 45,
+      "origin": {
+        "x": 0.5,
+        "y": 0.91
+      },
+      "animationRequirements": {
+        "frameWidth": 256,
+        "frameHeight": 384,
+        "directions": ["south", "west", "east", "north"],
+        "fps": 5
+      },
+      "priority": "must_have",
+      "status": "verified_integrated"
     }
   ]
 }

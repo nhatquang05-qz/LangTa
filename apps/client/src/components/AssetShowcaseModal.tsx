@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { catalogs } from '@langta/game-data'
 import { TERRAIN_PALETTE } from '../game/landscape'
+import { getAllVillagerAnimationDefinitions } from '../game/VillagerAnimationRegistry'
 
 type ShowcaseCategory =
   | 'visual_test_scenario'
@@ -177,44 +178,27 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     footprint: { width: 1, height: 1 },
     origin: { x: 0.5, y: 0.88 },
   },
-  {
-    id: 'villager_farmer_walk',
-    name: 'Nông dân — Walk Animation (8 FPS, 4 hướng)',
-    category: 'villagers',
-    filePath: '/assets/villagers/villager_farmer_walk_sheet.webp',
+  ...getAllVillagerAnimationDefinitions().map((def) => ({
+    id: `anim_${def.id.toLowerCase()}`,
+    name: `${def.labelVi} [${def.status === 'VERIFIED' ? 'HD' : 'DRAFT/FALLBACK'}]`,
+    category: 'villagers' as ShowcaseCategory,
+    filePath:
+      def.assetPath ??
+      `/assets/villagers/villager_farmer_${def.fallbackAction.toLowerCase()}_sheet.webp`,
     sourceWidth: 1024,
     sourceHeight: 1536,
-    displayWidth: 30,
-    displayHeight: 45,
+    displayWidth: def.displayWidth,
+    displayHeight: def.displayHeight,
     footprint: { width: 1, height: 1 },
-    origin: { x: 0.5, y: 0.9 },
-    sheet: { cols: 4, rows: 4, frameWidth: 256, frameHeight: 384, fps: 8 },
-  },
-  {
-    id: 'villager_farmer_build',
-    name: 'Nông dân — Build Animation (5 FPS, 4 hướng)',
-    category: 'villagers',
-    filePath: '/assets/villagers/villager_farmer_build_sheet.webp',
-    sourceWidth: 1024,
-    sourceHeight: 1536,
-    displayWidth: 32,
-    displayHeight: 48,
-    footprint: { width: 1, height: 1 },
-    origin: { x: 0.5, y: 0.9 },
-    sheet: { cols: 4, rows: 4, frameWidth: 256, frameHeight: 384, fps: 5 },
-  },
-  {
-    id: 'villager_farmer_base',
-    name: 'Nông dân — Idle tĩnh (256×384)',
-    category: 'villagers',
-    filePath: '/assets/villagers/villager_farmer_base_sheet.webp',
-    sourceWidth: 256,
-    sourceHeight: 384,
-    displayWidth: 28,
-    displayHeight: 42,
-    footprint: { width: 1, height: 1 },
-    origin: { x: 0.5, y: 0.94 },
-  },
+    origin: { x: def.originX, y: def.originY },
+    sheet: {
+      cols: 4,
+      rows: 4,
+      frameWidth: def.frameWidth,
+      frameHeight: def.frameHeight,
+      fps: def.frameRate,
+    },
+  })),
   {
     id: 'crop_paddy_stages',
     name: 'Lúa nước (Chưa có ảnh HD)',
@@ -288,6 +272,7 @@ export function AssetShowcaseModal({
   const [terrainRepeat, setTerrainRepeat] = useState<1 | 3 | 5>(3)
   const [animDir, setAnimDir] = useState<AnimDir>('south')
   const [playing, setPlaying] = useState<boolean>(true)
+  const [showcaseFps, setShowcaseFps] = useState<number>(0) // 0 = default sheet FPS
   const [animFrame, setAnimFrame] = useState<number>(0)
   const [constructionStage, setConstructionStage] = useState<0 | 1 | 2 | 3>(0)
   const [showFootprint, setShowFootprint] = useState<boolean>(
@@ -314,12 +299,13 @@ export function AssetShowcaseModal({
 
   useEffect(() => {
     if (!open || !playing || !item.sheet || item.sheet.fps <= 0) return
-    const ms = Math.round(1000 / item.sheet.fps)
+    const effectiveFps = showcaseFps > 0 ? showcaseFps : item.sheet.fps
+    const ms = Math.round(1000 / effectiveFps)
     const id = window.setInterval(() => {
       setAnimFrame((f) => (f + 1) % (item.sheet?.cols ?? 4))
     }, ms)
     return () => window.clearInterval(id)
-  }, [open, playing, item.sheet])
+  }, [open, playing, item.sheet, showcaseFps])
 
   useEffect(() => {
     if (!open) return
@@ -849,6 +835,28 @@ export function AssetShowcaseModal({
                       ? `Tạm dừng (F${animFrame})`
                       : `Phát (F${animFrame})`}
                   </button>
+                  <label
+                    style={{
+                      fontSize: '0.76rem',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.25rem',
+                    }}
+                  >
+                    FPS:{' '}
+                    {showcaseFps > 0
+                      ? showcaseFps
+                      : `${item.sheet.fps} (mặc định)`}
+                    <input
+                      type="range"
+                      min={0}
+                      max={14}
+                      step={1}
+                      value={showcaseFps}
+                      onChange={(e) => setShowcaseFps(Number(e.target.value))}
+                      style={{ width: '4.5rem' }}
+                    />
+                  </label>
                 </>
               )}
               {item.category !== 'visual_test_scenario' &&

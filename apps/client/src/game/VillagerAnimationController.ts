@@ -1,116 +1,48 @@
 import type Phaser from 'phaser'
-import type { VillagerFacing, VillagerInstance } from '@langta/shared'
+import type {
+  TilePosition,
+  VillagerFacing,
+  VillagerInstance,
+  VillageState,
+} from '@langta/shared'
+import {
+  getVillagerAnimationDefinition,
+  registerAllVillagerAnimations,
+  type ActionEffectType,
+  type VillagerActionState,
+} from './VillagerAnimationRegistry'
 
-export type VillagerActionState =
-  | 'IDLE'
-  | 'WALKING'
-  | 'CARRYING'
-  | 'BUILDING'
-  | 'CHOPPING_WOOD'
-  | 'MINING'
-  | 'DIGGING'
-  | 'PLANTING'
-  | 'WATERING'
-  | 'HARVESTING'
-  | 'FISHING'
-  | 'FEEDING_ANIMALS'
-  | 'COOKING'
-  | 'CRAFTING'
-  | 'EATING'
-  | 'DRINKING'
-  | 'RESTING'
-  | 'SLEEPING'
-  | 'CELEBRATING'
+export type { VillagerActionState }
 
-export interface ActionSheetSpec {
-  textureKey: string
-  frameRate: number
-  originY: number
-  displayWidth: number
-  displayHeight: number
-  directions: Record<VillagerFacing, [number, number]>
-}
-
-export interface ResolvedVillagerAnim {
+export interface ResolvedVillagerPlayback {
   action: VillagerActionState
+  resolvedAction: VillagerActionState
   facing: VillagerFacing
   animKey: string | null
   textureKey: string
   staticFrame?: number
+  originX: number
   originY: number
   displayWidth: number
   displayHeight: number
   isFallback: boolean
-}
-
-const DEFAULT_WALK_SPEC: ActionSheetSpec = {
-  textureKey: 'villager_farmer_walk',
-  frameRate: 8,
-  originY: 0.9,
-  displayWidth: 30,
-  displayHeight: 45,
-  directions: {
-    south: [0, 3],
-    west: [4, 7],
-    east: [8, 11],
-    north: [12, 15],
-  },
-}
-
-const DEFAULT_BUILD_SPEC: ActionSheetSpec = {
-  textureKey: 'villager_farmer_build',
-  frameRate: 5,
-  originY: 0.9,
-  displayWidth: 32,
-  displayHeight: 48,
-  directions: {
-    south: [0, 3],
-    west: [4, 7],
-    east: [8, 11],
-    north: [12, 15],
-  },
+  effectType: ActionEffectType
+  impactFrameIndex?: number
+  playbackTimeScale: number
 }
 
 /**
- * Extensible Animation Controller & Registry for Villager HD Spritesheets.
- * Currently backed by real spritesheets for WALKING (8 FPS) and BUILDING (5 FPS).
- * All other action states resolve cleanly to documented fallbacks until their dedicated sheets arrive.
+ * Authoritative Villager Animation Controller.
+ * Maps real VillageState (needs, tasks, jobs, movement, cargo, festivals) into canonical
+ * animation states following strict 8-tier priority, target-aware facing, and zero-restart playback.
+ * Never mutates simulation state.
  */
 export class VillagerAnimationController {
   private readonly scene: Phaser.Scene
-  private readonly registry = new Map<VillagerActionState, ActionSheetSpec>()
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene
-    this.registerActionSpritesheet('WALKING', DEFAULT_WALK_SPEC)
-    this.registerActionSpritesheet('BUILDING', DEFAULT_BUILD_SPEC)
-  }
-
-  /**
-   * Registers a 4-direction spritesheet for any VillagerActionState without modifying VillagerRenderer.
-   */
-  public registerActionSpritesheet(
-    action: VillagerActionState,
-    spec: ActionSheetSpec,
-  ) {
-    this.registry.set(action, spec)
-    if (!this.hasTexture(spec.textureKey)) return
-
-    for (const dir of ['south', 'west', 'east', 'north'] as const) {
-      const [start, end] = spec.directions[dir]
-      const key = `${spec.textureKey}_${dir}`
-      if (!this.scene.anims.exists(key)) {
-        this.scene.anims.create({
-          key,
-          frames: this.scene.anims.generateFrameNumbers(spec.textureKey, {
-            start,
-            end,
-          }),
-          frameRate: spec.frameRate,
-          repeat: -1,
-        })
-      }
-    }
+    registerAllVillagerAnimations(scene)
   }
 
   private hasTexture(key: string): boolean {
@@ -121,138 +53,292 @@ export class VillagerAnimationController {
   }
 
   /**
-   * Maps authoritative simulation villager state & movement into a canonical VillagerActionState.
-   * Guarantees BUILDING hammering only triggers when actually contributing construction work
-   * (never while walking to site or waiting for materials).
+   * Resolves the villager's real cargo presence from VillageState personal inventory.
    */
-  public resolveActionState(villager: VillagerInstance): VillagerActionState {
-    const isMoving = villager.movement.status === 'MOVING'
-
-    if (isMoving) {
-      return villager.state === 'TRANSPORTING' ? 'CARRYING' : 'WALKING'
-    }
-
-    switch (villager.state) {
-      case 'BUILDING':
-        return 'BUILDING'
-      case 'WORKING': {
-        if (villager.occupationId === 'builder') return 'BUILDING'
-        if (villager.occupationId === 'woodcutter') return 'CHOPPING_WOOD'
-        if (villager.occupationId === 'farmer') return 'HARVESTING'
-        if (villager.occupationId === 'fisher') return 'FISHING'
-        if (villager.occupationId === 'herder') return 'FEEDING_ANIMALS'
-        if (villager.occupationId === 'cook') return 'COOKING'
-        return 'CRAFTING'
+  public hasCargo(
+    villager: VillagerInstance,
+    village?: VillageState | null,
+  ): boolean {
+    if (villager.state === 'TRANSPORTING') return true
+    if (!village) return false
+    const personalInv = village.inventories?.[`villager_${villager.id}`]
+    if (personalInv) {
+      for (const qty of Object.values(personalInv.items)) {
+        if ((qty ?? 0) > 0) return true
       }
-      case 'TRANSPORTING':
-        return 'CARRYING'
-      case 'EATING':
-        return 'EATING'
-      case 'RESTING':
-        return 'RESTING'
-      case 'SLEEPING':
-        return 'SLEEPING'
-      default:
-        return 'IDLE'
     }
+    return false
   }
 
   /**
-   * Computes facing direction from an actual movement displacement vector when moving,
-   * otherwise uses authoritative villager.facing.
+   * Finds the world tile target the villager is currently working on so they face it naturally.
+   */
+  public resolveActionTargetTile(
+    villager: VillagerInstance,
+    village?: VillageState | null,
+  ): TilePosition | null {
+    if (!village || !villager.currentJobId) return null
+    const job = village.jobs[villager.currentJobId]
+    if (!job) return null
+    const target = job.target
+    if (target.kind === 'natural_object' || target.kind === 'deposit') {
+      return target.tile
+    }
+    const b = village.buildings[target.buildingId]
+    if (b) return { x: b.x + 1, y: b.y + 1 }
+    return null
+  }
+
+  /**
+   * 8-Tier Animation Priority Resolution:
+   * 1. SLEEP
+   * 2. EAT / DRINK
+   * 3. REST
+   * 4. Active Work (BUILD, CHOP, MINE, DIG, PLANT, WATER, HARVEST, FISH, FEED, COOK)
+   * 5. Moving with cargo (CARRY)
+   * 6. Moving without cargo (WALK)
+   * 7. CELEBRATE (active village festival while idle)
+   * 8. IDLE
+   */
+  public resolveActionState(
+    villager: VillagerInstance,
+    village?: VillageState | null,
+  ): VillagerActionState {
+    // 1. Sleeping (never overridden by cargo)
+    if (villager.state === 'SLEEPING') return 'SLEEP'
+
+    // 2. Eating or Drinking
+    if (villager.state === 'EATING') {
+      return villager.needs.thirst < villager.needs.hunger ? 'DRINK' : 'EAT'
+    }
+
+    // 3. Resting
+    if (villager.state === 'RESTING') return 'REST'
+
+    const isMoving = villager.movement.status === 'MOVING'
+
+    // 4. Active Work (only when NOT moving to site)
+    if (
+      !isMoving &&
+      (villager.state === 'BUILDING' || villager.state === 'WORKING')
+    ) {
+      const job =
+        village && villager.currentJobId
+          ? village.jobs[villager.currentJobId]
+          : undefined
+
+      // Construction: only play BUILD when actively contributing work (not paused/waiting materials)
+      if (
+        villager.state === 'BUILDING' ||
+        job?.category === 'construction' ||
+        job?.target.kind === 'construction_site'
+      ) {
+        const site =
+          village && job?.target.kind === 'construction_site'
+            ? village.constructionSites[job.target.siteId]
+            : undefined
+        if (
+          !site ||
+          (site.status !== 'PAUSED' && site.status !== 'WAITING_MATERIALS')
+        ) {
+          return 'BUILD'
+        }
+        return 'IDLE'
+      }
+
+      // Gathering tasks: distinguish CHOP vs MINE vs DIG by target resource/object
+      if (
+        job?.category === 'gathering' ||
+        job?.target.kind === 'natural_object' ||
+        job?.target.kind === 'deposit'
+      ) {
+        if (job?.target.kind === 'natural_object' && village) {
+          const natObj = village.world.objects[job.target.objectId]
+          if (natObj?.assetKey === 'tree' || natObj?.assetKey === 'bamboo') {
+            return 'CHOP'
+          }
+          if (natObj?.assetKey === 'boulder' || natObj?.assetKey === 'pebble') {
+            return 'MINE'
+          }
+        }
+        if (job?.target.kind === 'deposit') {
+          if (
+            job.target.resourceId === 'stone' ||
+            job.target.resourceId === 'iron_ore' ||
+            job.target.resourceId === 'coal'
+          ) {
+            return 'MINE'
+          }
+          return 'DIG'
+        }
+        return 'DIG'
+      }
+
+      // Farming tasks: PLANT / WATER / HARVEST / DIG
+      if (job?.category === 'farming' || villager.occupationId === 'farmer') {
+        const farm =
+          village && job?.target.kind === 'building'
+            ? village.farms[job.target.buildingId]
+            : undefined
+        if (farm?.state === 'READY_TO_HARVEST') return 'HARVEST'
+        if (farm?.state === 'GROWING' || farm?.state === 'PLANTED') {
+          return 'WATER'
+        }
+        if (farm?.state === 'EMPTY') return 'DIG'
+        return 'PLANT'
+      }
+
+      if (villager.occupationId === 'fisher') return 'FISH'
+      if (villager.occupationId === 'herder') return 'FEED'
+      if (
+        villager.occupationId === 'cook' ||
+        villager.occupationId === 'distiller'
+      ) {
+        return 'COOK'
+      }
+      if (villager.occupationId === 'woodcutter') return 'CHOP'
+      if (
+        villager.occupationId === 'brickmaker' ||
+        villager.occupationId === 'potter'
+      ) {
+        return 'DIG'
+      }
+      if (villager.occupationId === 'builder') return 'BUILD'
+      return 'IDLE'
+    }
+
+    // 5 & 6. Moving (with cargo -> CARRY, without cargo -> WALK)
+    if (isMoving) {
+      return this.hasCargo(villager, village) ? 'CARRY' : 'WALK'
+    }
+
+    // 7. Celebrating during an active village festival
+    if (village?.culture?.activeFestival) {
+      return 'CELEBRATE'
+    }
+
+    // 8. Default Idle
+    return 'IDLE'
+  }
+
+  /**
+   * Determines facing direction without floating-point jitter:
+   * - While moving: follows displacement vector `(dx, dy)`
+   * - While working: faces toward `actionTargetTile`
+   * - While idle: preserves `previousFacing` / `villager.facing`
    */
   public resolveFacing(
     villager: VillagerInstance,
+    action: VillagerActionState,
     dx: number,
     dy: number,
+    previousFacing: VillagerFacing,
+    village?: VillageState | null,
   ): VillagerFacing {
-    if (Math.hypot(dx, dy) > 0.25) {
-      if (Math.abs(dx) >= Math.abs(dy)) {
-        return dx < 0 ? 'west' : 'east'
+    if (action === 'WALK' || action === 'CARRY') {
+      if (Math.hypot(dx, dy) > 0.35) {
+        if (Math.abs(dx) >= Math.abs(dy)) {
+          return dx < 0 ? 'west' : 'east'
+        }
+        return dy < 0 ? 'north' : 'south'
       }
-      return dy < 0 ? 'north' : 'south'
+      return previousFacing
     }
-    return villager.facing
+
+    if (
+      action !== 'IDLE' &&
+      action !== 'SLEEP' &&
+      action !== 'REST' &&
+      action !== 'CELEBRATE'
+    ) {
+      const target = this.resolveActionTargetTile(villager, village)
+      if (target) {
+        const tx = target.x - villager.movement.logicalPosition.x
+        const ty = target.y - villager.movement.logicalPosition.y
+        if (Math.hypot(tx, ty) > 0.15) {
+          if (Math.abs(tx) >= Math.abs(ty)) {
+            return tx < 0 ? 'west' : 'east'
+          }
+          return ty < 0 ? 'north' : 'south'
+        }
+      }
+    }
+
+    return villager.facing || previousFacing
   }
 
   /**
-   * Resolves the exact Phaser texture/animation to play for a villager.
-   * Uses real sheets for WALKING and BUILDING; gracefully falls back to walk-frame-0 (directional idle)
-   * or static farmer sprite for states that don't yet have dedicated sheets.
+   * Resolves final playback parameters (with clean fallback chain if an action has no verified sheet).
    */
   public resolvePlayback(
     villager: VillagerInstance,
     dx: number,
     dy: number,
-  ): ResolvedVillagerAnim {
-    const action = this.resolveActionState(villager)
-    const facing = this.resolveFacing(villager, dx, dy)
+    previousFacing: VillagerFacing,
+    village?: VillageState | null,
+  ): ResolvedVillagerPlayback {
+    const action = this.resolveActionState(villager, village)
+    const facing = this.resolveFacing(
+      villager,
+      action,
+      dx,
+      dy,
+      previousFacing,
+      village,
+    )
+    const primaryDef = getVillagerAnimationDefinition(action)
 
-    // 1. Direct registered spritesheet (WALKING, BUILDING, or any future registered sheet)
-    const direct = this.registry.get(action)
-    if (direct && this.hasTexture(direct.textureKey)) {
-      const animKey = `${direct.textureKey}_${facing}`
-      if (this.scene.anims.exists(animKey)) {
-        return {
-          action,
-          facing,
-          animKey,
-          textureKey: direct.textureKey,
-          originY: direct.originY,
-          displayWidth: direct.displayWidth,
-          displayHeight: direct.displayHeight,
-          isFallback: false,
+    // Walk/Carry speed-matched playback scaling (presentation-only, never alters gameplay speed)
+    const speedRatio =
+      action === 'WALK' || action === 'CARRY'
+        ? Math.max(
+            0.85,
+            Math.min(1.25, (villager.movement.baseSpeed || 1.6) / 1.6),
+          )
+        : 1
+
+    let currentDef = primaryDef
+    let isFallback = false
+    for (let hop = 0; hop < 3; hop++) {
+      if (currentDef.assetPath && this.hasTexture(currentDef.textureKey)) {
+        const animKey = `${currentDef.textureKey}_${facing}`
+        if (this.scene.anims.exists(animKey)) {
+          return {
+            action,
+            resolvedAction: currentDef.id,
+            facing,
+            animKey,
+            textureKey: currentDef.textureKey,
+            originX: currentDef.originX,
+            originY: currentDef.originY,
+            displayWidth: currentDef.displayWidth,
+            displayHeight: currentDef.displayHeight,
+            isFallback,
+            effectType: primaryDef.effectType,
+            impactFrameIndex:
+              primaryDef.impactFrameIndex ?? currentDef.impactFrameIndex,
+            playbackTimeScale: speedRatio,
+          }
         }
       }
+      if (currentDef.fallbackAction === currentDef.id) break
+      currentDef = getVillagerAnimationDefinition(currentDef.fallbackAction)
+      isFallback = true
     }
 
-    // 2. Fallback for CARRYING while moving -> reuse WALKING animation smoothly
-    const walkSpec = this.registry.get('WALKING')
-    if (
-      action === 'CARRYING' &&
-      villager.movement.status === 'MOVING' &&
-      walkSpec &&
-      this.hasTexture(walkSpec.textureKey)
-    ) {
-      return {
-        action,
-        facing,
-        animKey: `${walkSpec.textureKey}_${facing}`,
-        textureKey: walkSpec.textureKey,
-        originY: walkSpec.originY,
-        displayWidth: walkSpec.displayWidth,
-        displayHeight: walkSpec.displayHeight,
-        isFallback: true,
-      }
-    }
-
-    // 3. Fallback for IDLE & non-building static states -> directional frame 0 of walk sheet
-    // (guarantees 100% consistent character scale & foot anchor with WALKING!)
-    if (walkSpec && this.hasTexture(walkSpec.textureKey)) {
-      const [firstFrame] = walkSpec.directions[facing]
-      return {
-        action,
-        facing,
-        animKey: null,
-        textureKey: walkSpec.textureKey,
-        staticFrame: firstFrame,
-        originY: walkSpec.originY,
-        displayWidth: walkSpec.displayWidth,
-        displayHeight: walkSpec.displayHeight,
-        isFallback: true,
-      }
-    }
-
-    // 4. Final fallback -> static prototype farmer sprite
     return {
       action,
+      resolvedAction: 'IDLE',
       facing,
       animKey: null,
       textureKey: 'villager_farmer_base',
+      originX: 0.5,
       originY: 0.94,
       displayWidth: 28,
       displayHeight: 42,
       isFallback: true,
+      effectType: primaryDef.effectType,
+      playbackTimeScale: 1,
     }
   }
 }

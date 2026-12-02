@@ -353,6 +353,7 @@ export class WorldScene extends Phaser.Scene {
       villagerRenderer.syncVillagers(
         initialState.village.villagers,
         initialState.world.tileSizePx,
+        initialState.village,
       )
       controller.setWorld(initialState.world, true)
       this.syncCameraSnapshot(true)
@@ -457,6 +458,7 @@ export class WorldScene extends Phaser.Scene {
         villagerRenderer.syncVillagers(
           s.village.villagers,
           s.village.world.tileSizePx,
+          s.village,
         )
       }
 

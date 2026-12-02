@@ -1,0 +1,398 @@
+{
+  "idle": {
+    "file": "apps/client/public/assets/villagers/villager_farmer_idle_sheet.webp",
+    "runtimeAssetPath": "villagers/villager_farmer_idle_sheet.webp",
+    "status": "candidate_runtime",
+    "frameWidth": 256,
+    "frameHeight": 384,
+    "sheetWidth": 1024,
+    "sheetHeight": 1536,
+    "directions": {
+      "south": [0, 1, 2, 3],
+      "west": [4, 5, 6, 7],
+      "east": [8, 9, 10, 11],
+      "north": [12, 13, 14, 15]
+    },
+    "suggestedFrameRate": 3,
+    "repeat": -1,
+    "groundAnchorPixels": {
+      "x": 128,
+      "y": 376
+    },
+    "qualityNote": "Check in-game alignment and animation before enabling."
+  },
+  "walk": {
+    "file": "apps/client/public/assets/villagers/villager_farmer_walk_sheet.webp",
+    "runtimeAssetPath": "villagers/villager_farmer_walk_sheet.webp",
+    "status": "candidate_runtime",
+    "frameWidth": 256,
+    "frameHeight": 384,
+    "sheetWidth": 1024,
+    "sheetHeight": 1536,
+    "directions": {
+      "south": [0, 1, 2, 3],
+      "west": [4, 5, 6, 7],
+      "east": [8, 9, 10, 11],
+      "north": [12, 13, 14, 15]
+    },
+    "suggestedFrameRate": 8,
+    "repeat": -1,
+    "groundAnchorPixels": {
+      "x": 128,
+      "y": 376
+    },
+    "qualityNote": "Check in-game alignment and animation before enabling."
+  },
+  "carry": {
+    "file": "apps/client/public/assets/villagers/villager_farmer_carry_sheet.webp",
+    "runtimeAssetPath": "villagers/villager_farmer_carry_sheet.webp",
+    "status": "candidate_runtime",
+    "frameWidth": 256,
+    "frameHeight": 384,
+    "sheetWidth": 1024,
+    "sheetHeight": 1536,
+    "directions": {
+      "south": [0, 1, 2, 3],
+      "west": [4, 5, 6, 7],
+      "east": [8, 9, 10, 11],
+      "north": [12, 13, 14, 15]
+    },
+    "suggestedFrameRate": 8,
+    "repeat": -1,
+    "groundAnchorPixels": {
+      "x": 128,
+      "y": 376
+    },
+    "qualityNote": "Check in-game alignment and animation before enabling."
+  },
+  "build": {
+    "file": "apps/client/public/assets/villagers/villager_farmer_build_sheet.webp",
+    "runtimeAssetPath": "villagers/villager_farmer_build_sheet.webp",
+    "status": "candidate_runtime",
+    "frameWidth": 256,
+    "frameHeight": 384,
+    "sheetWidth": 1024,
+    "sheetHeight": 1536,
+    "directions": {
+      "south": [0, 1, 2, 3],
+      "west": [4, 5, 6, 7],
+      "east": [8, 9, 10, 11],
+      "north": [12, 13, 14, 15]
+    },
+    "suggestedFrameRate": 6,
+    "repeat": -1,
+    "groundAnchorPixels": {
+      "x": 128,
+      "y": 376
+    },
+    "qualityNote": "Check in-game alignment and animation before enabling."
+  },
+  "chop": {
+    "file": "apps/client/public/assets/villagers/villager_farmer_chop_sheet.webp",
+    "runtimeAssetPath": "villagers/villager_farmer_chop_sheet.webp",
+    "status": "candidate_runtime",
+    "frameWidth": 256,
+    "frameHeight": 384,
+    "sheetWidth": 1024,
+    "sheetHeight": 1536,
+    "directions": {
+      "south": [0, 1, 2, 3],
+      "west": [4, 5, 6, 7],
+      "east": [8, 9, 10, 11],
+      "north": [12, 13, 14, 15]
+    },
+    "suggestedFrameRate": 5,
+    "repeat": -1,
+    "groundAnchorPixels": {
+      "x": 128,
+      "y": 376
+    },
+    "qualityNote": "Check in-game alignment and animation before enabling."
+  },
+  "mine": {
+    "file": "apps/client/public/assets/villagers/villager_farmer_mine_sheet.webp",
+    "runtimeAssetPath": "villagers/villager_farmer_mine_sheet.webp",
+    "status": "candidate_runtime",
+    "frameWidth": 256,
+    "frameHeight": 384,
+    "sheetWidth": 1024,
+    "sheetHeight": 1536,
+    "directions": {
+      "south": [0, 1, 2, 3],
+      "west": [4, 5, 6, 7],
+      "east": [8, 9, 10, 11],
+      "north": [12, 13, 14, 15]
+    },
+    "suggestedFrameRate": 5,
+    "repeat": -1,
+    "groundAnchorPixels": {
+      "x": 128,
+      "y": 376
+    },
+    "qualityNote": "Check in-game alignment and animation before enabling."
+  },
+  "dig": {
+    "file": "apps/client/public/assets/villagers/villager_farmer_dig_sheet.webp",
+    "runtimeAssetPath": "villagers/villager_farmer_dig_sheet.webp",
+    "status": "candidate_runtime",
+    "frameWidth": 256,
+    "frameHeight": 384,
+    "sheetWidth": 1024,
+    "sheetHeight": 1536,
+    "directions": {
+      "south": [0, 1, 2, 3],
+      "west": [4, 5, 6, 7],
+      "east": [8, 9, 10, 11],
+      "north": [12, 13, 14, 15]
+    },
+    "suggestedFrameRate": 5,
+    "repeat": -1,
+    "groundAnchorPixels": {
+      "x": 128,
+      "y": 376
+    },
+    "qualityNote": "Check in-game alignment and animation before enabling."
+  },
+  "plant": {
+    "file": "apps/client/public/assets/villagers/villager_farmer_plant_sheet.webp",
+    "runtimeAssetPath": "villagers/villager_farmer_plant_sheet.webp",
+    "status": "candidate_runtime",
+    "frameWidth": 256,
+    "frameHeight": 384,
+    "sheetWidth": 1024,
+    "sheetHeight": 1536,
+    "directions": {
+      "south": [0, 1, 2, 3],
+      "west": [4, 5, 6, 7],
+      "east": [8, 9, 10, 11],
+      "north": [12, 13, 14, 15]
+    },
+    "suggestedFrameRate": 5,
+    "repeat": -1,
+    "groundAnchorPixels": {
+      "x": 128,
+      "y": 376
+    },
+    "qualityNote": "Check in-game alignment and animation before enabling."
+  },
+  "water": {
+    "file": "docs/art/animation-complete/draft-sheets/villager_farmer_water_sheet.webp",
+    "runtimeAssetPath": "villagers/villager_farmer_water_sheet.webp",
+    "status": "draft_preview_only",
+    "frameWidth": 256,
+    "frameHeight": 384,
+    "sheetWidth": 1024,
+    "sheetHeight": 1536,
+    "directions": {
+      "south": [0, 1, 2, 3],
+      "west": [4, 5, 6, 7],
+      "east": [8, 9, 10, 11],
+      "north": [12, 13, 14, 15]
+    },
+    "suggestedFrameRate": 5,
+    "repeat": -1,
+    "groundAnchorPixels": {
+      "x": 128,
+      "y": 376
+    },
+    "qualityNote": "Cropped from low-resolution overview; may have incorrect direction, props, visible edges or frame alignment. Do not auto-enable."
+  },
+  "harvest": {
+    "file": "docs/art/animation-complete/draft-sheets/villager_farmer_harvest_sheet.webp",
+    "runtimeAssetPath": "villagers/villager_farmer_harvest_sheet.webp",
+    "status": "draft_preview_only",
+    "frameWidth": 256,
+    "frameHeight": 384,
+    "sheetWidth": 1024,
+    "sheetHeight": 1536,
+    "directions": {
+      "south": [0, 1, 2, 3],
+      "west": [4, 5, 6, 7],
+      "east": [8, 9, 10, 11],
+      "north": [12, 13, 14, 15]
+    },
+    "suggestedFrameRate": 6,
+    "repeat": -1,
+    "groundAnchorPixels": {
+      "x": 128,
+      "y": 376
+    },
+    "qualityNote": "Cropped from low-resolution overview; may have incorrect direction, props, visible edges or frame alignment. Do not auto-enable."
+  },
+  "fish": {
+    "file": "docs/art/animation-complete/draft-sheets/villager_farmer_fish_sheet.webp",
+    "runtimeAssetPath": "villagers/villager_farmer_fish_sheet.webp",
+    "status": "draft_preview_only",
+    "frameWidth": 256,
+    "frameHeight": 384,
+    "sheetWidth": 1024,
+    "sheetHeight": 1536,
+    "directions": {
+      "south": [0, 1, 2, 3],
+      "west": [4, 5, 6, 7],
+      "east": [8, 9, 10, 11],
+      "north": [12, 13, 14, 15]
+    },
+    "suggestedFrameRate": 4,
+    "repeat": -1,
+    "groundAnchorPixels": {
+      "x": 128,
+      "y": 376
+    },
+    "qualityNote": "Cropped from low-resolution overview; may have incorrect direction, props, visible edges or frame alignment. Do not auto-enable."
+  },
+  "feed": {
+    "file": "docs/art/animation-complete/draft-sheets/villager_farmer_feed_sheet.webp",
+    "runtimeAssetPath": "villagers/villager_farmer_feed_sheet.webp",
+    "status": "draft_preview_only",
+    "frameWidth": 256,
+    "frameHeight": 384,
+    "sheetWidth": 1024,
+    "sheetHeight": 1536,
+    "directions": {
+      "south": [0, 1, 2, 3],
+      "west": [4, 5, 6, 7],
+      "east": [8, 9, 10, 11],
+      "north": [12, 13, 14, 15]
+    },
+    "suggestedFrameRate": 5,
+    "repeat": -1,
+    "groundAnchorPixels": {
+      "x": 128,
+      "y": 376
+    },
+    "qualityNote": "Cropped from low-resolution overview; may have incorrect direction, props, visible edges or frame alignment. Do not auto-enable."
+  },
+  "cook": {
+    "file": "docs/art/animation-complete/draft-sheets/villager_farmer_cook_sheet.webp",
+    "runtimeAssetPath": "villagers/villager_farmer_cook_sheet.webp",
+    "status": "draft_preview_only",
+    "frameWidth": 256,
+    "frameHeight": 384,
+    "sheetWidth": 1024,
+    "sheetHeight": 1536,
+    "directions": {
+      "south": [0, 1, 2, 3],
+      "west": [4, 5, 6, 7],
+      "east": [8, 9, 10, 11],
+      "north": [12, 13, 14, 15]
+    },
+    "suggestedFrameRate": 5,
+    "repeat": -1,
+    "groundAnchorPixels": {
+      "x": 128,
+      "y": 376
+    },
+    "qualityNote": "Cropped from low-resolution overview; may have incorrect direction, props, visible edges or frame alignment. Do not auto-enable."
+  },
+  "eat": {
+    "file": "docs/art/animation-complete/draft-sheets/villager_farmer_eat_sheet.webp",
+    "runtimeAssetPath": "villagers/villager_farmer_eat_sheet.webp",
+    "status": "draft_preview_only",
+    "frameWidth": 256,
+    "frameHeight": 384,
+    "sheetWidth": 1024,
+    "sheetHeight": 1536,
+    "directions": {
+      "south": [0, 1, 2, 3],
+      "west": [4, 5, 6, 7],
+      "east": [8, 9, 10, 11],
+      "north": [12, 13, 14, 15]
+    },
+    "suggestedFrameRate": 4,
+    "repeat": -1,
+    "groundAnchorPixels": {
+      "x": 128,
+      "y": 376
+    },
+    "qualityNote": "Cropped from low-resolution overview; may have incorrect direction, props, visible edges or frame alignment. Do not auto-enable."
+  },
+  "drink": {
+    "file": "docs/art/animation-complete/draft-sheets/villager_farmer_drink_sheet.webp",
+    "runtimeAssetPath": "villagers/villager_farmer_drink_sheet.webp",
+    "status": "draft_preview_only",
+    "frameWidth": 256,
+    "frameHeight": 384,
+    "sheetWidth": 1024,
+    "sheetHeight": 1536,
+    "directions": {
+      "south": [0, 1, 2, 3],
+      "west": [4, 5, 6, 7],
+      "east": [8, 9, 10, 11],
+      "north": [12, 13, 14, 15]
+    },
+    "suggestedFrameRate": 4,
+    "repeat": -1,
+    "groundAnchorPixels": {
+      "x": 128,
+      "y": 376
+    },
+    "qualityNote": "Cropped from low-resolution overview; may have incorrect direction, props, visible edges or frame alignment. Do not auto-enable."
+  },
+  "rest": {
+    "file": "docs/art/animation-complete/draft-sheets/villager_farmer_rest_sheet.webp",
+    "runtimeAssetPath": "villagers/villager_farmer_rest_sheet.webp",
+    "status": "draft_preview_only",
+    "frameWidth": 256,
+    "frameHeight": 384,
+    "sheetWidth": 1024,
+    "sheetHeight": 1536,
+    "directions": {
+      "south": [0, 1, 2, 3],
+      "west": [4, 5, 6, 7],
+      "east": [8, 9, 10, 11],
+      "north": [12, 13, 14, 15]
+    },
+    "suggestedFrameRate": 3,
+    "repeat": -1,
+    "groundAnchorPixels": {
+      "x": 128,
+      "y": 376
+    },
+    "qualityNote": "Cropped from low-resolution overview; may have incorrect direction, props, visible edges or frame alignment. Do not auto-enable."
+  },
+  "sleep": {
+    "file": "docs/art/animation-complete/draft-sheets/villager_farmer_sleep_sheet.webp",
+    "runtimeAssetPath": "villagers/villager_farmer_sleep_sheet.webp",
+    "status": "draft_preview_only",
+    "frameWidth": 256,
+    "frameHeight": 384,
+    "sheetWidth": 1024,
+    "sheetHeight": 1536,
+    "directions": {
+      "south": [0, 1, 2, 3],
+      "west": [4, 5, 6, 7],
+      "east": [8, 9, 10, 11],
+      "north": [12, 13, 14, 15]
+    },
+    "suggestedFrameRate": 2,
+    "repeat": -1,
+    "groundAnchorPixels": {
+      "x": 128,
+      "y": 376
+    },
+    "qualityNote": "Cropped from low-resolution overview; may have incorrect direction, props, visible edges or frame alignment. Do not auto-enable."
+  },
+  "celebrate": {
+    "file": "docs/art/animation-complete/draft-sheets/villager_farmer_celebrate_sheet.webp",
+    "runtimeAssetPath": "villagers/villager_farmer_celebrate_sheet.webp",
+    "status": "draft_preview_only",
+    "frameWidth": 256,
+    "frameHeight": 384,
+    "sheetWidth": 1024,
+    "sheetHeight": 1536,
+    "directions": {
+      "south": [0, 1, 2, 3],
+      "west": [4, 5, 6, 7],
+      "east": [8, 9, 10, 11],
+      "north": [12, 13, 14, 15]
+    },
+    "suggestedFrameRate": 6,
+    "repeat": -1,
+    "groundAnchorPixels": {
+      "x": 128,
+      "y": 376
+    },
+    "qualityNote": "Cropped from low-resolution overview; may have incorrect direction, props, visible edges or frame alignment. Do not auto-enable."
+  }
+}
