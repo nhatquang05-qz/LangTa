@@ -24,6 +24,10 @@ import {
   instantMaterialDeliveryAdapter,
   type MaterialDeliveryAdapter,
 } from '../construction/adapters.ts'
+import {
+  buildNavigationGrid,
+  updateNavigationRegion,
+} from '../navigation/grid.ts'
 import { generateStartingVillagers } from '../villagers/generator.ts'
 import {
   getTotalPopulation,
@@ -116,6 +120,15 @@ export function createVillageState(
     nextVillagerSeq = generated.nextVillagerSeq
   }
 
+  const navigation = buildNavigationGrid(
+    nextWorld,
+    buildings,
+    {},
+    occupancy,
+    catalogs.terrain,
+    1,
+  )
+
   const draft: VillageState = {
     clock: { tick: 0, elapsedMs: 0 },
     villageLevel: scenario.villageLevel,
@@ -135,6 +148,10 @@ export function createVillageState(
     nextSiteSeq: 1,
     villagers,
     nextVillagerSeq,
+    navigation,
+    nextMovementCommandSeq: 1,
+    pathQueue: [],
+    pathReservations: {},
     workforcePool: scenario.population,
     gameSpeed: 1,
     paused: false,
@@ -252,12 +269,22 @@ export function placeBuilding(
   const nextBuildings = { ...state.buildings, [buildingId]: building }
   const nextSites = { ...state.constructionSites, [siteId]: site }
   const nextWorld = cloneWorldWithTileBuildings(state.world, tileUpdates)
+  const nextNavigation = updateNavigationRegion(
+    state.navigation,
+    occupiedTiles,
+    nextWorld,
+    nextBuildings,
+    nextSites,
+    nextOccupancy,
+    catalogs.terrain,
+  )
 
   const nextState: VillageState = {
     ...state,
     world: nextWorld,
     buildings: nextBuildings,
     occupancy: nextOccupancy,
+    navigation: nextNavigation,
     resources: nextResources,
     nextBuildingSeq: state.nextBuildingSeq + 1,
     constructionSites: nextSites,
@@ -409,11 +436,22 @@ export function demolishBuilding(
     status: 'demolished',
   }
 
+  const nextNavigation = updateNavigationRegion(
+    state.navigation,
+    building.occupiedTiles,
+    nextWorld,
+    nextBuildings,
+    state.constructionSites,
+    nextOccupancy,
+    catalogs.terrain,
+  )
+
   const nextState: VillageState = {
     ...state,
     world: nextWorld,
     buildings: nextBuildings,
     occupancy: nextOccupancy,
+    navigation: nextNavigation,
     villagers: nextVillagers,
     housingCapacity: nextHousing,
     storageCapacity: nextStorage,

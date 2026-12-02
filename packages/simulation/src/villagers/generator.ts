@@ -16,6 +16,7 @@ import type {
   VillagerTraitDefinition,
   WorldState,
 } from '@langta/shared'
+import { createInitialMovementState } from '../navigation/commands.ts'
 import { seededRandom, type Random } from '../world/random.ts'
 import {
   ALL_VILLAGER_SKILL_IDS,
@@ -233,6 +234,7 @@ export function generateStartingVillagers(
       currentTaskId: null,
       state: 'IDLE',
       facing: 'south',
+      movement: createInitialMovementState(position, 'south'),
       appearance: generateAppearance(bundle, random),
       relationships: [],
       createdAtTick: 0,

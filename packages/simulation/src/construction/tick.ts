@@ -4,9 +4,15 @@ import type {
   ConstructionSite,
   GameConfig,
   GameEvent,
+  NavigationConfig,
+  TilePosition,
+  VillagerTraitDefinition,
   VillageState,
 } from '@langta/shared'
 import type { BuildingCatalogs } from '../buildings/validation.ts'
+import type { PathCache } from '../navigation/astar.ts'
+import { FALLBACK_NAVIGATION_CONFIG } from '../navigation/grid.ts'
+import { stepVillagerMovement } from '../navigation/movement.ts'
 import {
   areMaterialsDelivered,
   computeConsumedAmount,
@@ -23,6 +29,10 @@ export function stepVillageTick(
   catalogs: BuildingCatalogs,
   constructionConfig: ConstructionConfig = FALLBACK_CONSTRUCTION_CONFIG,
   workforceAdapter: WorkforceContributionAdapter = temporaryWorkforceAdapter,
+  navigationConfig: NavigationConfig = FALLBACK_NAVIGATION_CONFIG,
+  traitCatalog: readonly VillagerTraitDefinition[] = [],
+  explicitAccessOffsets?: Readonly<Record<string, readonly TilePosition[]>>,
+  pathCache?: PathCache,
 ): { state: VillageState; events: GameEvent[] } {
   if (state.paused || state.gameSpeed === 0) {
     return { state, events: [] }
@@ -186,7 +196,7 @@ export function stepVillageTick(
     }
   }
 
-  const nextState: VillageState = {
+  const postConstructionState: VillageState = {
     ...state,
     clock: nextClock,
     buildings: nextBuildings,
@@ -194,7 +204,20 @@ export function stepVillageTick(
     housingCapacity: nextHousing,
     storageCapacity: nextStorage,
   }
-  return { state: nextState, events }
+
+  const movementStep = stepVillagerMovement(
+    postConstructionState,
+    catalogs,
+    navigationConfig,
+    traitCatalog,
+    explicitAccessOffsets,
+    pathCache,
+  )
+  if (movementStep.events.length > 0) {
+    events.push(...movementStep.events)
+  }
+
+  return { state: movementStep.state, events }
 }
 
 // Fixed-timestep simulation driver: gameSpeed is applied ONCE here (never inside stepVillageTick).
@@ -205,6 +228,10 @@ export function advanceSimulationTime(
   gameConfig: GameConfig,
   catalogs: BuildingCatalogs,
   constructionConfig: ConstructionConfig = FALLBACK_CONSTRUCTION_CONFIG,
+  navigationConfig: NavigationConfig = FALLBACK_NAVIGATION_CONFIG,
+  traitCatalog: readonly VillagerTraitDefinition[] = [],
+  explicitAccessOffsets?: Readonly<Record<string, readonly TilePosition[]>>,
+  pathCache?: PathCache,
 ): {
   state: VillageState
   accumulatorMs: number
@@ -243,6 +270,11 @@ export function advanceSimulationTime(
       gameConfig,
       catalogs,
       constructionConfig,
+      temporaryWorkforceAdapter,
+      navigationConfig,
+      traitCatalog,
+      explicitAccessOffsets,
+      pathCache,
     )
     current = step.state
     events.push(...step.events)

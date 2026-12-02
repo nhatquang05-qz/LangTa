@@ -1,5 +1,18 @@
 # Tiến độ · 2026-12-02
 
+## Phase 3.2 · Hoàn thành
+
+TypeScript strict, ESLint, Prettier, build và toàn bộ 56 test Node.js đều đạt (14 `game-data`, 6 `camera-input`, 6 `buildings`, 7 `construction`, 6 `navigation`, 6 `villagers`, 2 `clock`, 9 `world`). Vite vẫn cảnh báo kích thước chunk client chứa Phaser (~445 kB gzip).
+
+- Bổ sung hợp đồng Navigation, Pathfinding, Movement (`NavigationGrid`, `NavigationCell`, `NavigationConfig`, `PathfindingResult`, `MovementState`, `MovementCommand`, `FacingDirection`, `BuildingAccessPoint`, `PathReservation` và 10 movement domain events) trong `packages/shared/src/navigation.ts`; thêm `BLOCKED_BY_VILLAGER` vào `PlacementErrorCode` và `'move_target'` vào `InputMode`.
+- Thêm `navigationConfig` và `buildingAccessOffsets` trong `packages/game-data/src/navigation.ts`.
+- Triển khai `grid.ts`, `heap.ts` (`BinaryMinHeap`), `astar.ts` (A* 4 hướng theo trọng số, heuristic admissible, `PathCache`), `access.ts` (xoay cổng công trình + chu vi + vật thể tự nhiên), `speed.ts`, `occupancy.ts` (tránh chồng lấn MVP), `commands.ts` và `movement.ts` trong `packages/simulation/src/navigation/`; tích hợp cập nhật vùng ảnh hưởng vào `placeBuilding`/`cancelConstruction`/`demolishBuilding` và chạy `stepVillagerMovement` trong `stepVillageTick`.
+- Mở rộng `VillagerRenderer` (nội suy mượt + hoạt ảnh 4 hướng `idle_*`/`walk_*`), thêm `PathfindingDebugOverlay` (1 `Graphics` tái sử dụng, tắt mặc định), chế độ `move_target`, mục `Di chuyển & Tìm đường (Dev)` trong `VillagerInspector` và marker dân làng trên `Minimap`.
+- Sửa 1 lỗi phát hiện trong unit test: `computeEffectiveMovementSpeed` ưu tiên `config.baseMovementSpeed` thay vì giá trị khởi tạo cố định trên `villager.movement.baseSpeed`.
+- Benchmark Node.js: A* mất ~1,9–2,4 ms (32–64) và ~6,8–9,1 ms (128×128); movement tick mất ~0,05 ms/tick (5 NPC) đến ~0,50–0,79 ms/tick (500 NPC).
+- Browser smoke tests trên `http://localhost:5173/` đạt 4/4 nhóm (Debug overlays `Nav Rev: 1`, `Di chuyển tới (Dev)` + `10×` đi tới đích `ARRIVED`, `Pause` đóng băng tọa độ + `Hủy di chuyển`, đặt `Giếng làng` tăng `Nav Rev: 2` + đi tới công trường, regenerate `nav-regen-32`, responsive 375 px và StrictMode remount `PASS`, 0 lỗi console).
+- Chi tiết tại [PATHFINDING_SYSTEM.md](PATHFINDING_SYSTEM.md) và [NPC_MOVEMENT.md](NPC_MOVEMENT.md).
+
 ## Phase 3.1 · Hoàn thành
 
 TypeScript strict, ESLint, Prettier, build và toàn bộ 50 test Node.js đều đạt (14 `game-data`, 6 `camera-input`, 6 `buildings`, 7 `construction`, 6 `villagers`, 2 `clock`, 9 `world`). Vite vẫn cảnh báo kích thước chunk client chứa Phaser (~435 kB gzip).

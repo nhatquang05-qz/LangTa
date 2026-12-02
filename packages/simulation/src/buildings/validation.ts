@@ -92,6 +92,16 @@ export function validateBuildingPlacement(
     if (state.occupancy[tileKey(pos.x, pos.y)] || worldTile.buildingId) {
       pushSpatial({ code: 'OCCUPIED_TILE', tile: pos })
     }
+    const blockingVillager = Object.values(state.villagers).find(
+      (v) => v.position.x === pos.x && v.position.y === pos.y,
+    )
+    if (blockingVillager) {
+      pushSpatial({
+        code: 'BLOCKED_BY_VILLAGER',
+        tile: pos,
+        detail: blockingVillager.id,
+      })
+    }
     if (!def.allowedTerrain.includes(worldTile.terrainId)) {
       pushSpatial({
         code: 'INVALID_TERRAIN',

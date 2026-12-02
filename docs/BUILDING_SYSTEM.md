@@ -34,6 +34,7 @@ Hàm thuần `validateBuildingPlacement` thu thập toàn bộ lỗi có cấu t
 - `INSUFFICIENT_RESOURCES`: không đủ tài nguyên trong `constructionCost`.
 - `OUT_OF_BOUNDS`: có ô vượt biên bản đồ.
 - `OCCUPIED_TILE`: chồng lấn công trình khác.
+- `BLOCKED_BY_VILLAGER` (từ Phase 3.2): có dân làng đang đứng tại ô logic trong footprint (không chặn ô chỉ nằm trên đường đi tương lai; khi đặt thành công hoặc phá dỡ, `NavigationGrid` cập nhật vùng ảnh hưởng và tăng `revision`).
 - `INVALID_TERRAIN`: địa hình không nằm trong `allowedTerrain`.
 - `BLOCKED_BY_NATURAL_OBJECT`: bị cản bởi vật thể tự nhiên có `blocking: true`.
 - `PROTECTED_RESOURCE`: chồng lấn nguồn tài nguyên được bảo vệ (trừ công trình khai thác chuyên dụng hoặc `fish_pond`).

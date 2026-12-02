@@ -1,5 +1,12 @@
 # Quyết định kỹ thuật
 
+## Phase 3.2
+
+- **Mô hình thống nhất cho Terrain Movement Cost và tốc độ hiệu dụng.** Chi phí đi vào ô `C` từ `packages/game-data/src/terrain.ts` đồng thời nhân tốc độ di chuyển với `1 / C`, bảo đảm thời gian đi thực tế khớp 100% với tổng chi phí đường đi A* và heuristic Manhattan `* minMovementCost` luôn admissible.
+- **Tọa độ logic theo đơn vị ô tách biệt với render pixel.** `VillagerInstance.movement.logicalPosition` dùng đơn vị ô liên tục (`(tx, ty)`), hoàn toàn độc lập với `tileSizePx`/canvas; Phaser chỉ nội suy hiển thị và không bao giờ giữ vị trí authoritative.
+- **Cập nhật Navigation Grid theo vùng ảnh hưởng thay vì rebuild toàn bộ.** Chỉ `placeBuilding`, `cancelConstruction` và `demolishBuilding` cập nhật các ô bị ảnh hưởng và tăng `navigation.revision`; dân làng di chuyển không bao giờ làm thay đổi static navigation grid.
+- **Chính sách collision avoidance MVP không dùng physics engine.** Dân đang di chuyển được phép đi ngang nhau trên lối hẹp để tránh deadlock; xung đột đích được giải quyết bằng `pathReservations` và chọn ô walkable trống lân cận.
+
 ## Phase 3.1
 
 - **Luồng PRNG sinh dân tách biệt hoàn toàn với world generation.** `generateStartingVillagers` dùng seed tổng hợp `['villagers', world.version, world.seed]` để giữ bản đồ sinh ở Phase 1.1 bất biến 100%, đồng thời đảm bảo danh tính và ngoại hình dân làng tất định theo seed.

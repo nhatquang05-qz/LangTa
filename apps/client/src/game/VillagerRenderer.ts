@@ -1,84 +1,167 @@
 import type Phaser from 'phaser'
 import { registry } from '@langta/game-data'
 import type {
+  VillagerFacing,
   VillagerId,
   VillagerInstance,
   WorldPosition,
 } from '@langta/shared'
 
+export type VillagerAnimationKey =
+  | 'idle_north'
+  | 'idle_south'
+  | 'idle_east'
+  | 'idle_west'
+  | 'walk_north'
+  | 'walk_south'
+  | 'walk_east'
+  | 'walk_west'
+
 function hexToNumber(hex: string): number {
   return Number.parseInt(hex.replace('#', ''), 16)
 }
 
+export function resolveAnimationKey(
+  facing: VillagerFacing,
+  isMoving: boolean,
+): VillagerAnimationKey {
+  const prefix = isMoving ? 'walk' : 'idle'
+  return `${prefix}_${facing}` as VillagerAnimationKey
+}
+
+// Procedural 4-direction idle + 4-frame walk drawing (no external assets required).
 function drawVillagerGraphic(
   g: Phaser.GameObjects.Graphics,
   villager: VillagerInstance,
+  walkFrame: number,
+  isMoving: boolean,
 ) {
   g.clear()
   const skin = hexToNumber(villager.appearance.skinTone)
   const cloth = hexToNumber(villager.appearance.clothingColor)
   const hair = hexToNumber(villager.appearance.hairColor)
+  const facing = villager.facing
+
+  // 4-frame stride offsets: [0, +1, 0, -1]
+  const stridePattern = [0, 1.8, 0, -1.8]
+  const stride = isMoving ? stridePattern[walkFrame % 4] : 0
+  const bodyBob = isMoving ? (walkFrame % 2 === 1 ? -1.1 : 0) : 0
 
   // Ground shadow
   g.fillStyle(0x1b291e, 0.32).fillEllipse(0, 8, 16, 6)
 
-  // Legs / trousers
+  // Legs / trousers animated by facing and stride frame
   g.fillStyle(0x36322d, 1)
-  g.fillRect(-4, 2, 3, 6)
-  g.fillRect(1, 2, 3, 6)
+  if (facing === 'east' || facing === 'west') {
+    g.fillRect(-2.5 + stride, 2, 3, 6)
+    g.fillRect(-0.5 - stride, 2, 3, 6)
+  } else {
+    g.fillRect(-4, 2 + Math.max(0, stride * 0.5), 3, 6 - Math.abs(stride) * 0.3)
+    g.fillRect(1, 2 + Math.max(0, -stride * 0.5), 3, 6 - Math.abs(stride) * 0.3)
+  }
 
   // Torso (áo nâu / áo bà ba)
-  g.fillStyle(cloth, 1).fillRoundedRect(-5, -5, 10, 9, 2)
+  const torsoWidth = facing === 'east' || facing === 'west' ? 8 : 10
+  g.fillStyle(cloth, 1).fillRoundedRect(
+    -torsoWidth / 2,
+    -5 + bodyBob,
+    torsoWidth,
+    9,
+    2,
+  )
+
+  // Subtle arm swing when walking
+  if (isMoving) {
+    g.fillStyle(cloth, 0.9)
+    if (facing === 'east' || facing === 'west') {
+      g.fillRect(-1.5 - stride * 0.8, -3 + bodyBob, 3, 5)
+    } else {
+      g.fillRect(-6.2, -4 + bodyBob - stride * 0.5, 2, 5)
+      g.fillRect(4.2, -4 + bodyBob + stride * 0.5, 2, 5)
+    }
+  }
 
   // Optional khăn rằn scarf accent
   if (villager.appearance.accessory === 'khan_ran_neck') {
-    g.fillStyle(0xf2efe4, 0.9).fillRect(-4, -5, 8, 2)
+    g.fillStyle(0xf2efe4, 0.9).fillRect(
+      -torsoWidth / 2 + 1,
+      -5 + bodyBob,
+      torsoWidth - 2,
+      2,
+    )
   }
 
   // Head
-  g.fillStyle(skin, 1).fillCircle(0, -9, 4.2)
+  g.fillStyle(skin, 1).fillCircle(0, -9 + bodyBob, 4.2)
 
   // Hair & headwear
   if (villager.appearance.headwear === 'non_la') {
-    // Traditional conical hat (nón lá)
-    g.fillStyle(0xe5d093, 1).fillTriangle(-8, -11, 8, -11, 0, -17)
-    g.lineStyle(1, 0x9b8248, 1).strokeTriangle(-8, -11, 8, -11, 0, -17)
+    g.fillStyle(0xe5d093, 1).fillTriangle(
+      -8,
+      -11 + bodyBob,
+      8,
+      -11 + bodyBob,
+      0,
+      -17 + bodyBob,
+    )
+    g.lineStyle(1, 0x9b8248, 1).strokeTriangle(
+      -8,
+      -11 + bodyBob,
+      8,
+      -11 + bodyBob,
+      0,
+      -17 + bodyBob,
+    )
   } else if (
     villager.appearance.headwear === 'khan_ran' ||
     villager.appearance.headwear === 'khan_doi_dau'
   ) {
-    g.fillStyle(hair, 1).fillCircle(0, -11, 4)
+    g.fillStyle(hair, 1).fillCircle(0, -11 + bodyBob, 4)
     g.fillStyle(
       villager.appearance.headwear === 'khan_ran' ? 0x2c2b28 : 0x7d4c3b,
       1,
-    ).fillRect(-4.5, -13, 9, 2.5)
+    ).fillRect(-4.5, -13 + bodyBob, 9, 2.5)
   } else {
-    g.fillStyle(hair, 1).fillCircle(0, -10.5, 4)
+    g.fillStyle(hair, 1).fillCircle(0, -10.5 + bodyBob, 4)
   }
 
-  // Simple eyes facing direction
+  // Directional eyes
   g.fillStyle(0x1f1a17, 1)
-  if (villager.facing !== 'north') {
-    g.fillRect(-2, -9.5, 1, 1.2)
-    g.fillRect(1, -9.5, 1, 1.2)
+  if (facing === 'south') {
+    g.fillRect(-2, -9.5 + bodyBob, 1, 1.2)
+    g.fillRect(1, -9.5 + bodyBob, 1, 1.2)
+  } else if (facing === 'east') {
+    g.fillRect(1.5, -9.5 + bodyBob, 1.2, 1.2)
+  } else if (facing === 'west') {
+    g.fillRect(-2.7, -9.5 + bodyBob, 1.2, 1.2)
   }
+}
+
+interface VillagerSpriteEntry {
+  container: Phaser.GameObjects.Container
+  g: Phaser.GameObjects.Graphics
+  villager: VillagerInstance
+  prevWorldX: number
+  prevWorldY: number
+  targetWorldX: number
+  targetWorldY: number
+  renderX: number
+  renderY: number
+  interpProgress: number
+  phase: number
+  animKey: VillagerAnimationKey
+  walkFrame: number
+  walkTimerSec: number
+  visualSignature: string
 }
 
 export class VillagerRenderer {
   private readonly scene: Phaser.Scene
-  private readonly sprites = new Map<
-    VillagerId,
-    {
-      container: Phaser.GameObjects.Container
-      g: Phaser.GameObjects.Graphics
-      baseY: number
-      phase: number
-      signature: string
-    }
-  >()
+  private readonly sprites = new Map<VillagerId, VillagerSpriteEntry>()
   private readonly ringGraphics: Phaser.GameObjects.Graphics
   private readonly nameLabel: Phaser.GameObjects.Text
   private elapsedSec = 0
+  private lastTileSizePx = 32
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene
@@ -100,6 +183,7 @@ export class VillagerRenderer {
     villagers: Record<VillagerId, VillagerInstance>,
     tileSizePx: number,
   ) {
+    this.lastTileSizePx = tileSizePx
     const activeIds = new Set(Object.keys(villagers))
     for (const [id, entry] of this.sprites.entries()) {
       if (!activeIds.has(id)) {
@@ -110,44 +194,135 @@ export class VillagerRenderer {
 
     let index = 0
     for (const villager of Object.values(villagers)) {
-      const worldX = (villager.position.x + 0.5) * tileSizePx
-      const worldY = (villager.position.y + 0.55) * tileSizePx
-      const signature = `${villager.position.x}:${villager.position.y}:${villager.facing}:${villager.appearance.spriteKey}:${villager.appearance.clothingColor}:${villager.appearance.skinTone}:${tileSizePx}`
-      const existing = this.sprites.get(villager.id)
-      if (existing && existing.signature === signature) {
-        index++
-        continue
-      }
+      const lx = villager.movement.logicalPosition.x
+      const ly = villager.movement.logicalPosition.y
+      const targetWorldX = (lx + 0.5) * tileSizePx
+      const targetWorldY = (ly + 0.55) * tileSizePx
+      const isMoving = villager.movement.status === 'MOVING'
+      const animKey = resolveAnimationKey(villager.facing, isMoving)
+      const visualSignature = `${animKey}:${villager.appearance.spriteKey}:${villager.appearance.clothingColor}:${villager.appearance.skinTone}:${tileSizePx}`
 
+      const existing = this.sprites.get(villager.id)
       if (existing) {
-        drawVillagerGraphic(existing.g, villager)
-        existing.baseY = worldY
-        existing.container.setPosition(worldX, worldY)
-        existing.container.setDepth(2.5 + (villager.position.y + 0.8) * 0.01)
-        existing.signature = signature
+        existing.villager = villager
+        const distSq =
+          (targetWorldX - existing.targetWorldX) ** 2 +
+          (targetWorldY - existing.targetWorldY) ** 2
+        if (distSq > 0.001) {
+          existing.prevWorldX = existing.renderX
+          existing.prevWorldY = existing.renderY
+          existing.targetWorldX = targetWorldX
+          existing.targetWorldY = targetWorldY
+          // Large teleport (e.g. world reset) snaps immediately.
+          existing.interpProgress = distSq > (tileSizePx * 4) ** 2 ? 1 : 0
+        }
+        if (existing.visualSignature !== visualSignature) {
+          existing.animKey = animKey
+          existing.visualSignature = visualSignature
+          if (!isMoving) existing.walkFrame = 0
+          drawVillagerGraphic(
+            existing.g,
+            villager,
+            existing.walkFrame,
+            isMoving,
+          )
+        }
       } else {
         const g = this.scene.add.graphics()
-        drawVillagerGraphic(g, villager)
-        const container = this.scene.add.container(worldX, worldY, [g])
-        container.setDepth(2.5 + (villager.position.y + 0.8) * 0.01)
+        drawVillagerGraphic(g, villager, 0, isMoving)
+        const container = this.scene.add.container(targetWorldX, targetWorldY, [
+          g,
+        ])
+        container.setDepth(2.5 + (ly + 0.8) * 0.01)
         this.sprites.set(villager.id, {
           container,
           g,
-          baseY: worldY,
+          villager,
+          prevWorldX: targetWorldX,
+          prevWorldY: targetWorldY,
+          targetWorldX,
+          targetWorldY,
+          renderX: targetWorldX,
+          renderY: targetWorldY,
+          interpProgress: 1,
           phase: index * 1.15,
-          signature,
+          animKey,
+          walkFrame: 0,
+          walkTimerSec: 0,
+          visualSignature,
         })
       }
       index++
     }
   }
 
-  // Subtle visual idle breathing without altering simulation positions.
-  updateIdle(deltaMs: number) {
-    this.elapsedSec += Math.min(deltaMs / 1000, 0.1)
+  // Smooth visual interpolation + procedural 4-frame walking animation.
+  // Never alters authoritative simulation positions.
+  updateAnimation(deltaMs: number, paused: boolean, gameSpeed: number) {
+    const dtSec = Math.min(deltaMs / 1000, 0.1)
+    if (!paused) {
+      this.elapsedSec += dtSec
+    }
+
+    const interpDurationSec = Math.max(0.08, 0.9 / Math.max(1, gameSpeed))
+    const frameIntervalSec = Math.max(
+      0.06,
+      0.18 / Math.sqrt(Math.max(1, gameSpeed)),
+    )
+
     for (const entry of this.sprites.values()) {
-      entry.container.y =
-        entry.baseY + Math.sin(this.elapsedSec * 2.4 + entry.phase) * 0.8
+      const isMoving = entry.villager.movement.status === 'MOVING'
+
+      if (!paused && entry.interpProgress < 1) {
+        entry.interpProgress = Math.min(
+          1,
+          entry.interpProgress + dtSec / interpDurationSec,
+        )
+        entry.renderX =
+          entry.prevWorldX +
+          (entry.targetWorldX - entry.prevWorldX) * entry.interpProgress
+        entry.renderY =
+          entry.prevWorldY +
+          (entry.targetWorldY - entry.prevWorldY) * entry.interpProgress
+      } else if (entry.interpProgress >= 1) {
+        entry.renderX = entry.targetWorldX
+        entry.renderY = entry.targetWorldY
+      }
+
+      if (isMoving && !paused) {
+        entry.walkTimerSec += dtSec
+        if (entry.walkTimerSec >= frameIntervalSec) {
+          entry.walkTimerSec -= frameIntervalSec
+          entry.walkFrame = (entry.walkFrame + 1) % 4
+          drawVillagerGraphic(entry.g, entry.villager, entry.walkFrame, true)
+        }
+      } else if (!isMoving && entry.walkFrame !== 0) {
+        entry.walkFrame = 0
+        drawVillagerGraphic(entry.g, entry.villager, 0, false)
+      }
+
+      const idleBob =
+        !isMoving && !paused
+          ? Math.sin(this.elapsedSec * 2.4 + entry.phase) * 0.8
+          : 0
+      entry.container.setPosition(entry.renderX, entry.renderY + idleBob)
+      entry.container.setDepth(
+        2.5 + (entry.renderY / this.lastTileSizePx + 0.25) * 0.01,
+      )
+    }
+  }
+
+  getVisualWorldPosition(
+    villager: VillagerInstance,
+    tileSizePx: number,
+  ): WorldPosition {
+    const entry = this.sprites.get(villager.id)
+    if (entry) {
+      return { x: entry.renderX, y: entry.renderY }
+    }
+    return {
+      x: (villager.movement.logicalPosition.x + 0.5) * tileSizePx,
+      y: (villager.movement.logicalPosition.y + 0.55) * tileSizePx,
     }
   }
 
@@ -164,11 +339,10 @@ export class VillagerRenderer {
       width: number,
       alpha: number,
     ) => {
-      const cx = (v.position.x + 0.5) * tileSizePx
-      const cy = (v.position.y + 0.65) * tileSizePx
+      const pos = this.getVisualWorldPosition(v, tileSizePx)
       this.ringGraphics
         .lineStyle(width, color, alpha)
-        .strokeEllipse(cx, cy + 4, 22, 10)
+        .strokeEllipse(pos.x, pos.y + 7, 22, 10)
     }
 
     if (hovered && hovered.id !== selected?.id) {
@@ -183,11 +357,10 @@ export class VillagerRenderer {
       const occName =
         registry.occupations.get(labelTarget.occupationId)?.name ??
         labelTarget.occupationId
-      const cx = (labelTarget.position.x + 0.5) * tileSizePx
-      const cy = (labelTarget.position.y + 0.55) * tileSizePx - 18
+      const pos = this.getVisualWorldPosition(labelTarget, tileSizePx)
       this.nameLabel
         .setText(`${labelTarget.fullName} · ${occName}`)
-        .setPosition(cx, cy)
+        .setPosition(pos.x, pos.y - 18)
         .setVisible(true)
     } else {
       this.nameLabel.setVisible(false)
@@ -203,9 +376,8 @@ export class VillagerRenderer {
     let best: VillagerInstance | null = null
     let bestDist = hitRadius
     for (const v of Object.values(villagers)) {
-      const cx = (v.position.x + 0.5) * tileSizePx
-      const cy = (v.position.y + 0.5) * tileSizePx
-      const dist = Math.hypot(worldPoint.x - cx, worldPoint.y - cy)
+      const pos = this.getVisualWorldPosition(v, tileSizePx)
+      const dist = Math.hypot(worldPoint.x - pos.x, worldPoint.y - pos.y)
       if (dist <= bestDist) {
         best = v
         bestDist = dist

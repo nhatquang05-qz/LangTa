@@ -1,5 +1,14 @@
 # Lịch sử thay đổi
 
+## 2026-12-02 · Phase 3.2
+
+- Thêm hợp đồng `NavigationGrid`, `NavigationCell`, `NavigationConfig`, `PathfindingRequest`/`Result`/`Status`, `MovementState`/`Command`/`Target`/`Speed`, `FacingDirection`, `BuildingAccessPoint`, `PathReservation` và 10 movement domain events trong `packages/shared/src/navigation.ts`; bổ sung `movement` trên `VillagerInstance`, `navigation`/`pathQueue`/`pathReservations` trên `VillageState`, `BLOCKED_BY_VILLAGER` trên `PlacementErrorCode` và `'move_target'` trên `InputMode`.
+- Thêm `navigationConfig` và `buildingAccessOffsets` trong `packages/game-data/src/navigation.ts`.
+- Triển khai `grid.ts` (cập nhật vùng ảnh hưởng + `revision`), `heap.ts` (`BinaryMinHeap`), `astar.ts` (A* 4 hướng theo trọng số, heuristic admissible, `PathCache`), `access.ts` (xoay cổng công trình + fallback chu vi + tiếp cận vật thể tự nhiên), `speed.ts`, `occupancy.ts` (tránh chồng lấn MVP), `commands.ts` và `movement.ts` trong `packages/simulation/src/navigation/`.
+- Tích hợp cập nhật `NavigationGrid` trong `placeBuilding`/`cancelConstruction`/`demolishBuilding`, kiểm tra `BLOCKED_BY_VILLAGER` trong `validateBuildingPlacement`, và chạy `stepVillagerMovement` trong `stepVillageTick`.
+- Mở rộng `VillagerRenderer` (nội suy mượt, hoạt ảnh 4 hướng `idle_*`/`walk_*`), thêm `PathfindingDebugOverlay`, chế độ `move_target` trong `InputManager`, mục `Di chuyển & Tìm đường (Dev)` trong `VillagerInspector`, overlay dân làng trên `Minimap` và công tắc debug trên thanh công cụ.
+- Bổ sung 6 bộ test + benchmark (đối chiếu Dijkstra, 32–128 lưới, 5–500 NPC) tại `tests/simulation/navigation.test.mjs` và tài liệu [PATHFINDING_SYSTEM.md](PATHFINDING_SYSTEM.md), [NPC_MOVEMENT.md](NPC_MOVEMENT.md).
+
 ## 2026-12-02 · Phase 3.1
 
 - Thêm hợp đồng `VillagerInstance`, `VillagerSkillId`, `VillagerTraitDefinition`, `LifeStageDefinition`, `NeedThresholds`, `VillagerAppearance`, lệnh và 10 villager domain events trong `packages/shared/src/villagers.ts`; bổ sung `villagers`, `nextVillagerSeq` vào `VillageState` và `VillagerSelection` vào `SelectionTarget`.

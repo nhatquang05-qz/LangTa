@@ -1,6 +1,6 @@
 # Làng Ta
 
-Game web 2D về xây dựng làng, quản lý tài nguyên và đời sống làng nghề Việt Nam. Phase 3.1 bổ sung hệ thống dân làng độc lập với danh tính tiếng Việt tất định, tính cách, kỹ năng, nhu cầu, nghề nghiệp, phân bổ nhà ở, Villager Inspector và bảng quản lý dân cư.
+Game web 2D về xây dựng làng, quản lý tài nguyên và đời sống làng nghề Việt Nam. Phase 3.2 bổ sung Navigation Grid, thuật toán tìm đường A* theo trọng số địa hình, hệ thống di chuyển NPC theo simulation tick, building access points, xử lý vật cản động, walking animations và công cụ debug pathfinding.
 
 ## Chạy dự án
 
@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Mở địa chỉ Vite in trong terminal. Dùng `WASD`/mũi tên để di chuyển camera, kéo chuột giữa để pan, cuộn chuột để zoom, nhấn `B` mở Build Menu, `R` xoay công trình, `X` phá dỡ công trình đã hoàn thành, nhấp vào dân làng hoặc nút `Dân làng` để xem hồ sơ, đổi nghề, gán nhà ở, nhấp vào công trường để phân bổ nhân công mô phỏng tạm thời và điều chỉnh tốc độ `1×–10×`. Xem [hệ thống dân làng](docs/VILLAGER_SYSTEM.md), [hệ thống thi công](docs/CONSTRUCTION_SYSTEM.md), [hệ thống công trình](docs/BUILDING_SYSTEM.md), [camera & điều khiển](docs/CAMERA_INPUT.md) và [sinh bản đồ](docs/WORLD_GENERATION.md).
+Mở địa chỉ Vite in trong terminal. Dùng `WASD`/mũi tên để di chuyển camera, kéo chuột giữa để pan, cuộn chuột để zoom, nhấn `B` mở Build Menu, `R` xoay công trình, `X` phá dỡ công trình đã hoàn thành, nhấp vào dân làng hoặc nút `Dân làng` để xem hồ sơ, đổi nghề, gán nhà ở, nhấp vào công trường để phân bổ nhân công mô phỏng tạm thời và điều chỉnh tốc độ `1×–10×`. Xem [hệ thống tìm đường](docs/PATHFINDING_SYSTEM.md), [di chuyển NPC](docs/NPC_MOVEMENT.md), [hệ thống dân làng](docs/VILLAGER_SYSTEM.md), [hệ thống thi công](docs/CONSTRUCTION_SYSTEM.md), [hệ thống công trình](docs/BUILDING_SYSTEM.md), [camera & điều khiển](docs/CAMERA_INPUT.md) và [sinh bản đồ](docs/WORLD_GENERATION.md).
 
 | Lệnh                                      | Tác dụng                                                |
 | ----------------------------------------- | ------------------------------------------------------- |

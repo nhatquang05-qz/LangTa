@@ -1,3 +1,4 @@
+export { buildingAccessOffsets, navigationConfig } from './navigation.ts'
 export {
   vietnameseNames,
   lifeStages,

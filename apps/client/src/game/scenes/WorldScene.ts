@@ -14,6 +14,7 @@ import { DEFAULT_CAMERA_CONFIG } from '../cameraConfig.ts'
 import { CameraController } from '../CameraController.ts'
 import { InputManager } from '../InputManager.ts'
 import { BuildingRenderer } from '../BuildingRenderer.ts'
+import { PathfindingDebugOverlay } from '../PathfindingDebugOverlay.ts'
 import { VillagerRenderer } from '../VillagerRenderer.ts'
 import {
   isWithinTileBounds,
@@ -74,6 +75,7 @@ export class WorldScene extends Phaser.Scene {
     this.selectionGraphics = this.add.graphics().setDepth(11)
     const renderer = new BuildingRenderer(this)
     const villagerRenderer = new VillagerRenderer(this)
+    const debugOverlay = new PathfindingDebugOverlay(this)
     this.villagerRenderer = villagerRenderer
 
     const initialState = useGameView.getState()
@@ -162,6 +164,11 @@ export class WorldScene extends Phaser.Scene {
         if (building) {
           state.requestDemolish(building.id)
         }
+      },
+      onMoveTargetScreen: (point) => {
+        const tile = resolveTileAtScreen(point)
+        if (!tile) return
+        useGameView.getState().issueMoveTargetAtTile(tile)
       },
       onCancelAction: () => {
         useGameView.getState().cancelAction()
@@ -348,6 +355,15 @@ export class WorldScene extends Phaser.Scene {
       )
     }
 
+    const drawDebugOverlays = (s: ReturnType<typeof useGameView.getState>) => {
+      debugOverlay.render(s.village, {
+        showNavGrid: s.debugNavGrid,
+        showPaths: s.debugPaths,
+        showAccessPoints: s.debugAccessPoints,
+        selection: s.selection,
+      })
+    }
+
     if (initialState.world && initialState.village) {
       this.lastWorldRef = initialState.world
       drawTerrain(initialState)
@@ -367,6 +383,7 @@ export class WorldScene extends Phaser.Scene {
     drawTileSelection(initialState)
     drawBuildingOverlays(initialState)
     drawVillagerOverlays(initialState)
+    drawDebugOverlays(initialState)
 
     useGameView.getState().registerCameraActions({
       zoomIn: () => controller.zoomIn(),
@@ -471,6 +488,16 @@ export class WorldScene extends Phaser.Scene {
         drawVillagerOverlays(s)
       }
 
+      if (
+        s.debugNavGrid !== prev.debugNavGrid ||
+        s.debugPaths !== prev.debugPaths ||
+        s.debugAccessPoints !== prev.debugAccessPoints ||
+        s.selection !== prev.selection ||
+        s.village !== prev.village
+      ) {
+        drawDebugOverlays(s)
+      }
+
       if (s.cameraSpeed !== prev.cameraSpeed) {
         controller.setMoveSpeed(s.cameraSpeed)
       }
@@ -493,6 +520,7 @@ export class WorldScene extends Phaser.Scene {
       controller.destroy()
       renderer.destroy()
       villagerRenderer.destroy()
+      debugOverlay.destroy()
       this.inputManager = null
       this.cameraController = null
       this.villagerRenderer = null
@@ -513,12 +541,38 @@ export class WorldScene extends Phaser.Scene {
   }
 
   override update(_time: number, delta: number) {
+    const viewState = useGameView.getState()
     if (!document.hidden) {
-      this.simAccumulatorMs = useGameView
-        .getState()
-        .stepSimulation(delta, this.simAccumulatorMs)
+      this.simAccumulatorMs = viewState.stepSimulation(
+        delta,
+        this.simAccumulatorMs,
+      )
     }
-    this.villagerRenderer?.updateIdle(delta)
+    const postStep = useGameView.getState()
+    const paused = postStep.village?.paused ?? false
+    const gameSpeed = postStep.village?.gameSpeed ?? 1
+    this.villagerRenderer?.updateAnimation(delta, paused, gameSpeed)
+    // Keep selection/hover ring glued to moving villagers smoothly.
+    if (
+      postStep.village &&
+      (postStep.selection?.kind === 'villager' || postStep.hoveredVillagerId)
+    ) {
+      const selected =
+        postStep.selection?.kind === 'villager'
+          ? (postStep.village.villagers[postStep.selection.villagerId] ?? null)
+          : null
+      const hovered =
+        postStep.hoveredVillagerId &&
+        postStep.inputMode !== 'build' &&
+        postStep.inputMode !== 'demolish'
+          ? (postStep.village.villagers[postStep.hoveredVillagerId] ?? null)
+          : null
+      this.villagerRenderer?.drawHighlights(
+        postStep.village.world.tileSizePx,
+        selected,
+        hovered,
+      )
+    }
     const controller = this.cameraController
     const input = this.inputManager
     if (!controller || !input) return

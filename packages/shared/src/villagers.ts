@@ -1,6 +1,7 @@
 import type { BuildingInstanceId, VillageState } from './buildings.ts'
 import type { Skill, VillagerNeeds } from './definitions.ts'
 import type { Entity } from './index.ts'
+import type { MovementState } from './navigation.ts'
 import type { TilePosition } from './world.ts'
 
 export type VillagerId = string
@@ -175,6 +176,7 @@ export interface VillagerInstance extends Entity {
   currentTaskId: string | null
   state: VillagerState
   facing: VillagerFacing
+  movement: MovementState
   appearance: VillagerAppearance
   relationships: VillagerRelationship[]
   createdAtTick: number

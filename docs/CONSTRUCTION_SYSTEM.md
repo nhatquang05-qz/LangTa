@@ -61,5 +61,6 @@ Các trạng thái của `ConstructionSite`:
 ## 9. Giới hạn hiện tại & Kế hoạch tích hợp Phase 3 / Phase 4
 
 - Nhân công và giao nguyên liệu hiện dùng adapter tạm thời; chưa có NPC di chuyển, đường đi hay vận chuyển kho.
-- **Phase 3 (NPC & Job System):** thay `temporaryWorkforceAdapter` bằng đóng góp công từ NPC thực hiện `ConstructionTask` do `getConstructionTasks` cung cấp.
+- **Phase 3.2 (Pathfinding & Movement):** đã hỗ trợ `requestMoveToBuilding` tới `construction` access points của công trường và tự động cập nhật `NavigationGrid` khi đặt/hủy công trường; chưa cộng tiến độ xây dựng từ NPC thật.
+- **Phase 3.3 (Job System):** thay `temporaryWorkforceAdapter` bằng đóng góp công từ NPC thực hiện `ConstructionTask` do `getConstructionTasks` cung cấp sau khi nhận sự kiện `VILLAGER_MOVEMENT_COMPLETED`.
 - **Phase 4 (Inventory & Logistics):** tắt `instantMaterialDelivery` và thay `instantMaterialDeliveryAdapter` bằng luồng vận chuyển nguyên liệu vật lý từ kho tới công trường.

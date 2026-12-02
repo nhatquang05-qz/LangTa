@@ -4,6 +4,11 @@ import type {
   ConstructionSiteId,
 } from './construction.ts'
 import type { Entity, GameClock } from './index.ts'
+import type {
+  NavigationGrid,
+  PathReservation,
+  QueuedPathRequest,
+} from './navigation.ts'
 import type { VillagerId, VillagerInstance } from './villagers.ts'
 import type { TilePosition, WorldState } from './world.ts'
 
@@ -64,6 +69,10 @@ export interface VillageState {
   nextSiteSeq: number
   villagers: Record<VillagerId, VillagerInstance>
   nextVillagerSeq: number
+  navigation: NavigationGrid
+  nextMovementCommandSeq: number
+  pathQueue: QueuedPathRequest[]
+  pathReservations: Record<string, PathReservation>
   workforcePool: number
   gameSpeed: number
   paused: boolean
@@ -74,6 +83,7 @@ export type PlacementErrorCode =
   | 'UNSUPPORTED_BUILDING'
   | 'OUT_OF_BOUNDS'
   | 'OCCUPIED_TILE'
+  | 'BLOCKED_BY_VILLAGER'
   | 'INVALID_TERRAIN'
   | 'BLOCKED_BY_NATURAL_OBJECT'
   | 'PROTECTED_RESOURCE'

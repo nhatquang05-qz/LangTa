@@ -4,6 +4,8 @@ import type {
   ConstructionPriority,
   ConstructionStatus,
   DemolitionErrorCode,
+  FacingDirection,
+  MovementStatus,
   PlacementError,
   VillagerErrorCode,
   VillagerState,
@@ -19,6 +21,8 @@ export function formatPlacementError(error: PlacementError): string {
       return 'Vị trí vượt ngoài ranh giới bản đồ.'
     case 'OCCUPIED_TILE':
       return 'Chồng lấn lên công trình khác.'
+    case 'BLOCKED_BY_VILLAGER':
+      return 'Có dân làng đang đứng tại vị trí này.'
     case 'INVALID_TERRAIN': {
       const name = error.detail
         ? (registry.terrain.get(error.detail)?.name ?? error.detail)
@@ -163,4 +167,21 @@ export function formatVillagerError(code: VillagerErrorCode): string {
     case 'INVALID_EXPERIENCE':
       return 'Kinh nghiệm không hợp lệ.'
   }
+}
+
+export const MOVEMENT_STATUS_LABELS: Record<MovementStatus, string> = {
+  IDLE: 'Đứng yên',
+  PATH_PENDING: 'Chờ tìm đường',
+  MOVING: 'Đang đi',
+  BLOCKED: 'Bị chặn đường',
+  ARRIVED: 'Đã tới nơi',
+  FAILED: 'Không thể tới',
+  CANCELLED: 'Đã hủy lệnh',
+}
+
+export const FACING_LABELS: Record<FacingDirection, string> = {
+  NORTH: 'Bắc',
+  SOUTH: 'Nam',
+  EAST: 'Đông',
+  WEST: 'Tây',
 }

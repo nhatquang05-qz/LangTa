@@ -40,3 +40,10 @@ Validation kiểm tra sự tồn tại của đường cung cấp theo cấp và
 - **Giai đoạn sống:** `child` (0–12), `teenager` (13–17), `adult` (18–59, `canWork = true`), `elder` (60+). `workforcePool` của nhân công thi công tạm thời đồng bộ trực tiếp với số dân trong độ tuổi lao động (`workingAge`, mặc định 5).
 - **Tính cách & kỹ năng:** mỗi dân có `1–3` tính cách từ bảng 14 tính cách (8 tích cực, 6 tiêu cực, tôn trọng xung khắc đối xứng); 12 kỹ năng (`0..10`, khởi đầu cấp 1, `baseExpPerLevel = 50`, `expGrowthFactor = 1.5`, hiệu suất `+8%` mỗi cấp).
 - **Nhu cầu:** 7 chỉ số `0–100` (cao là tốt), ngưỡng `critical ≤ 20`, `low ≤ 40`, `normal ≤ 70`, `high > 70`. Phase 3.1 chưa giảm nhu cầu tự động hay tiêu thụ lương thực/nước theo tick.
+
+## Quy ước di chuyển & tìm đường (Phase 3.2)
+
+- **Tốc độ di chuyển cơ bản (`packages/game-data/src/navigation.ts`):** `0,5` ô/tick trên địa hình chuẩn (`movementCost = 1`: đất cỏ, phù sa, đất nện), chặn trong biên `0,08–2,5` ô/tick.
+- **Chi phí địa hình nhất quán:** tốc độ hiệu dụng nhân `1 / movementCost` (cát/rừng/đất sét/đá = `0,5×`, nước nông/quặng = `0,33×`, nước sâu không đi qua được), khớp trực tiếp với tổng chi phí đường đi A*.
+- **Tính cách ảnh hưởng tốc độ:** tính cách `energetic` (Năng động) tăng `+10%` tốc độ di chuyển (`movementSpeed: 0.1`).
+- **Chính sách tìm lại đường (repath):** cooldown `2` tick, tối đa `4` lần thử hoặc `12` tick bị chặn trước khi chuyển `FAILED`; giới hạn duyệt `4.096` nút A* và `24` yêu cầu hàng đợi mỗi tick.

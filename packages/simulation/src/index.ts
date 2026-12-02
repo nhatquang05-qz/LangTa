@@ -157,6 +157,50 @@ export {
   updateVillagerNeed,
   setVillagerState,
 } from './villagers/commands.ts'
+export {
+  FALLBACK_NAVIGATION_CONFIG,
+  buildNavigationGrid,
+  updateNavigationRegion,
+  getNavigationCell,
+  isTileWalkable,
+  getTileMovementCost,
+  isPathValidOnGrid,
+} from './navigation/grid.ts'
+export { BinaryMinHeap } from './navigation/heap.ts'
+export { PathCache, findPathAStar } from './navigation/astar.ts'
+export {
+  rotateAccessOffset,
+  getBuildingAccessPoints,
+  resolveBestBuildingAccessPoint,
+  getNaturalObjectAccessPoints,
+  resolveBestNaturalObjectAccessPoint,
+} from './navigation/access.ts'
+export {
+  computeEffectiveMovementSpeed,
+  resolveFacingDirection,
+} from './navigation/speed.ts'
+export {
+  getVillagersAtTile,
+  getVillagersNearPosition,
+  isDestinationOccupiedByOther,
+  isTileReservedByOther,
+  cleanupExpiredReservations,
+  releaseVillagerReservations,
+  resolveCollisionFreeDestination,
+} from './navigation/occupancy.ts'
+export {
+  createInitialMovementState,
+  canVillagerMove,
+  requestMoveToTile,
+  requestMoveToPosition,
+  requestMoveToBuilding,
+  requestMoveToNaturalObject,
+  updateMovementTarget,
+  cancelMovement,
+  enqueuePathRequest,
+  executeQueuedCommand,
+} from './navigation/commands.ts'
+export { stepVillagerMovement } from './navigation/movement.ts'
 import type { GameConfig, GameState, GameTick } from '@langta/shared'
 export type {
   GameState,

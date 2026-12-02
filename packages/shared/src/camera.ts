@@ -38,7 +38,7 @@ export interface CameraConfig {
 }
 
 export type InputMode =
-  'default' | 'inspect' | 'build' | 'demolish' | 'terraform'
+  'default' | 'inspect' | 'build' | 'demolish' | 'terraform' | 'move_target'
 
 export type SelectionKind =
   'tile' | 'building' | 'villager' | 'natural_object' | 'deposit'

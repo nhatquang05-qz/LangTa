@@ -14,7 +14,11 @@ import {
   getNeedWarningLevel,
   getSkillProgress,
 } from '@langta/simulation'
-import { VILLAGER_STATE_LABELS } from '../game/placementMessages'
+import {
+  FACING_LABELS,
+  MOVEMENT_STATUS_LABELS,
+  VILLAGER_STATE_LABELS,
+} from '../game/placementMessages'
 import { useGameView } from '../game/bridge'
 
 const traitMap = new Map(villagerTraits.map((t) => [t.id, t]))
@@ -73,10 +77,16 @@ export function VillagerPortrait({
 export function VillagerInspector() {
   const village = useGameView((s) => s.village)
   const selection = useGameView((s) => s.selection)
+  const inputMode = useGameView((s) => s.inputMode)
+  const moveTargetVillagerId = useGameView((s) => s.moveTargetVillagerId)
+  const debugPaths = useGameView((s) => s.debugPaths)
   const cameraActions = useGameView((s) => s.cameraActions)
   const clearSelection = useGameView((s) => s.clearSelection)
   const changeOccupation = useGameView((s) => s.changeOccupation)
   const assignHome = useGameView((s) => s.assignHome)
+  const startMoveTarget = useGameView((s) => s.startMoveTarget)
+  const cancelVillagerMovement = useGameView((s) => s.cancelVillagerMovement)
+  const toggleDebugPaths = useGameView((s) => s.toggleDebugPaths)
 
   if (!village || selection?.kind !== 'villager') return null
   const villager = village.villagers[selection.villagerId]
@@ -104,10 +114,19 @@ export function VillagerInspector() {
   const focusVillager = () => {
     const tileSizePx = village.world.tileSizePx
     cameraActions?.focusWorldPoint({
-      x: (villager.position.x + 0.5) * tileSizePx,
-      y: (villager.position.y + 0.5) * tileSizePx,
+      x: (villager.movement.logicalPosition.x + 0.5) * tileSizePx,
+      y: (villager.movement.logicalPosition.y + 0.5) * tileSizePx,
     })
   }
+
+  const m = villager.movement
+  const remainingWaypoints = Math.max(0, m.path.length - m.waypointIndex)
+  const isSelectingMoveTarget =
+    inputMode === 'move_target' && moveTargetVillagerId === villager.id
+  const canCancelMove =
+    m.status === 'MOVING' ||
+    m.status === 'BLOCKED' ||
+    m.status === 'PATH_PENDING'
 
   return (
     <section aria-label="Thông tin dân làng" className="villager-inspector">
@@ -261,7 +280,70 @@ export function VillagerInspector() {
         </div>
       </div>
 
+      <div className="inspector-block">
+        <strong>Di chuyển &amp; Tìm đường (Dev)</strong>
+        <dl>
+          <dt>Ô hiện tại</dt>
+          <dd>
+            ({m.currentTile.x}, {m.currentTile.y})
+          </dd>
+          <dt>Tọa độ logic</dt>
+          <dd>
+            ({m.logicalPosition.x.toFixed(2)}, {m.logicalPosition.y.toFixed(2)})
+          </dd>
+          <dt>Trạng thái di chuyển</dt>
+          <dd>
+            {MOVEMENT_STATUS_LABELS[m.status]} ({m.status})
+          </dd>
+          <dt>Hướng mặt</dt>
+          <dd>
+            {FACING_LABELS[m.facing]} ({m.facing})
+          </dd>
+          <dt>Tốc độ hiệu dụng</dt>
+          <dd>{m.effectiveSpeed.toFixed(2)} ô/tick</dd>
+          <dt>Ô đích</dt>
+          <dd>
+            {m.targetTile
+              ? `(${m.targetTile.x}, ${m.targetTile.y})`
+              : 'Chưa có đích'}
+          </dd>
+          <dt>Waypoint còn lại</dt>
+          <dd>{remainingWaypoints}</dd>
+          <dt>Lệnh di chuyển</dt>
+          <dd>{m.commandId ?? 'Không có'}</dd>
+          {m.failureReason && (
+            <>
+              <dt>Lý do lỗi</dt>
+              <dd className="mode-error">{m.failureReason}</dd>
+            </>
+          )}
+        </dl>
+      </div>
+
       <div className="inspector-actions">
+        <button
+          type="button"
+          aria-pressed={isSelectingMoveTarget}
+          onClick={() => startMoveTarget(villager.id)}
+        >
+          {isSelectingMoveTarget
+            ? 'Đang chọn ô đích...'
+            : 'Di chuyển tới (Dev)'}
+        </button>
+        <button
+          type="button"
+          disabled={!canCancelMove}
+          onClick={() => cancelVillagerMovement(villager.id)}
+        >
+          Hủy di chuyển
+        </button>
+        <button
+          type="button"
+          aria-pressed={debugPaths}
+          onClick={toggleDebugPaths}
+        >
+          {debugPaths ? 'Ẩn đường đi' : 'Hiện đường đi'}
+        </button>
         <button type="button" onClick={focusVillager}>
           Tập trung camera
         </button>

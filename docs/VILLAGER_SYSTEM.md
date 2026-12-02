@@ -131,9 +131,9 @@ Các trạng thái của `VillagerState`: `idle`, `moving`, `working`, `resting`
 - `VillageState.population` luôn bằng `villagers.length`; `VillageState.workforcePool` luôn bằng `getWorkingAgePopulation(state)` (số dân ở giai đoạn có `canWork === true`, mặc định 5).
 - Construction System Phase 2.2 vẫn tiếp tục vận hành bằng pool nhân công tạm thời này mà không tạo NPC giả.
 
-## 16. Giới hạn đã biết trong Phase 3.1
+## 16. Giới hạn đã biết trong Phase 3.1–3.2
 
-- Chưa có pathfinding và di chuyển NPC thực tế trên bản đồ (dân đứng `idle` tại ô spawn).
+- Phase 3.2 đã bổ sung Navigation Grid, tìm đường A*, di chuyển NPC theo simulation tick, hoạt ảnh đi bộ 4 hướng và điều khiển dev `Di chuyển tới (Dev)` (xem [PATHFINDING_SYSTEM.md](PATHFINDING_SYSTEM.md) và [NPC_MOVEMENT.md](NPC_MOVEMENT.md)).
 - Chưa có Job Scheduler và phân công NPC thật đi xây công trường hay sản xuất.
 - Chưa có cơ chế tự động giảm nhu cầu theo thời gian, tiêu thụ gạo/nước, ăn uống, ngủ nghỉ.
 - Chưa có lão hóa theo ngày game, kết hôn, sinh con hay tử vong.

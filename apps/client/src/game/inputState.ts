@@ -6,6 +6,7 @@ export const INPUT_MODES: readonly InputMode[] = [
   'build',
   'demolish',
   'terraform',
+  'move_target',
 ]
 
 export const ACTIVE_INPUT_MODES: readonly InputMode[] = ['default', 'inspect']
@@ -19,7 +20,8 @@ export function transitionInputMode(
   next: InputMode,
 ): { mode: InputMode; clearSelection: boolean } {
   if (!isValidInputMode(next)) return { mode: current, clearSelection: false }
-  const clearSelection = current !== next && next !== 'inspect'
+  const clearSelection =
+    current !== next && next !== 'inspect' && next !== 'move_target'
   return { mode: next, clearSelection }
 }
 

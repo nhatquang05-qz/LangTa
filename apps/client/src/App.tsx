@@ -35,11 +35,19 @@ export default function App() {
   const hoveredTile = useGameView((s) => s.hoveredTile)
   const selection = useGameView((s) => s.selection)
   const demolishConfirmId = useGameView((s) => s.demolishConfirmId)
+  const moveTargetVillagerId = useGameView((s) => s.moveTargetVillagerId)
+  const debugNavGrid = useGameView((s) => s.debugNavGrid)
+  const debugPaths = useGameView((s) => s.debugPaths)
+  const debugAccessPoints = useGameView((s) => s.debugAccessPoints)
+  const lastPathStats = useGameView((s) => s.lastPathStats)
   const actionFeedback = useGameView((s) => s.actionFeedback)
 
   const toggleGrid = useGameView((s) => s.toggleGrid)
   const toggleSpawn = useGameView((s) => s.toggleSpawn)
   const toggleObjects = useGameView((s) => s.toggleObjects)
+  const toggleDebugNavGrid = useGameView((s) => s.toggleDebugNavGrid)
+  const toggleDebugPaths = useGameView((s) => s.toggleDebugPaths)
+  const toggleDebugAccessPoints = useGameView((s) => s.toggleDebugAccessPoints)
   const toggleBuildMenu = useGameView((s) => s.toggleBuildMenu)
   const toggleVillagerPanel = useGameView((s) => s.toggleVillagerPanel)
   const toggleDemolishMode = useGameView((s) => s.toggleDemolishMode)
@@ -83,7 +91,7 @@ export default function App() {
         <div className="brand">
           <span aria-hidden="true">❖</span> Làng Ta
         </div>
-        <small>PHASE 3.1</small>
+        <small>PHASE 3.2</small>
       </header>
       <ResourceHud />
       <main>
@@ -100,9 +108,23 @@ export default function App() {
             <PhaserGame />
             {(inputMode === 'build' ||
               inputMode === 'demolish' ||
+              inputMode === 'move_target' ||
               actionFeedback ||
               demolishTarget) && (
               <div className="mode-banner" role="status">
+                {inputMode === 'move_target' && moveTargetVillagerId && (
+                  <div className="mode-row">
+                    <span>
+                      <strong>Chế độ di chuyển (Dev):</strong> Chọn ô/công trình
+                      đích cho{' '}
+                      {village?.villagers[moveTargetVillagerId]?.fullName ??
+                        moveTargetVillagerId}
+                    </span>
+                    <button type="button" onClick={cancelAction}>
+                      Hủy (Esc)
+                    </button>
+                  </div>
+                )}
                 {inputMode === 'build' && activeBuildId && (
                   <div className="mode-row">
                     <span>
@@ -211,8 +233,51 @@ export default function App() {
                 >
                   Vật thể
                 </button>
+                <button
+                  type="button"
+                  aria-pressed={debugNavGrid}
+                  onClick={toggleDebugNavGrid}
+                >
+                  Lưới tìm đường
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={debugPaths}
+                  onClick={toggleDebugPaths}
+                >
+                  Đường đi
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={debugAccessPoints}
+                  onClick={toggleDebugAccessPoints}
+                >
+                  Điểm tiếp cận
+                </button>
               </div>
             </footer>
+            {(debugNavGrid || debugPaths || debugAccessPoints) && village && (
+              <div className="mode-banner" aria-label="Thống kê tìm đường">
+                <div className="mode-row">
+                  <span>
+                    <strong>Nav Rev:</strong> {village.navigation.revision} ·{' '}
+                    <strong>Hàng đợi:</strong> {village.pathQueue.length}
+                    {lastPathStats && (
+                      <>
+                        {' '}
+                        · <strong>Độ dài:</strong> {lastPathStats.pathLength} ·{' '}
+                        <strong>Chi phí:</strong>{' '}
+                        {lastPathStats.totalCost.toFixed(1)} ·{' '}
+                        <strong>Nút duyệt:</strong> {lastPathStats.visitedNodes}{' '}
+                        · <strong>Thời gian:</strong>{' '}
+                        {lastPathStats.durationMs.toFixed(2)} ms ·{' '}
+                        <strong>Repath:</strong> {lastPathStats.repathCount}
+                      </>
+                    )}
+                  </span>
+                </div>
+              </div>
+            )}
           </section>
           <aside>
             <BuildMenu />

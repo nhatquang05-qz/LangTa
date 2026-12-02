@@ -7,6 +7,8 @@ const MINIMAP_PX = 160
 
 export function Minimap() {
   const world = useGameView((s) => s.world)
+  const villagers = useGameView((s) => s.village?.villagers)
+  const selection = useGameView((s) => s.selection)
   const viewport = useGameView((s) => s.cameraViewport)
   const cameraActions = useGameView((s) => s.cameraActions)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -71,6 +73,26 @@ export function Minimap() {
     ctx.clearRect(0, 0, MINIMAP_PX, MINIMAP_PX)
     ctx.drawImage(cache, 0, 0)
 
+    // Overlay villager positions without rebuilding cached terrain bitmap.
+    if (villagers) {
+      const cellW = MINIMAP_PX / world.width
+      const cellH = MINIMAP_PX / world.height
+      const selectedId =
+        selection?.kind === 'villager' ? selection.villagerId : null
+      for (const v of Object.values(villagers)) {
+        const vx = (v.movement.logicalPosition.x + 0.5) * cellW
+        const vy = (v.movement.logicalPosition.y + 0.5) * cellH
+        const isSelected = v.id === selectedId
+        ctx.beginPath()
+        ctx.arc(vx, vy, isSelected ? 3.2 : 2.1, 0, Math.PI * 2)
+        ctx.fillStyle = isSelected ? '#ffe47a' : '#fff8e8'
+        ctx.fill()
+        ctx.lineWidth = 1
+        ctx.strokeStyle = isSelected ? '#1a2e22' : '#2a4534'
+        ctx.stroke()
+      }
+    }
+
     if (viewport) {
       const mapSize = worldPixelSize(world)
       const scaleX = MINIMAP_PX / mapSize.width
@@ -91,7 +113,7 @@ export function Minimap() {
         Math.max(2, rh - 1.5),
       )
     }
-  }, [world, viewport])
+  }, [world, viewport, villagers, selection])
 
   const focusFromEvent = (event: PointerEvent<HTMLCanvasElement>) => {
     if (!world || !cameraActions || !canvasRef.current) return

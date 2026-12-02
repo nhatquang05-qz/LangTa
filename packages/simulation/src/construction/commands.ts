@@ -311,11 +311,39 @@ export function cancelConstruction(
     })),
   }
 
+  let nextNavigation = state.navigation
+  if (building && building.occupiedTiles.length > 0) {
+    const nextCells = state.navigation.cells.slice()
+    for (const pos of building.occupiedTiles) {
+      const idx = pos.y * state.navigation.width + pos.x
+      const prevCell = nextCells[idx]
+      const worldTile = nextWorld.tiles[idx]
+      if (!prevCell || !worldTile) continue
+      const walkable =
+        worldTile.terrainId !== 'deep_water' &&
+        !prevCell.naturalObjectBlocking &&
+        !prevCell.depositBlocking
+      nextCells[idx] = {
+        ...prevCell,
+        buildingId: null,
+        constructionSiteId: null,
+        staticObstacle: !walkable,
+        walkable,
+      }
+    }
+    nextNavigation = {
+      ...state.navigation,
+      revision: state.navigation.revision + 1,
+      cells: nextCells,
+    }
+  }
+
   const nextState: VillageState = {
     ...state,
     world: nextWorld,
     buildings: nextBuildings,
     occupancy: nextOccupancy,
+    navigation: nextNavigation,
     resources: nextResources,
     constructionSites: { ...state.constructionSites, [siteId]: nextSite },
   }

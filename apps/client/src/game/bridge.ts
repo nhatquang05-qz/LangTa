@@ -1,11 +1,14 @@
 import { create } from 'zustand'
 import {
+  buildingAccessOffsets,
   catalogs,
   constructionConfig,
   gameConfig,
   lifeStages,
+  navigationConfig,
   startingScenario,
   villagerDataBundle,
+  villagerTraits,
   worldGenerationConfig,
 } from '@langta/game-data'
 import type {
@@ -16,6 +19,7 @@ import type {
   ConstructionPriority,
   ConstructionSiteId,
   InputMode,
+  PathfindingStats,
   SelectionTarget,
   VillagerId,
   VillageState,
@@ -27,17 +31,24 @@ import {
   assignVillagerHome,
   autoAssignConstructionWorkforce,
   cancelConstruction,
+  cancelMovement,
   changeVillagerOccupation,
   createVillageState,
   demolishBuilding,
   generateWorld,
+  getBuildingAtTile,
   nextRotation,
+  PathCache,
   pauseConstruction,
   placeBuilding,
+  requestMoveToBuilding,
+  requestMoveToNaturalObject,
+  requestMoveToTile,
   resumeConstruction,
   setConstructionPriority,
   setGamePaused,
   setGameSpeed,
+  tileAt,
   unassignVillagerHome,
   type TilePosition,
   type WorldState,
@@ -55,6 +66,8 @@ import {
 export const testSizes = [32, 48, 64]
 export const defaultSize = startingScenario.world.width
 export const defaultSeed = 'song-hong'
+
+const pathCache = new PathCache(navigationConfig.maxPathCacheEntries)
 
 export interface CameraActions {
   zoomIn: () => void
@@ -85,6 +98,11 @@ interface ViewState {
   activeBuildId: BuildingId | null
   previewRotation: BuildingRotation
   demolishConfirmId: BuildingInstanceId | null
+  moveTargetVillagerId: VillagerId | null
+  debugNavGrid: boolean
+  debugPaths: boolean
+  debugAccessPoints: boolean
+  lastPathStats: PathfindingStats | null
   actionFeedback: string
   zoom: number
   cameraSpeed: number
@@ -103,6 +121,12 @@ interface ViewState {
   selectTile: (tile: TilePosition | null) => void
   selectBuilding: (instanceId: BuildingInstanceId) => void
   selectVillager: (villagerId: VillagerId) => void
+  startMoveTarget: (villagerId: VillagerId) => void
+  issueMoveTargetAtTile: (tile: TilePosition) => void
+  cancelVillagerMovement: (villagerId: VillagerId) => void
+  toggleDebugNavGrid: () => void
+  toggleDebugPaths: () => void
+  toggleDebugAccessPoints: () => void
   changeOccupation: (villagerId: VillagerId, occupationId: string) => void
   assignHome: (
     villagerId: VillagerId,
@@ -137,6 +161,7 @@ interface ViewState {
 }
 
 function generate(seed: string, size: number) {
+  pathCache.clear()
   const start = performance.now()
   const result = generateWorld(seed, {
     catalogs,
@@ -166,6 +191,8 @@ function generate(seed: string, size: number) {
     activeBuildId: null,
     previewRotation: 0 as BuildingRotation,
     demolishConfirmId: null,
+    moveTargetVillagerId: null,
+    lastPathStats: null,
     actionFeedback: '',
   }
 }
@@ -181,6 +208,11 @@ export const useGameView = create<ViewState>((set, get) => ({
   activeBuildId: null,
   previewRotation: 0,
   demolishConfirmId: null,
+  moveTargetVillagerId: null,
+  debugNavGrid: false,
+  debugPaths: false,
+  debugAccessPoints: false,
+  lastPathStats: null,
   actionFeedback: '',
   ...generate(defaultSeed, defaultSize),
   ready: false,
@@ -235,6 +267,120 @@ export const useGameView = create<ViewState>((set, get) => ({
       demolishConfirmId: null,
       actionFeedback: '',
     }),
+  startMoveTarget: (villagerId) =>
+    set({
+      inputMode: 'move_target',
+      moveTargetVillagerId: villagerId,
+      selection: { kind: 'villager', villagerId },
+      activeBuildId: null,
+      demolishConfirmId: null,
+      actionFeedback:
+        'Chế độ di chuyển (Dev): nhấp chuột trái vào ô, công trình hoặc vật thể đích. Nhấn Esc hoặc chuột phải để hủy.',
+    }),
+  issueMoveTargetAtTile: (tile) => {
+    const { village, moveTargetVillagerId } = get()
+    if (!village || !moveTargetVillagerId) return
+    const villager = village.villagers[moveTargetVillagerId]
+    if (!villager) {
+      set({ inputMode: 'default', moveTargetVillagerId: null })
+      return
+    }
+    const startMs = performance.now()
+    const building = getBuildingAtTile(village, tile.x, tile.y)
+    const worldTile = tileAt(village.world, tile.x, tile.y)
+    const natObj = worldTile?.naturalObjectId
+      ? village.world.objects[worldTile.naturalObjectId]
+      : undefined
+
+    const action = building
+      ? requestMoveToBuilding(
+          village,
+          moveTargetVillagerId,
+          building.id,
+          catalogs,
+          'NORMAL',
+          navigationConfig,
+          villagerTraits,
+          buildingAccessOffsets,
+          pathCache,
+        )
+      : natObj && natObj.blocking
+        ? requestMoveToNaturalObject(
+            village,
+            moveTargetVillagerId,
+            natObj.id,
+            catalogs,
+            'NORMAL',
+            navigationConfig,
+            villagerTraits,
+            pathCache,
+          )
+        : requestMoveToTile(
+            village,
+            moveTargetVillagerId,
+            tile,
+            catalogs,
+            'NORMAL',
+            navigationConfig,
+            villagerTraits,
+            pathCache,
+          )
+    const durationMs = performance.now() - startMs
+
+    const pr = action.result.pathResult
+    const nextStats: PathfindingStats | null = pr
+      ? {
+          pathLength: pr.pathLength,
+          totalCost: pr.totalCost,
+          visitedNodes: pr.visitedNodes,
+          durationMs,
+          navigationRevision: pr.navigationRevision,
+          repathCount:
+            action.state.villagers[moveTargetVillagerId]?.movement
+              .repathAttempts ?? 0,
+          queuedRequests: action.state.pathQueue.length,
+        }
+      : get().lastPathStats
+
+    if (!action.result.ok) {
+      set({
+        village: action.state,
+        lastPathStats: nextStats,
+        actionFeedback: `Không tìm được đường: ${action.result.failureReason ?? pr?.status ?? 'Lỗi không xác định'}`,
+      })
+      return
+    }
+
+    set({
+      village: action.state,
+      inputMode: 'default',
+      moveTargetVillagerId: null,
+      lastPathStats: nextStats,
+      actionFeedback:
+        action.result.status === 'ARRIVED'
+          ? `${villager.fullName} đã ở vị trí đích.`
+          : `Đã lệnh ${villager.fullName} di chuyển (${pr?.pathLength ?? 0} ô).`,
+    })
+  },
+  cancelVillagerMovement: (villagerId) => {
+    const { village } = get()
+    if (!village) return
+    const action = cancelMovement(village, villagerId, 'Cancelled via Dev UI')
+    set({
+      village: action.state,
+      inputMode:
+        get().moveTargetVillagerId === villagerId ? 'default' : get().inputMode,
+      moveTargetVillagerId:
+        get().moveTargetVillagerId === villagerId
+          ? null
+          : get().moveTargetVillagerId,
+      actionFeedback: 'Đã hủy lệnh di chuyển.',
+    })
+  },
+  toggleDebugNavGrid: () => set((s) => ({ debugNavGrid: !s.debugNavGrid })),
+  toggleDebugPaths: () => set((s) => ({ debugPaths: !s.debugPaths })),
+  toggleDebugAccessPoints: () =>
+    set((s) => ({ debugAccessPoints: !s.debugAccessPoints })),
   changeOccupation: (villagerId, occupationId) => {
     const { village } = get()
     if (!village) return
@@ -296,17 +442,23 @@ export const useGameView = create<ViewState>((set, get) => ({
     set((s) => ({ previewRotation: nextRotation(s.previewRotation) })),
   cancelAction: () =>
     set((s) => {
-      if (s.inputMode === 'build' || s.inputMode === 'demolish') {
+      if (
+        s.inputMode === 'build' ||
+        s.inputMode === 'demolish' ||
+        s.inputMode === 'move_target'
+      ) {
         return {
           inputMode: 'default',
           activeBuildId: null,
           demolishConfirmId: null,
+          moveTargetVillagerId: null,
           actionFeedback: '',
         }
       }
       return {
         selection: resetSelection(),
         demolishConfirmId: null,
+        moveTargetVillagerId: null,
         actionFeedback: '',
       }
     }),
@@ -466,6 +618,10 @@ export const useGameView = create<ViewState>((set, get) => ({
       gameConfig,
       catalogs,
       constructionConfig,
+      navigationConfig,
+      villagerTraits,
+      buildingAccessOffsets,
+      pathCache,
     )
     if (result.ticksExecuted > 0) {
       set({ village: result.state, world: result.state.world })
