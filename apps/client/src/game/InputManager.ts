@@ -13,6 +13,7 @@ export interface InputCallbacks {
   onPlaceScreen: (point: ScreenPosition) => void
   onDemolishScreen: (point: ScreenPosition) => void
   onMoveTargetScreen?: (point: ScreenPosition) => void
+  onContextCommandScreen?: (point: ScreenPosition) => void
   onCancelAction: () => void
   onToggleBuildMenu: () => void
   onRotatePreview: () => void
@@ -220,7 +221,11 @@ export class InputManager {
       return
     }
     if (pointer.rightButtonDown()) {
-      this.callbacks.onCancelAction()
+      if (this.mode === 'default' && this.callbacks.onContextCommandScreen) {
+        this.callbacks.onContextCommandScreen(point)
+      } else {
+        this.callbacks.onCancelAction()
+      }
       return
     }
     if (pointer.leftButtonDown()) {

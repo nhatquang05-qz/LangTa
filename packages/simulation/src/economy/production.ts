@@ -1,11 +1,13 @@
 import type {
   BuildingInstanceId,
   GameEvent,
+  JobPriority,
   ProductionBuildingState,
   ProductionMode,
   RecipeDefinition,
   ResourceDefinition,
   VillageState,
+  WorkContribution,
 } from '@langta/shared'
 import {
   addResourceToInventory,
@@ -52,6 +54,7 @@ export function ensureProductionForBuilding(
     paused: false,
     blockedReason: null,
     totalBatchesCompleted: 0,
+    desiredWorkers: Math.max(1, matching[0].workers),
   }
 
   return {
@@ -102,8 +105,9 @@ export function setProductionOrder(
         completedWork: 0,
         batchProgress: 0,
         inputsConsumedForBatch: false,
-        status: 'WAITING_MATERIALS',
-        blockedReason: null,
+        status: 'WAITING_WORKERS',
+        blockedReason: 'Chờ nhân công tại xưởng.',
+        desiredWorkers: prod.desiredWorkers ?? Math.max(1, recipe.workers),
         order: {
           id: orderId,
           recipeId: recipe.id,
@@ -135,9 +139,42 @@ export function setProductionPaused(
         status: paused
           ? 'PAUSED'
           : prod.order?.active
-            ? 'WAITING_MATERIALS'
+            ? 'WAITING_WORKERS'
             : 'WAITING_ORDER',
       },
+    },
+  }
+}
+
+export function setProductionPriority(
+  state: VillageState,
+  prodId: string,
+  priority: JobPriority,
+): VillageState {
+  const prod = state.productions[prodId]
+  if (!prod) return state
+  return {
+    ...state,
+    productions: {
+      ...state.productions,
+      [prodId]: { ...prod, priority },
+    },
+  }
+}
+
+export function setProductionDesiredWorkers(
+  state: VillageState,
+  prodId: string,
+  desiredWorkers: number,
+): VillageState {
+  const prod = state.productions[prodId]
+  if (!prod) return state
+  const clamped = Math.max(0, Math.min(4, Math.floor(desiredWorkers)))
+  return {
+    ...state,
+    productions: {
+      ...state.productions,
+      [prodId]: { ...prod, desiredWorkers: clamped },
     },
   }
 }
@@ -146,9 +183,15 @@ export function stepProductionSystem(
   state: VillageState,
   recipes: readonly RecipeDefinition[],
   resourceCatalog: readonly ResourceDefinition[],
-): { state: VillageState; events: GameEvent[] } {
+  contributionsByBuilding?: Map<BuildingInstanceId, WorkContribution[]>,
+): {
+  state: VillageState
+  acceptedContributions: WorkContribution[]
+  events: GameEvent[]
+} {
   let current = state
   const events: GameEvent[] = []
+  const acceptedContributions: WorkContribution[] = []
 
   // Auto-create ProductionBuildingState for completed production buildings.
   for (const b of Object.values(current.buildings)) {
@@ -194,7 +237,34 @@ export function stepProductionSystem(
       continue
     }
 
-    // Consume recipe inputs atomically ONCE at batch start.
+    // Check REAL assigned workers who have arrived at this workshop's WorkPoint!
+    const workList = contributionsByBuilding?.get(b.id) ?? []
+    const workDelta = workList.reduce((sum, c) => sum + c.amount, 0)
+
+    if (workDelta <= 0) {
+      // Do NOT advance production or consume inputs when no worker is actually working at the workshop!
+      const missingMaterials =
+        !prod.inputsConsumedForBatch &&
+        recipe.inputs.some(
+          (inp) => (current.resources[inp.resourceId] ?? 0) < inp.amount,
+        )
+      current = {
+        ...current,
+        productions: {
+          ...current.productions,
+          [prod.id]: {
+            ...prod,
+            status: missingMaterials ? 'WAITING_MATERIALS' : 'WAITING_WORKERS',
+            blockedReason: missingMaterials
+              ? 'Chờ nguyên liệu sản xuất.'
+              : 'Chờ nhân công tại xưởng.',
+          },
+        },
+      }
+      continue
+    }
+
+    // Consume recipe inputs atomically ONCE at batch start (only when worker is present!).
     let activeProd = prod
     if (!activeProd.inputsConsumedForBatch) {
       const ded = deductVillageResources(
@@ -225,23 +295,9 @@ export function stepProductionSystem(
       }
     }
 
-    // Require at least 1 adult villager in village (real workforce participation).
-    const workingAgeCount = Object.values(current.villagers).filter(
-      (v) => v.lifeStage === 'adult' && v.state !== 'SLEEPING',
-    ).length
-    if (workingAgeCount <= 0) {
-      current = {
-        ...current,
-        productions: {
-          ...current.productions,
-          [prod.id]: { ...activeProd, status: 'WAITING_WORKERS' },
-        },
-      }
-      continue
-    }
-
-    const workDelta = Math.min(recipe.workers, workingAgeCount)
-    const nextCompleted = activeProd.completedWork + workDelta
+    acceptedContributions.push(...workList)
+    const nextCompleted =
+      Math.round((activeProd.completedWork + workDelta) * 1000) / 1000
     const requiredWork = Math.max(1, activeProd.requiredWork)
 
     if (nextCompleted < requiredWork) {
@@ -254,6 +310,7 @@ export function stepProductionSystem(
             status: 'IN_PRODUCTION',
             completedWork: nextCompleted,
             batchProgress: Math.min(1, nextCompleted / requiredWork),
+            blockedReason: null,
           },
         },
       }
@@ -329,7 +386,8 @@ export function stepProductionSystem(
           batchProgress: 0,
           inputsConsumedForBatch: false,
           totalBatchesCompleted: activeProd.totalBatchesCompleted + 1,
-          status: orderDone ? 'COMPLETED' : 'WAITING_MATERIALS',
+          status: orderDone ? 'COMPLETED' : 'WAITING_WORKERS',
+          blockedReason: null,
           order: {
             ...activeProd.order!,
             completedQuantity: nextOrderCompleted,
@@ -346,5 +404,5 @@ export function stepProductionSystem(
     })
   }
 
-  return { state: current, events }
+  return { state: current, acceptedContributions, events }
 }

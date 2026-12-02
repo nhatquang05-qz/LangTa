@@ -418,14 +418,14 @@ test('Scenario J & L (Phase 8.2 & 30-Day Simulation): Save/Load round trip, v1->
   tampered.state.resources.wood = 999999
   assert.equal(validateSaveSnapshot(tampered, true).ok, false)
 
-  // v1 -> v2 migration test
+  // v1 -> v3 migration test
   const v1Raw = structuredClone(snap)
   v1Raw.metadata.schemaVersion = 1
   delete v1Raw.state.culture
   delete v1Raw.state.weather
   const mig = migrateSaveSnapshot(v1Raw)
   assert.equal(mig.ok, true)
-  assert.equal(mig.snapshot.metadata.schemaVersion, 2)
+  assert.equal(mig.snapshot.metadata.schemaVersion, 3)
 
   // Restore from snapshot and run remaining ticks up to 30 full game days (43,200 ticks)!
   const restored = restoreVillageFromSnapshot(snap, catalogs)

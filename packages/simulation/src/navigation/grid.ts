@@ -11,6 +11,7 @@ import type {
   WorldState,
 } from '@langta/shared'
 import { tileKey } from '../buildings/footprint.ts'
+import { isBuildingFootprintWalkable } from '../workplace/system.ts'
 
 export const FALLBACK_NAVIGATION_CONFIG: NavigationConfig = Object.freeze({
   allowDiagonal: false,
@@ -80,18 +81,26 @@ function computeCell(
   const activeSite = buildingId ? siteByBuilding.get(buildingId) : undefined
   const constructionSiteId = activeSite ? activeSite.id : null
 
+  const buildingBlocks =
+    buildingId !== null &&
+    (!activeBuilding || !isBuildingFootprintWalkable(activeBuilding))
   const staticObstacle =
     !terrainWalkable ||
     naturalObjectBlocking ||
     depositBlocking ||
-    buildingId !== null ||
+    buildingBlocks ||
     constructionSiteId !== null
+
+  const effectiveCost =
+    activeBuilding && isBuildingFootprintWalkable(activeBuilding)
+      ? Math.max(movementCost, 1.35)
+      : movementCost
 
   return {
     x,
     y,
     walkable: !staticObstacle,
-    movementCost,
+    movementCost: effectiveCost,
     staticObstacle,
     buildingId,
     constructionSiteId,

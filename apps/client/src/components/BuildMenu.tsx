@@ -3,6 +3,7 @@ import { catalogs, registry } from '@langta/game-data'
 import type { BuildingDefinition } from '@langta/shared'
 import { getResourceBalance, hasAffordableCost } from '@langta/simulation'
 import { useGameView } from '../game/bridge'
+import { GameIcon, type GameIconName } from './GameIcon'
 
 type MenuCategoryId =
   | 'all'
@@ -17,19 +18,25 @@ type MenuCategoryId =
   | 'culture'
   | 'technology'
 
-const CATEGORIES: { id: MenuCategoryId; label: string; icon: string }[] = [
-  { id: 'all', label: 'Tất cả', icon: '❖' },
-  { id: 'housing', label: 'Nhà ở', icon: '⌂' },
-  { id: 'services', label: 'Sinh hoạt', icon: '◉' },
-  { id: 'agriculture', label: 'Nông nghiệp', icon: '❦' },
-  { id: 'livestock', label: 'Chăn nuôi & thủy sản', icon: '◈' },
-  { id: 'extraction', label: 'Khai thác', icon: '▲' },
-  { id: 'production', label: 'Sản xuất', icon: '⚙' },
-  { id: 'storage', label: 'Lưu trữ', icon: '▣' },
-  { id: 'trade', label: 'Giao thương', icon: '⚖' },
-  { id: 'culture', label: 'Văn hóa', icon: '✦' },
-  { id: 'technology', label: 'Công nghệ', icon: '⚡' },
-]
+const CATEGORIES: { id: MenuCategoryId; label: string; icon: GameIconName }[] =
+  [
+    { id: 'all', label: 'Tất cả', icon: 'build' },
+    { id: 'housing', label: 'Nhà ở', icon: 'housing' },
+    { id: 'services', label: 'Sinh hoạt', icon: 'water' },
+    { id: 'agriculture', label: 'Nông nghiệp', icon: 'farm' },
+    { id: 'livestock', label: 'Chăn nuôi & thủy sản', icon: 'animals' },
+    { id: 'extraction', label: 'Khai thác', icon: 'wood' },
+    { id: 'production', label: 'Sản xuất', icon: 'production' },
+    { id: 'storage', label: 'Lưu trữ', icon: 'warehouse' },
+    { id: 'trade', label: 'Giao thương', icon: 'market' },
+    { id: 'culture', label: 'Văn hóa', icon: 'culture' },
+    { id: 'technology', label: 'Công nghệ', icon: 'research' },
+  ]
+
+const BUILDING_PREVIEW_IMAGES: Record<string, string> = {
+  straw_house: '/assets/buildings/building_straw_house.webp',
+  storehouse: '/assets/buildings/building_storehouse.webp',
+}
 
 const LIVESTOCK_IDS = new Set([
   'fish_pond',
@@ -50,8 +57,8 @@ function menuCategoryOf(def: BuildingDefinition): MenuCategoryId {
   return def.category as MenuCategoryId
 }
 
-function categoryIcon(id: MenuCategoryId): string {
-  return CATEGORIES.find((c) => c.id === id)?.icon ?? '❖'
+function categoryIcon(id: MenuCategoryId): GameIconName {
+  return CATEGORIES.find((c) => c.id === id)?.icon ?? 'build'
 }
 
 export function BuildMenu() {
@@ -61,6 +68,7 @@ export function BuildMenu() {
   const inputMode = useGameView((s) => s.inputMode)
   const previewRotation = useGameView((s) => s.previewRotation)
   const toggleBuildMenu = useGameView((s) => s.toggleBuildMenu)
+  const closeAllPanels = useGameView((s) => s.closeAllPanels)
   const startBuild = useGameView((s) => s.startBuild)
   const rotatePreview = useGameView((s) => s.rotatePreview)
   const cancelAction = useGameView((s) => s.cancelAction)
@@ -94,7 +102,10 @@ export function BuildMenu() {
   return (
     <section className="build-menu" aria-label="Menu xây dựng">
       <div className="section-head">
-        <h2>Xây dựng</h2>
+        <h2 className="lt-heading-row">
+          <GameIcon name="build" size={20} />
+          <span>Xây dựng</span>
+        </h2>
         <button type="button" className="ghost-btn" onClick={toggleBuildMenu}>
           Đóng (B)
         </button>
@@ -162,6 +173,7 @@ export function BuildMenu() {
           const selectable =
             !isFuture && !levelLocked && missingTech.length === 0
           const selected = inputMode === 'build' && activeBuildId === def.id
+          const previewImg = BUILDING_PREVIEW_IMAGES[def.id]
 
           let lockReason = ''
           if (isFuture) lockReason = 'Coming Soon · Nội dung tương lai'
@@ -176,13 +188,30 @@ export function BuildMenu() {
               type="button"
               className={`build-card${selected ? ' selected' : ''}${!selectable ? ' locked' : ''}`}
               disabled={!selectable}
-              onClick={() => startBuild(def.id)}
+              onClick={() => {
+                startBuild(def.id)
+                // Collapse Build Menu so player sees the full map immediately in placement ghost mode.
+                closeAllPanels()
+              }}
               data-building-id={def.id}
             >
               <div className="build-card-head">
-                <span className="build-icon" aria-hidden="true">
-                  {categoryIcon(menuCategoryOf(def))}
-                </span>
+                {previewImg ? (
+                  <img
+                    src={previewImg}
+                    alt={def.name}
+                    className="build-thumb"
+                    width={32}
+                    height={32}
+                  />
+                ) : (
+                  <span className="build-icon" aria-hidden="true">
+                    <GameIcon
+                      name={categoryIcon(menuCategoryOf(def))}
+                      size={20}
+                    />
+                  </span>
+                )}
                 <strong>{def.name}</strong>
                 <span className="build-fp">
                   {def.footprint.width}×{def.footprint.height}
@@ -191,6 +220,9 @@ export function BuildMenu() {
               <p className="build-desc">{def.description}</p>
               <div className="build-meta">
                 <span>Cấp {def.unlock.villageLevel}</span>
+                {def.workerCapacity > 0 && (
+                  <span>{def.workerCapacity} nhân công</span>
+                )}
                 {def.constructionCost.map((item) => {
                   const res = registry.resources.get(item.resourceId)
                   const have = getResourceBalance(
@@ -216,7 +248,7 @@ export function BuildMenu() {
                 </span>
               ) : (
                 <span className="build-status ready-text">
-                  {selected ? 'Đang chọn để xây' : 'Sẵn sàng xây'}
+                  {selected ? 'Đang chọn để xây' : 'Nhấn để đặt lên bản đồ'}
                 </span>
               )}
             </button>

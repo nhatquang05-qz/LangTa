@@ -1,5 +1,12 @@
 # Lịch sử thay đổi
 
+## 2026-12-03 · UI & Branding, Gameplay UX & Real Work Simulation Overhaul
+
+- **Workplace & WorkPoint System:** Thêm `packages/shared/src/workplace.ts` và `packages/simulation/src/workplace/system.ts` hỗ trợ `WorkArea`, `WorkPoint`, `resolveBestWorkPoint`, đi lại bên trong ruộng, điểm thi công theo giai đoạn và thoát an toàn `evictVillagersFromSolidBuilding` khi hoàn thiện công trình.
+- **Real Workforce Simulation:** Kích hoạt `farming`, `animal_care`, `fishing`, `cooking`, `manufacturing`, `resource_hauling` (`implemented: true`), triển khai `syncWorkplaceJobs` trong `packages/simulation/src/jobs/workplaceProviders.ts`, loại bỏ tự động hóa không cần NPC ở `farming.ts`, `aquaculture.ts` và bỏ `workingAgeCount` trong `production.ts`, đồng bộ kỹ năng theo từng nghề trong `execution.ts`, nâng cấp migration `v2 → v3` trong `snapshot.ts`.
+- **UI/UX, Branding & Contextual Controls:** Tích hợp `LangTa_UI_Branding_Pack` (`GameIcon.tsx`, `langta-logo.svg`, `langta-mark.svg`, 41 icon SVG, design tokens trong `App.css`), thay thế toàn bộ emoji trên HUD/rails/menus, nâng cấp `MainMenuModal`, `BuildMenu`, `BuildingInspector` (quản lý nhân công & cảnh báo tắc nghẽn), bổ sung chuột phải giao việc ngữ cảnh (`InputManager.ts`, `WorldScene.ts`, `bridge.ts`), chặn zoom khi cuộn panel, và đồng bộ `VillagerAnimationController` theo `subTaskKind`.
+- **Kiểm thử & Tài liệu:** Thêm `tests/simulation/workplace-workforce.test.mjs` (tổng 89/89 tests đạt) cùng 8 tài liệu thiết kế & kiểm toán mới.
+
 ## 2026-12-03 · Gameplay Experience Overhaul & Large World HD Foundation
 
 - **Fullscreen Gameplay & HUD Redesign:** Chuyển layout chơi game sang toàn màn hình `100vw × 100vh` (`overflow: hidden`), thêm nút Fullscreen API thực sự, bố trí HUD nổi theo 4 cạnh với tối đa 1 drawer mở cùng lúc, Contextual Inspector góc dưới trái, thanh thu phóng hiển thị `%` + Minimap thu gọn góc dưới phải, và ẩn công cụ Dev sau Developer Mode.

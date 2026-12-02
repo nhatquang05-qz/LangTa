@@ -236,6 +236,24 @@ export {
 } from './jobs/efficiency.ts'
 export { syncConstructionJobs } from './jobs/provider.ts'
 export {
+  determineFarmSubTask,
+  syncWorkplaceJobs,
+} from './jobs/workplaceProviders.ts'
+export {
+  FARM_BUILDING_IDS,
+  ANIMAL_PEN_BUILDING_IDS,
+  AQUACULTURE_BUILDING_IDS,
+  WORKSHOP_BUILDING_IDS,
+  isFarmBuildingDefinition,
+  isBuildingFootprintWalkable,
+  classifyBuildingWorkAreaKind,
+  getConstructionWorkStage,
+  getWorkplaceWorkArea,
+  resolveBestWorkPoint,
+  isVillagerAtWorkplaceWorkPoint,
+  evictVillagersFromSolidBuilding,
+} from './workplace/system.ts'
+export {
   cleanupExpiredWorkReservations,
   assignVillagerToJob,
   unassignVillagerFromJob,
@@ -309,6 +327,7 @@ export {
   setFarmAutoReplant,
   setFarmPaused,
   setFarmPriority,
+  setFarmDesiredWorkers,
   fertilizeFarm,
   stepFarmingSystem,
 } from './economy/farming.ts'
@@ -326,6 +345,8 @@ export {
   ensureProductionForBuilding,
   setProductionOrder,
   setProductionPaused,
+  setProductionPriority,
+  setProductionDesiredWorkers,
   stepProductionSystem,
 } from './economy/production.ts'
 export {

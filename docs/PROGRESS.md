@@ -1,5 +1,15 @@
 # Tiến độ · 2026-12-03
 
+## UI & Branding, Gameplay UX & Real Work Simulation Overhaul · Hoàn thành
+
+TypeScript strict (packages + client + server), ESLint, Prettier, `assets:validate` (`0` cảnh báo), production build và **89/89 tests** (bao gồm bộ kiểm thử mới `tests/simulation/workplace-workforce.test.mjs`) đều đạt.
+
+- **Unified Workplace & WorkPoint System (`packages/shared/src/workplace.ts`, `packages/simulation/src/workplace/system.ts`):** Phân loại `WorkArea` (ruộng, công trường theo giai đoạn, chuồng trại, ao cá bờ khô, xưởng), cho phép nông dân đi vào trong ô ruộng, thợ xây bước vào công trường giai đoạn móng/khung và tự thoát an toàn ra `safeExitTile` khi công trình hoàn thiện (`evictVillagersFromSolidBuilding`).
+- **Real Farming, Animal, Aquaculture & Production Job Systems:** Bật `farming`, `animal_care`, `fishing`, `cooking`, `manufacturing`, `resource_hauling` (`implemented: true`) trong `packages/game-data/src/jobs.ts`; triển khai `syncWorkplaceJobs` trên cùng Job Scheduler & bể nhân lực chung; loại bỏ hoàn toàn tự động gieo/tưới/thu hoạch không cần NPC trong `farming.ts`/`aquaculture.ts` và bỏ công thức `workingAgeCount` trong `production.ts`.
+- **Save Schema v3 (`snapshot.ts`):** Nâng cấp migration `v1/v2 → v3` bảo toàn tài nguyên, cây trồng và mẻ sản xuất dở dang mà không trừ lặp nguyên liệu hay trùng công việc.
+- **UI & Branding (`LangTa_UI_Branding_Pack`), Contextual Input & Animation Sync:** Tích hợp `langta-logo.svg`, `langta-mark.svg`, 41 icon SVG qua `GameIcon.tsx` và bộ token màu rustic Việt Nam (`App.css`); thiết kế lại `MainMenuModal` (ẩn Dev Mode khỏi màn hình chính, thêm Danh sách làng), tinh gọn `BuildMenu` tự thu gọn khi chọn đặt, nâng cấp `BuildingInspector` với quản lý nhân công & cảnh báo tắc nghẽn, thêm chuột phải giao việc ngữ cảnh khi chọn dân làng, và đồng bộ `VillagerAnimationController` theo `task.subTaskKind`.
+- **Tài liệu mới:** [GAMEPLAY_INTERACTION_AUDIT.md](GAMEPLAY_INTERACTION_AUDIT.md), [UI_UX_OVERHAUL.md](UI_UX_OVERHAUL.md), [WORKPLACE_SYSTEM.md](WORKPLACE_SYSTEM.md), [WORKPOINT_NAVIGATION.md](WORKPOINT_NAVIGATION.md), [FARMING_JOB_SYSTEM.md](FARMING_JOB_SYSTEM.md), [PRODUCTION_WORKFORCE.md](PRODUCTION_WORKFORCE.md), [docs/art/UI_BRANDING_INTEGRATION.md](art/UI_BRANDING_INTEGRATION.md), [UI_GAMEPLAY_OVERHAUL_PROGRESS.md](UI_GAMEPLAY_OVERHAUL_PROGRESS.md).
+
 ## Gameplay Experience Overhaul & Large World HD Graphics · Hoàn thành
 
 TypeScript strict (packages + client + server), ESLint, Prettier, production build và **85/85 tests** (gồm Fixed Game Time legacy save normalization và Large World benchmarks `128×128`, `256×256`, `512×512`) đều đạt. Browser E2E Smoke Tests trên `http://localhost:5173/` đạt `0` lỗi console và `0` lỗi mạng.

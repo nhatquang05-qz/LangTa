@@ -11,10 +11,8 @@ import {
   type VillageState,
 } from '@langta/shared'
 import type { BuildingCatalogs } from '../buildings/validation.ts'
-import {
-  resolveBestBuildingAccessPoint,
-  resolveBestNaturalObjectAccessPoint,
-} from './access.ts'
+import { resolveBestNaturalObjectAccessPoint } from './access.ts'
+import { resolveBestWorkPoint } from '../workplace/system.ts'
 import { findPathAStar, type PathCache } from './astar.ts'
 import { executeQueuedCommand } from './commands.ts'
 import {
@@ -86,8 +84,9 @@ function attemptRepath(
     }
   }
   if (target.kind === 'building') {
-    const res = resolveBestBuildingAccessPoint(
+    const res = resolveBestWorkPoint(
       state,
+      villager.id,
       start,
       target.buildingId,
       catalogs,
@@ -97,7 +96,7 @@ function attemptRepath(
     )
     return {
       pathResult: res.pathResult,
-      resolvedTile: res.accessPoint?.tile ?? null,
+      resolvedTile: res.workPoint?.tile ?? null,
     }
   }
   if (target.kind === 'natural_object') {
@@ -231,11 +230,20 @@ export function stepVillagerMovement(
     }
 
     // Revalidate remaining path if navigation topology changed or villager is BLOCKED.
+    // Allow stepping onto the final waypoint if it is an authorized interior workplace WorkPoint.
+    const isFinalInteriorWorkPoint =
+      m.target?.kind === 'building' &&
+      m.waypointIndex === m.path.length - 1 &&
+      m.targetTile !== null &&
+      m.path[m.waypointIndex]?.x === m.targetTile.x &&
+      m.path[m.waypointIndex]?.y === m.targetTile.y
+
     let activeMovement = m
     const needsValidation =
       m.status === 'BLOCKED' ||
       m.lastNavigationRevision !== nav.revision ||
       (m.waypointIndex < m.path.length &&
+        !isFinalInteriorWorkPoint &&
         !isTileWalkable(
           nav,
           m.path[m.waypointIndex].x,
@@ -243,8 +251,18 @@ export function stepVillagerMovement(
         ))
 
     if (needsValidation) {
+      const checkEnd =
+        m.target?.kind === 'building' && m.path.length > 0
+          ? m.path.length - 1
+          : m.path.length
+      const prefixValid =
+        m.path.length > 0 &&
+        (m.waypointIndex >= checkEnd ||
+          isPathValidOnGrid(nav, m.path.slice(0, checkEnd), m.waypointIndex))
       const pathStillValid =
-        m.path.length > 0 && isPathValidOnGrid(nav, m.path, m.waypointIndex)
+        prefixValid &&
+        (m.target?.kind === 'building' ||
+          isPathValidOnGrid(nav, m.path, m.waypointIndex))
 
       if (pathStillValid && m.status === 'MOVING') {
         activeMovement = {
@@ -412,8 +430,14 @@ export function stepVillagerMovement(
 
     while (remainingTimeBudget > 1e-6 && wpIndex < activeMovement.path.length) {
       const wp = activeMovement.path[wpIndex]
-      // Guard: never step into an unwalkable tile.
-      if (!isTileWalkable(nav, wp.x, wp.y)) {
+      const allowInteriorWorkStep =
+        activeMovement.target?.kind === 'building' &&
+        wpIndex === activeMovement.path.length - 1 &&
+        activeMovement.targetTile !== null &&
+        wp.x === activeMovement.targetTile.x &&
+        wp.y === activeMovement.targetTile.y
+      // Guard: never step into an unwalkable tile unless it is the authorized final interior workplace WorkPoint.
+      if (!allowInteriorWorkStep && !isTileWalkable(nav, wp.x, wp.y)) {
         break
       }
 

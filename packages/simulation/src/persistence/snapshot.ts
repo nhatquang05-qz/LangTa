@@ -102,6 +102,7 @@ export function migrateSaveSnapshot(
 
   // Deep clone without mutating caller input
   const cloned = JSON.parse(JSON.stringify(obj)) as SaveSnapshot
+  const originalVersion = schemaVersion
   if (schemaVersion === 1) {
     // Migrate v1 -> v2: attach default progression, research, energy, culture, weather & environment
     const s = cloned.state as unknown as Record<string, unknown>
@@ -120,11 +121,35 @@ export function migrateSaveSnapshot(
     if (!s.culture) s.culture = createInitialCultureState('bac_bo')
     if (!s.weather) s.weather = createInitialWeatherState(seed)
     if (!s.environment) s.environment = createInitialEnvironmentState()
+  }
+
+  if (schemaVersion <= 2) {
+    // Migrate v1/v2 -> v3: populate workplace workforce defaults without double-consuming inputs or duplicating jobs.
+    for (const farm of Object.values(cloned.state.farms ?? {})) {
+      if (farm.desiredWorkers === undefined) farm.desiredWorkers = 2
+      if (farm.workProgress === undefined) farm.workProgress = 0
+      if (farm.requiredTaskWork === undefined) farm.requiredTaskWork = 2
+      if (farm.pendingFertilize === undefined) farm.pendingFertilize = false
+      if (farm.blockedReason === undefined) farm.blockedReason = null
+    }
+    for (const pond of Object.values(cloned.state.ponds ?? {})) {
+      if (pond.desiredWorkers === undefined) pond.desiredWorkers = 1
+      if (pond.workProgress === undefined) pond.workProgress = 0
+      if (pond.blockedReason === undefined) pond.blockedReason = null
+    }
+    for (const enc of Object.values(cloned.state.enclosures ?? {})) {
+      if (enc.desiredWorkers === undefined) enc.desiredWorkers = 1
+      if (enc.workProgress === undefined) enc.workProgress = 0
+      if (enc.blockedReason === undefined) enc.blockedReason = null
+    }
+    for (const prod of Object.values(cloned.state.productions ?? {})) {
+      if (prod.desiredWorkers === undefined) prod.desiredWorkers = 1
+    }
 
     cloned.metadata.schemaVersion = CURRENT_SAVE_SCHEMA_VERSION
-    cloned.metadata.regionId = cloned.state.culture.regionId
+    cloned.metadata.regionId = cloned.state.culture?.regionId ?? 'bac_bo'
     cloned.metadata.checksum = computeSnapshotChecksum(cloned.state)
-    return { ok: true, snapshot: cloned, migratedFrom: 1 }
+    return { ok: true, snapshot: cloned, migratedFrom: originalVersion }
   }
 
   return { ok: true, snapshot: cloned }

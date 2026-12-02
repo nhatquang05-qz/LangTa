@@ -26,6 +26,7 @@ import { MainMenuModal } from './components/MainMenuModal'
 import { AssetShowcaseModal } from './components/AssetShowcaseModal'
 import { Minimap } from './components/Minimap'
 import { TileInspector } from './components/TileInspector'
+import { GameIcon, LangTaLogo, type GameIconName } from './components/GameIcon'
 import './App.css'
 
 const SEASON_LABELS: Record<string, string> = {
@@ -35,17 +36,17 @@ const SEASON_LABELS: Record<string, string> = {
   winter: 'Đông',
 }
 
-const WEATHER_ICONS: Record<string, string> = {
-  sunny: '☀️',
-  cloudy: '⛅',
-  light_rain: '🌦️',
-  heavy_rain: '🌧️',
-  thunderstorm: '⛈️',
-  fog: '🌫️',
-  heatwave: '🔥',
-  cold_spell: '❄️',
-  drought: '🌵',
-  storm: '🌀',
+const WEATHER_LABELS: Record<string, string> = {
+  sunny: 'Nắng ấm',
+  cloudy: 'Nhiều mây',
+  light_rain: 'Mưa nhỏ',
+  heavy_rain: 'Mưa lớn',
+  thunderstorm: 'Dông sét',
+  fog: 'Sương mù',
+  heatwave: 'Nắng nóng',
+  cold_spell: 'Rét đậm',
+  drought: 'Hạn hán',
+  storm: 'Bão lớn',
 }
 
 export default function App() {
@@ -197,36 +198,47 @@ export default function App() {
   const cal = village?.calendar
   const weather = village?.weather
 
-  const essentialResources = village
+  const essentialResources: {
+    id: string
+    label: string
+    icon: GameIconName
+    val: number
+  }[] = village
     ? [
         {
           id: 'wood',
           label: 'Gỗ',
+          icon: 'wood',
           val: getResourceBalance(village.resources, 'wood'),
         },
         {
           id: 'stone',
           label: 'Đá',
+          icon: 'stone',
           val: getResourceBalance(village.resources, 'stone'),
         },
         {
           id: 'bamboo',
           label: 'Tre',
+          icon: 'bamboo',
           val: getResourceBalance(village.resources, 'bamboo'),
         },
         {
           id: 'rice',
           label: 'Gạo',
+          icon: 'rice',
           val: getResourceBalance(village.resources, 'rice'),
         },
         {
           id: 'water',
           label: 'Nước',
+          icon: 'water',
           val: getResourceBalance(village.resources, 'water'),
         },
         {
           id: 'cooked_meal',
           label: 'Thức ăn',
+          icon: 'food',
           val:
             getResourceBalance(village.resources, 'cooked_meal') +
             getResourceBalance(village.resources, 'rice'),
@@ -234,6 +246,7 @@ export default function App() {
         {
           id: 'coin',
           label: 'Xu',
+          icon: 'coin',
           val: getResourceBalance(village.resources, 'coin'),
         },
       ]
@@ -251,7 +264,8 @@ export default function App() {
         {/* TOP-LEFT: Village Identity, Level, EXP, Pop/Housing, Happiness */}
         <div className="hud-card hud-top-left" aria-label="Thông tin làng">
           <div className="hud-village-title">
-            <strong>❖ {currentWorldName}</strong>
+            <LangTaLogo variant="mark" height={24} />
+            <strong>{currentWorldName}</strong>
             <span className="hud-badge">Cấp {village?.villageLevel ?? 1}</span>
             <span
               role="status"
@@ -266,10 +280,14 @@ export default function App() {
           </div>
           <div className="hud-metrics-row">
             <span>EXP {village?.progression.experience.current ?? 0}</span>
-            <span>
-              Dân {pop}/{village?.housingCapacity ?? 0}
+            <span className="lt-metric-chip">
+              <GameIcon name="villagers" size={14} />
+              {pop}/{village?.housingCapacity ?? 0}
             </span>
-            <span>Hạnh phúc {avgHappiness}</span>
+            <span className="lt-metric-chip">
+              <GameIcon name="happiness" size={14} />
+              {avgHappiness}
+            </span>
           </div>
         </div>
 
@@ -286,6 +304,7 @@ export default function App() {
               title={`Xem chi tiết ${r.label} trong Kho chứa`}
               onClick={toggleInventoryPanel}
             >
+              <GameIcon name={r.icon} size={16} />
               <span className="res-label">{r.label}</span>
               <strong>{r.val}</strong>
             </button>
@@ -299,11 +318,13 @@ export default function App() {
         >
           {cal && weather && (
             <span className="hud-clock" data-testid="game-clock">
+              <GameIcon name="clock" size={15} />
               Ngày {cal.day}/{cal.month} N{cal.year} ·{' '}
               {String(cal.hour).padStart(2, '0')}:
               {String(cal.minute).padStart(2, '0')} ·{' '}
-              {SEASON_LABELS[weather.season] ?? weather.season}{' '}
-              {WEATHER_ICONS[weather.currentWeather] ?? '☀️'}{' '}
+              <GameIcon name="weather" size={15} />
+              {SEASON_LABELS[weather.season] ?? weather.season} ·{' '}
+              {WEATHER_LABELS[weather.currentWeather] ?? weather.currentWeather}{' '}
               {weather.temperatureC}°C
             </span>
           )}
@@ -313,15 +334,29 @@ export default function App() {
           <div className="hud-top-actions">
             <button
               type="button"
-              className="icon-chip"
+              className="icon-chip lt-btn-icon"
+              title="Lưu làng"
+              aria-label="Lưu làng"
+              onClick={toggleSaveAccountPanel}
+            >
+              <GameIcon name="save" size={16} />
+            </button>
+            <button
+              type="button"
+              className="icon-chip lt-btn-icon"
               title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
               aria-label="Toàn màn hình"
               onClick={toggleFullscreen}
             >
-              {isFullscreen ? '🗗' : '⛶'}
+              <GameIcon name="fullscreen" size={16} />
             </button>
-            <button type="button" className="icon-chip" onClick={openMainMenu}>
-              Menu chính
+            <button
+              type="button"
+              className="icon-chip lt-btn-icon"
+              onClick={openMainMenu}
+            >
+              <GameIcon name="settings" size={16} />
+              <span>Menu</span>
             </button>
           </div>
         </div>
@@ -399,7 +434,8 @@ export default function App() {
             title="Xây dựng (B)"
             onClick={toggleBuildMenu}
           >
-            🏗️<span>Xây</span>
+            <GameIcon name="build" size={22} />
+            <span>Xây</span>
           </button>
           <button
             type="button"
@@ -408,7 +444,8 @@ export default function App() {
             title="Dân cư"
             onClick={toggleVillagerPanel}
           >
-            👥<span>Dân</span>
+            <GameIcon name="villagers" size={22} />
+            <span>Dân</span>
           </button>
           <button
             type="button"
@@ -417,7 +454,8 @@ export default function App() {
             title="Công việc"
             onClick={toggleJobPanel}
           >
-            ⚒️<span>Việc</span>
+            <GameIcon name="jobs" size={22} />
+            <span>Việc</span>
           </button>
           <button
             type="button"
@@ -426,7 +464,8 @@ export default function App() {
             title="Kho chứa"
             onClick={toggleInventoryPanel}
           >
-            📦<span>Kho</span>
+            <GameIcon name="warehouse" size={22} />
+            <span>Kho</span>
           </button>
           <button
             type="button"
@@ -435,7 +474,8 @@ export default function App() {
             title="Nông nghiệp, Chăn nuôi & Sản xuất"
             onClick={toggleEconomyPanel}
           >
-            🌾<span>Kinh tế</span>
+            <GameIcon name="farm" size={22} />
+            <span>Kinh tế</span>
           </button>
           <button
             type="button"
@@ -444,7 +484,8 @@ export default function App() {
             title="Phát triển, Nâng cấp & Công nghệ"
             onClick={toggleProgressionPanel}
           >
-            🔬<span>Phát triển</span>
+            <GameIcon name="research" size={22} />
+            <span>Phát triển</span>
           </button>
           <button
             type="button"
@@ -453,7 +494,8 @@ export default function App() {
             title="Phá dỡ (X)"
             onClick={toggleDemolishMode}
           >
-            🪓<span>Phá dỡ</span>
+            <GameIcon name="demolish" size={22} />
+            <span>Phá dỡ</span>
           </button>
         </nav>
 
@@ -469,7 +511,8 @@ export default function App() {
             title="Hướng dẫn, Nhiệm vụ & Sổ tay"
             onClick={toggleGuidePanel}
           >
-            📖<span>Sổ tay</span>
+            <GameIcon name="quest" size={22} />
+            <span>Sổ tay</span>
           </button>
           <button
             type="button"
@@ -478,7 +521,8 @@ export default function App() {
             title="Thương nhân NPC & Cộng đồng Online"
             onClick={toggleCommunityPanel}
           >
-            🤝<span>Chợ</span>
+            <GameIcon name="market" size={22} />
+            <span>Chợ</span>
           </button>
           <button
             type="button"
@@ -487,7 +531,8 @@ export default function App() {
             title="Văn hóa, Lễ hội & Thời tiết"
             onClick={toggleCultureWeatherPanel}
           >
-            🏮<span>Văn hóa</span>
+            <GameIcon name="culture" size={22} />
+            <span>Văn hóa</span>
           </button>
           <button
             type="button"
@@ -496,7 +541,8 @@ export default function App() {
             title="Đời sống, Nhu cầu & Nhập cư"
             onClick={togglePopulationPanel}
           >
-            🏠<span>Đời sống</span>
+            <GameIcon name="housing" size={22} />
+            <span>Đời sống</span>
           </button>
           <button
             type="button"
@@ -505,13 +551,19 @@ export default function App() {
             title="Lưu game & Tài khoản"
             onClick={toggleSaveAccountPanel}
           >
-            💾<span>Lưu</span>
+            <GameIcon name="save" size={22} />
+            <span>Lưu</span>
           </button>
         </nav>
 
         {/* FLOATING SINGLE MANAGEMENT DRAWER (Closed by default) */}
         {anyPanelOpen && (
-          <aside className="hud-drawer" aria-label="Bảng quản lý">
+          <aside
+            className="hud-drawer"
+            aria-label="Bảng quản lý"
+            onWheel={(e) => e.stopPropagation()}
+            onPointerDown={(e) => e.stopPropagation()}
+          >
             <BuildMenu />
             <VillagerPanel />
             <JobManagementPanel />
@@ -540,11 +592,13 @@ export default function App() {
           <div
             className="hud-card hud-bottom-left"
             aria-label="Thanh kiểm tra ngữ cảnh"
+            onWheel={(e) => e.stopPropagation()}
+            onPointerDown={(e) => e.stopPropagation()}
           >
             <div className="inspector-toggle-bar">
               <span className="hint">
                 {selection.kind === 'villager'
-                  ? 'Dân làng · Nhấp ô trống để di chuyển trực tiếp'
+                  ? 'Dân làng · Nhấp chuột phải ô đất để di chuyển, hoặc lên cây/ruộng/công trường/xưởng để giao việc'
                   : selection.kind === 'building'
                     ? 'Công trình đang chọn'
                     : 'Ô địa hình'}
@@ -666,11 +720,12 @@ export default function App() {
             <div className="minimap-dock-bar">
               <button
                 type="button"
-                className="icon-chip"
+                className="icon-chip lt-btn-icon"
                 title="Thu phóng nhỏ"
+                aria-label="Thu phóng nhỏ"
                 onClick={() => cameraActions?.zoomOut()}
               >
-                −
+                <GameIcon name="zoom-out" size={16} />
               </button>
               <span
                 className="zoom-readout"
@@ -686,19 +741,21 @@ export default function App() {
               </span>
               <button
                 type="button"
-                className="icon-chip"
+                className="icon-chip lt-btn-icon"
                 title="Phóng to"
+                aria-label="Phóng to"
                 onClick={() => cameraActions?.zoomIn()}
               >
-                +
+                <GameIcon name="zoom-in" size={16} />
               </button>
               <button
                 type="button"
-                className="icon-chip"
+                className="icon-chip lt-btn-icon"
                 title="Về trung tâm làng"
+                aria-label="Về trung tâm làng"
                 onClick={() => cameraActions?.focusStartingArea()}
               >
-                ⌖
+                <GameIcon name="focus" size={16} />
               </button>
               <button
                 type="button"

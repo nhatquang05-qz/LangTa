@@ -64,6 +64,7 @@ import {
   stepJobExecution,
 } from '../jobs/execution.ts'
 import { syncConstructionJobs } from '../jobs/provider.ts'
+import { syncWorkplaceJobs } from '../jobs/workplaceProviders.ts'
 import {
   getJobByConstructionSiteId,
   getJobWorkerCounts,
@@ -71,9 +72,13 @@ import {
 import { runJobScheduler } from '../jobs/scheduler.ts'
 import { FALLBACK_JOB_SCHEDULER_CONFIG } from '../jobs/stateMachine.ts'
 import type { PathCache } from '../navigation/astar.ts'
-import { FALLBACK_NAVIGATION_CONFIG } from '../navigation/grid.ts'
+import {
+  FALLBACK_NAVIGATION_CONFIG,
+  updateNavigationRegion,
+} from '../navigation/grid.ts'
 import { stepVillagerMovement } from '../navigation/movement.ts'
 import { DEFAULT_SKILL_PROGRESSION } from '../villagers/rules.ts'
+import { evictVillagersFromSolidBuilding } from '../workplace/system.ts'
 import {
   areMaterialsDelivered,
   computeConsumedAmount,
@@ -172,12 +177,24 @@ export function stepVillageTick(
   const skillConfig = tickOptions?.skillConfig ?? DEFAULT_SKILL_PROGRESSION
 
   let contributionsBySite = new Map<string, WorkContribution[]>()
+  let contributionsByBuilding = new Map<string, WorkContribution[]>()
 
   if (hasVillagers) {
-    // 2. Synchronize job providers
+    // 2. Synchronize job providers (construction + farming + animal + aquaculture + production)
     const synced = syncConstructionJobs(current, catalogs, jobDefs)
     current = synced.state
     if (synced.events.length > 0) events.push(...synced.events)
+
+    const wpSynced = syncWorkplaceJobs(
+      current,
+      catalogs,
+      jobDefs,
+      tickOptions?.crops ?? [],
+      tickOptions?.animals ?? [],
+      tickOptions?.recipes ?? [],
+    )
+    current = wpSynced.state
+    if (wpSynced.events.length > 0) events.push(...wpSynced.events)
 
     // 3. Process scheduler
     const scheduled = runJobScheduler(
@@ -213,9 +230,12 @@ export function stepVillageTick(
       traitCatalog,
       skillConfig,
       schedulerConfig,
+      catalogs,
+      explicitAccessOffsets,
     )
     current = executed.state
     contributionsBySite = executed.contributionsBySite
+    contributionsByBuilding = executed.contributionsByBuilding
     if (executed.events.length > 0) events.push(...executed.events)
 
     // 5b. Execute active resource gathering tasks
@@ -266,6 +286,7 @@ export function stepVillageTick(
   let sitesCopied = false
   let buildingsCopied = false
   const completedSiteJobIds: string[] = []
+  const completedBuildingIds: string[] = []
   const newStorageBuildings: { id: string; capacity: number }[] = []
   const acceptedWorkAll: WorkContribution[] = []
   const completionBonusWork: WorkContribution[] = []
@@ -379,6 +400,7 @@ export function stepVillageTick(
       }
       nextSites[site.id] = finishedSite
       nextBuildings[building.id] = finishedBuilding
+      completedBuildingIds.push(building.id)
 
       if (siteJob) completedSiteJobIds.push(siteJob.id)
 
@@ -556,6 +578,29 @@ export function stepVillageTick(
       }
     }
 
+    // Update navigation grid for newly completed buildings (e.g., farm plots become walkable)
+    // and safely move any builder standing inside a newly solid building to a perimeter exit tile.
+    for (const completedBId of completedBuildingIds) {
+      const completedB = finalState.buildings[completedBId]
+      if (!completedB) continue
+      const updatedNav = updateNavigationRegion(
+        finalState.navigation,
+        completedB.occupiedTiles,
+        finalState.world,
+        finalState.buildings,
+        finalState.constructionSites,
+        finalState.occupancy,
+        catalogs.terrain,
+      )
+      finalState = { ...finalState, navigation: updatedNav }
+      finalState = evictVillagersFromSolidBuilding(
+        finalState,
+        completedBId,
+        catalogs,
+        explicitAccessOffsets,
+      )
+    }
+
     // Final lightweight sync so job.completedWork matches site.completedWork.
     const postSync = syncConstructionJobs(finalState, catalogs, jobDefs)
     finalState = postSync.state
@@ -575,13 +620,19 @@ export function stepVillageTick(
     if (tf.events.length > 0) events.push(...tf.events)
   }
 
+  const acceptedWorkplaceWork: WorkContribution[] = []
+
   if (tickOptions?.crops && tickOptions.crops.length > 0) {
     const farmRes = stepFarmingSystem(
       finalState,
       tickOptions.crops,
       catalogs.resources,
+      contributionsByBuilding,
     )
     finalState = farmRes.state
+    if (farmRes.acceptedContributions.length > 0) {
+      acceptedWorkplaceWork.push(...farmRes.acceptedContributions)
+    }
     if (farmRes.events.length > 0) events.push(...farmRes.events)
   }
 
@@ -591,8 +642,15 @@ export function stepVillageTick(
       (b) => b.definitionId === 'fish_pond' && b.status === 'completed',
     )
   ) {
-    const pondRes = stepAquacultureSystem(finalState, catalogs.resources)
+    const pondRes = stepAquacultureSystem(
+      finalState,
+      catalogs.resources,
+      contributionsByBuilding,
+    )
     finalState = pondRes.state
+    if (pondRes.acceptedContributions.length > 0) {
+      acceptedWorkplaceWork.push(...pondRes.acceptedContributions)
+    }
     if (pondRes.events.length > 0) events.push(...pondRes.events)
   }
 
@@ -601,8 +659,12 @@ export function stepVillageTick(
       finalState,
       tickOptions.animals,
       catalogs.resources,
+      contributionsByBuilding,
     )
     finalState = animRes.state
+    if (animRes.acceptedContributions.length > 0) {
+      acceptedWorkplaceWork.push(...animRes.acceptedContributions)
+    }
     if (animRes.events.length > 0) events.push(...animRes.events)
   }
 
@@ -611,9 +673,27 @@ export function stepVillageTick(
       finalState,
       tickOptions.recipes,
       catalogs.resources,
+      contributionsByBuilding,
     )
     finalState = prodRes.state
+    if (prodRes.acceptedContributions.length > 0) {
+      acceptedWorkplaceWork.push(...prodRes.acceptedContributions)
+    }
     if (prodRes.events.length > 0) events.push(...prodRes.events)
+  }
+
+  if (hasVillagers && acceptedWorkplaceWork.length > 0) {
+    const wpExp = grantAcceptedWorkExperience(
+      finalState,
+      acceptedWorkplaceWork,
+      traitCatalog,
+      skillConfig,
+      schedulerConfig,
+      false,
+      jobDefs,
+    )
+    finalState = wpExp.state
+    events.push(...wpExp.events)
   }
 
   if (tickOptions?.enableVillageLife && hasVillagers) {

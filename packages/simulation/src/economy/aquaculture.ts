@@ -11,6 +11,7 @@ import type {
   TerraformOrder,
   TilePosition,
   VillageState,
+  WorkContribution,
 } from '@langta/shared'
 import { tileKey } from '../buildings/footprint.ts'
 import {
@@ -188,6 +189,9 @@ export function ensurePondForBuilding(
     stage: 'EMPTY',
     outputInventoryId: outInvId,
     paused: false,
+    desiredWorkers: 1,
+    workProgress: 0,
+    blockedReason: null,
   }
   return {
     ...state,
@@ -243,9 +247,15 @@ export function stockPondFish(
 export function stepAquacultureSystem(
   state: VillageState,
   resourceCatalog: readonly ResourceDefinition[],
-): { state: VillageState; events: GameEvent[] } {
+  contributionsByBuilding?: Map<BuildingInstanceId, WorkContribution[]>,
+): {
+  state: VillageState
+  acceptedContributions: WorkContribution[]
+  events: GameEvent[]
+} {
   let current = state
   const events: GameEvent[] = []
+  const acceptedContributions: WorkContribution[] = []
 
   for (const b of Object.values(current.buildings)) {
     if (b.status === 'completed' && b.definitionId === 'fish_pond') {
@@ -259,28 +269,62 @@ export function stepAquacultureSystem(
       continue
     }
 
+    const workList = contributionsByBuilding?.get(b.id) ?? []
+    const workDelta = workList.reduce((sum, c) => sum + c.amount, 0)
+
+    // Refill feed ONLY when a real worker is at the pond bank WorkPoint.
     let feed = pond.feedStock
-    if (feed <= 0) {
-      const ded = deductVillageResources(
-        current,
-        [{ resourceId: 'rice_bran', amount: 1 }],
-        resourceCatalog,
-      )
-      if (ded.ok) {
-        current = ded.state
-        feed += 10
+    let blockedReason: string | null = null
+    if (feed < 2) {
+      if (workDelta > 0) {
+        const ded = deductVillageResources(
+          current,
+          [{ resourceId: 'rice_bran', amount: 1 }],
+          resourceCatalog,
+        )
+        if (ded.ok) {
+          current = ded.state
+          feed += 10
+          acceptedContributions.push(...workList)
+        } else {
+          blockedReason = 'Thiếu cám gạo cho cá.'
+        }
+      } else {
+        blockedReason =
+          (current.resources.rice_bran ?? 0) < 1
+            ? 'Thiếu cám gạo cho cá.'
+            : 'Chờ người cho cá ăn.'
       }
     }
 
+    // Natural fish growth over simulation time.
     const fedFactor = feed > 0 ? 1.0 : 0.25
     const nextFeed = Math.max(0, feed - 0.02)
-    // ~1 game day (1440 ticks) per harvest cycle at good water quality & feed.
     const nextGrowth = Math.min(
       1,
       pond.growthProgress + (1 / 720) * fedFactor * (pond.waterQuality / 100),
     )
 
     if (nextGrowth >= 1) {
+      // Harvesting requires a REAL worker at the pond bank WorkPoint!
+      if (workDelta <= 0) {
+        current = {
+          ...current,
+          ponds: {
+            ...current.ponds,
+            [pond.id]: {
+              ...pond,
+              feedStock: nextFeed,
+              growthProgress: 1,
+              stage: 'READY_TO_HARVEST',
+              blockedReason: 'Chờ người thu hoạch cá tại bờ ao.',
+            },
+          },
+        }
+        continue
+      }
+
+      acceptedContributions.push(...workList)
       const harvestQty = Math.max(1, Math.floor(pond.stockCount * 0.5))
       let outInv = current.inventories[pond.outputInventoryId]
       if (outInv) {
@@ -336,6 +380,7 @@ export function stepAquacultureSystem(
             feedStock: nextFeed,
             growthProgress: 0.2,
             stage: 'GROWING',
+            blockedReason: null,
           },
         },
       }
@@ -354,6 +399,7 @@ export function stepAquacultureSystem(
             ...pond,
             feedStock: nextFeed,
             growthProgress: nextGrowth,
+            blockedReason,
             stage:
               nextGrowth >= 0.75
                 ? 'MATURE'
@@ -366,7 +412,7 @@ export function stepAquacultureSystem(
     }
   }
 
-  return { state: current, events }
+  return { state: current, acceptedContributions, events }
 }
 
 // === ANIMAL HUSBANDRY ===
@@ -409,6 +455,9 @@ export function ensureEnclosureForBuilding(
     breedingCooldownTicks: 0,
     outputInventoryId: outInvId,
     paused: false,
+    desiredWorkers: 1,
+    workProgress: 0,
+    blockedReason: null,
   }
   return {
     ...state,
@@ -461,9 +510,15 @@ export function stepAnimalSystem(
   state: VillageState,
   animalCatalog: readonly AnimalDefinition[],
   resourceCatalog: readonly ResourceDefinition[],
-): { state: VillageState; events: GameEvent[] } {
+  contributionsByBuilding?: Map<BuildingInstanceId, WorkContribution[]>,
+): {
+  state: VillageState
+  acceptedContributions: WorkContribution[]
+  events: GameEvent[]
+} {
   let current = state
   const events: GameEvent[] = []
+  const acceptedContributions: WorkContribution[] = []
 
   for (const b of Object.values(current.buildings)) {
     if (b.status === 'completed' && ENCLOSURE_SPECIES[b.definitionId]) {
@@ -477,94 +532,129 @@ export function stepAnimalSystem(
     const species = animalCatalog.find((a) => a.id === enc.speciesId)
     if (!species) continue
 
+    const workList = contributionsByBuilding?.get(b.id) ?? []
+    const workDelta = workList.reduce((sum, c) => sum + c.amount, 0)
+
     let feed = enc.feedStock
     let water = enc.waterStock
-    if (feed <= 0 && species.dailyFeed.length > 0) {
-      const f = species.dailyFeed[0]
-      const ded = deductVillageResources(
-        current,
-        [{ resourceId: f.resourceId, amount: 1 }],
-        resourceCatalog,
-      )
-      if (ded.ok) {
-        current = ded.state
-        feed += 10
+    let blockedReason: string | null = null
+    let workerActed = false
+
+    // Refill feed & water ONLY when a real worker is at the pen WorkPoint!
+    if (feed < 2 && species.dailyFeed.length > 0) {
+      if (workDelta > 0) {
+        const f = species.dailyFeed[0]
+        const ded = deductVillageResources(
+          current,
+          [{ resourceId: f.resourceId, amount: 1 }],
+          resourceCatalog,
+        )
+        if (ded.ok) {
+          current = ded.state
+          feed += 10
+          workerActed = true
+        } else {
+          blockedReason = 'Thiếu thức ăn chăn nuôi.'
+        }
+      } else {
+        blockedReason = 'Chờ người cho vật nuôi ăn.'
       }
     }
-    if (water <= 0) {
-      const dedW = deductVillageResources(
-        current,
-        [{ resourceId: 'water', amount: 1 }],
-        resourceCatalog,
-      )
-      if (dedW.ok) {
-        current = dedW.state
-        water += 10
+    if (water < 2) {
+      if (workDelta > 0) {
+        const dedW = deductVillageResources(
+          current,
+          [{ resourceId: 'water', amount: 1 }],
+          resourceCatalog,
+        )
+        if (dedW.ok) {
+          current = dedW.state
+          water += 10
+          workerActed = true
+        } else {
+          blockedReason = 'Thiếu nước cho vật nuôi.'
+        }
+      } else if (!blockedReason) {
+        blockedReason = 'Chờ người cấp nước cho chuồng.'
       }
     }
 
     const caredFactor = feed > 0 && water > 0 ? 1.0 : 0.2
     const nextFeed = Math.max(0, feed - 0.02 * enc.count)
     const nextWater = Math.max(0, water - 0.02 * enc.count)
-    const nextProd = enc.productionProgress + (1 / 360) * caredFactor
+    const nextProd = Math.min(
+      1,
+      enc.productionProgress + (1 / 360) * caredFactor,
+    )
 
+    let collected = false
     if (nextProd >= 1 && species.outputs.length > 0) {
-      const outItem = species.outputs[0]
-      const qty = Math.max(1, outItem.amount * Math.ceil(enc.count / 2))
-      let outInv = current.inventories[enc.outputInventoryId]
-      if (outInv) {
-        const added = addResourceToInventory(
-          outInv,
-          outItem.resourceId,
-          qty,
-          resourceCatalog,
-        )
-        if (added.ok) {
-          outInv = added.value
-          current = {
-            ...current,
-            inventories: { ...current.inventories, [outInv.id]: outInv },
-          }
-          const destStorage = findStorageForResource(
-            current,
+      if (workDelta > 0) {
+        workerActed = true
+        collected = true
+        const outItem = species.outputs[0]
+        const qty = Math.max(1, outItem.amount * Math.ceil(enc.count / 2))
+        let outInv = current.inventories[enc.outputInventoryId]
+        if (outInv) {
+          const added = addResourceToInventory(
+            outInv,
             outItem.resourceId,
-            1,
+            qty,
             resourceCatalog,
           )
-          if (destStorage) {
-            const destB = current.buildings[destStorage.ownerId]
-            const tr = createTransportRequest(current, {
-              resourceId: outItem.resourceId,
-              quantity: qty,
-              source: {
-                kind: 'building',
-                inventoryId: outInv.id,
-                buildingId: b.id,
-                tile: { x: b.x, y: b.y },
-              },
-              destination: {
-                kind: 'storage',
-                inventoryId: destStorage.id,
-                buildingId: destStorage.ownerId,
-                tile: destB ? { x: destB.x, y: destB.y } : { x: b.x, y: b.y },
-              },
-              priority: 'NORMAL',
-              purpose: `animal_output:${enc.id}:${current.clock.tick}`,
-            })
-            current = tr.state
-            events.push(...tr.events)
+          if (added.ok) {
+            outInv = added.value
+            current = {
+              ...current,
+              inventories: { ...current.inventories, [outInv.id]: outInv },
+            }
+            const destStorage = findStorageForResource(
+              current,
+              outItem.resourceId,
+              1,
+              resourceCatalog,
+            )
+            if (destStorage) {
+              const destB = current.buildings[destStorage.ownerId]
+              const tr = createTransportRequest(current, {
+                resourceId: outItem.resourceId,
+                quantity: qty,
+                source: {
+                  kind: 'building',
+                  inventoryId: outInv.id,
+                  buildingId: b.id,
+                  tile: { x: b.x, y: b.y },
+                },
+                destination: {
+                  kind: 'storage',
+                  inventoryId: destStorage.id,
+                  buildingId: destStorage.ownerId,
+                  tile: destB ? { x: destB.x, y: destB.y } : { x: b.x, y: b.y },
+                },
+                priority: 'NORMAL',
+                purpose: `animal_output:${enc.id}:${current.clock.tick}`,
+              })
+              current = tr.state
+              events.push(...tr.events)
+            }
           }
         }
+        events.push({
+          type: 'ANIMAL_PRODUCT_COLLECTED',
+          detail: `${species.name}: ${outItem.resourceId} (+${qty})`,
+          entityId: enc.id,
+          tick: current.clock.tick,
+        })
+      } else {
+        blockedReason = 'Chờ người thu hoạch sản phẩm chuồng.'
       }
-      events.push({
-        type: 'ANIMAL_PRODUCT_COLLECTED',
-        detail: `${species.name}: ${outItem.resourceId} (+${qty})`,
-        entityId: enc.id,
-        tick: current.clock.tick,
-      })
     }
 
-    // Basic breeding when >= 2 animals, well-fed, healthy, and below capacity.
+    if (workerActed) {
+      acceptedContributions.push(...workList)
+    }
+
+    // Natural breeding when >= 2 animals, well-fed, healthy, and below capacity.
     let nextCount = enc.count
     let nextBreedCd = Math.max(0, enc.breedingCooldownTicks - 1)
     if (
@@ -588,12 +678,13 @@ export function stepAnimalSystem(
           count: nextCount,
           feedStock: nextFeed,
           waterStock: nextWater,
-          productionProgress: nextProd >= 1 ? 0 : nextProd,
+          productionProgress: collected ? 0 : nextProd,
           breedingCooldownTicks: nextBreedCd,
+          blockedReason,
         },
       },
     }
   }
 
-  return { state: current, events }
+  return { state: current, acceptedContributions, events }
 }

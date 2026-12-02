@@ -62,10 +62,12 @@ import {
   createSaveSnapshot,
   createVillageState,
   demolishBuilding,
+  fertilizeFarm,
   gatheringToLogisticsHandler,
   generateRegionalWorld,
   generateWorld,
   getBuildingAtTile,
+  getJobsByWorkplace,
   nextRotation,
   PathCache,
   pauseConstruction,
@@ -89,14 +91,18 @@ import {
   setDisasterDifficulty,
   setFarmAutoReplant,
   setFarmCrop,
+  setFarmDesiredWorkers,
   setFarmPaused,
+  setFarmPriority,
   setGamePaused,
   setGameSpeed,
   setJobPriority,
   setJobWorkerLimit,
   setPopulationPolicy,
+  setProductionDesiredWorkers,
   setProductionOrder,
   setProductionPaused,
+  setProductionPriority,
   setReducedWeatherEffects,
   setStoragePriority,
   setWorkerPreference,
@@ -162,6 +168,7 @@ interface ViewState {
   destinationMarker: { tile: TilePosition; expiresAt: number } | null
   closeAllPanels: () => void
   directMoveSelectedVillager: (tile: TilePosition) => void
+  contextCommandSelectedVillager: (tile: TilePosition) => void
   currentWorldId: string
   currentWorldName: string
   saveRevision: number
@@ -243,6 +250,9 @@ interface ViewState {
   setFarmCropAction: (farmId: string, cropId: string) => void
   setFarmAutoReplantAction: (farmId: string, enabled: boolean) => void
   setFarmPausedAction: (farmId: string, paused: boolean) => void
+  setFarmDesiredWorkersAction: (farmId: string, desired: number) => void
+  setFarmPriorityAction: (farmId: string, priority: JobPriority) => void
+  fertilizeFarmAction: (farmId: string) => void
   setProductionOrderAction: (
     prodId: string,
     recipeId: string,
@@ -250,6 +260,8 @@ interface ViewState {
     targetQuantity: number,
   ) => void
   setProductionPausedAction: (prodId: string, paused: boolean) => void
+  setProductionDesiredWorkersAction: (prodId: string, desired: number) => void
+  setProductionPriorityAction: (prodId: string, priority: JobPriority) => void
   terraformTileAction: (action: TerraformAction, tile: TilePosition) => void
   stockPondAction: (pondId: string, count: number) => void
   acquireAnimalAction: (enclosureId: string, count: number) => void
@@ -912,6 +924,31 @@ export const useGameView = create<ViewState>((set, get) => ({
     if (!village) return
     set({ village: setFarmPaused(village, farmId, paused) })
   },
+  setFarmDesiredWorkersAction: (farmId, desired) => {
+    const { village } = get()
+    if (!village) return
+    const next = setFarmDesiredWorkers(village, farmId, desired)
+    set({
+      village: next,
+      actionFeedback: `Đã đặt chỉ tiêu nhân công ruộng: ${desired}.`,
+    })
+  },
+  setFarmPriorityAction: (farmId, priority) => {
+    const { village } = get()
+    if (!village) return
+    set({ village: setFarmPriority(village, farmId, priority) })
+  },
+  fertilizeFarmAction: (farmId) => {
+    const { village } = get()
+    if (!village) return
+    const res = fertilizeFarm(village, farmId, catalogs.resources)
+    set({
+      village: res.state,
+      actionFeedback: res.ok
+        ? 'Đã yêu cầu nông dân bón phân cho ruộng.'
+        : 'Không thể yêu cầu bón phân.',
+    })
+  },
   setProductionOrderAction: (buildingId, recipeId, mode, targetQuantity) => {
     const { village } = get()
     if (!village) return
@@ -933,6 +970,135 @@ export const useGameView = create<ViewState>((set, get) => ({
     const { village } = get()
     if (!village) return
     set({ village: setProductionPaused(village, prodId, paused) })
+  },
+  setProductionDesiredWorkersAction: (prodId, desired) => {
+    const { village } = get()
+    if (!village) return
+    set({
+      village: setProductionDesiredWorkers(village, prodId, desired),
+      actionFeedback: `Đã đặt chỉ tiêu thợ xưởng: ${desired}.`,
+    })
+  },
+  setProductionPriorityAction: (prodId, priority) => {
+    const { village } = get()
+    if (!village) return
+    set({ village: setProductionPriority(village, prodId, priority) })
+  },
+  contextCommandSelectedVillager: (tile) => {
+    const { village, selection, directMoveSelectedVillager } = get()
+    if (!village || selection?.kind !== 'villager') return
+    const villagerId = selection.villagerId
+    const villager = village.villagers[villagerId]
+    if (!villager) return
+
+    // 1. Building target -> assign villager to its active construction/farm/animal/pond/production job!
+    const building = getBuildingAtTile(village, tile.x, tile.y)
+    if (building) {
+      const jobs = getJobsByWorkplace(village, building.id).filter(
+        (j) => j.status === 'PENDING' || j.status === 'ACTIVE',
+      )
+      if (jobs.length > 0) {
+        const res = assignVillagerToJob(
+          village,
+          villagerId,
+          jobs[0].id,
+          catalogs,
+          jobDefinitions,
+          true,
+          lifeStages,
+          navigationConfig,
+          villagerTraits,
+          jobSchedulerConfig,
+          buildingAccessOffsets,
+          pathCache,
+        )
+        if (res.ok) {
+          set({
+            village: res.state,
+            actionFeedback: `Đã giao ${villager.fullName} làm việc: ${jobs[0].title}.`,
+          })
+        } else {
+          set({
+            actionFeedback: formatJobError(res.error.code),
+          })
+        }
+        return
+      }
+      // No active job on this building -> inform player clearly!
+      const bName =
+        catalogs.buildings.find((b) => b.id === building.definitionId)?.name ??
+        building.definitionId
+      set({
+        actionFeedback: `${bName} hiện không có việc đang chờ nhân công.`,
+      })
+      return
+    }
+
+    // 2. Natural object / deposit target -> create gather job & assign villager!
+    const worldTile = tileAt(village.world, tile.x, tile.y)
+    if (worldTile?.naturalObjectId) {
+      const gRes = requestGatherNaturalObject(
+        village,
+        worldTile.naturalObjectId,
+        catalogs.resources,
+      )
+      if (gRes.ok) {
+        const aRes = assignVillagerToJob(
+          gRes.state,
+          villagerId,
+          gRes.job.id,
+          catalogs,
+          jobDefinitions,
+          true,
+          lifeStages,
+          navigationConfig,
+          villagerTraits,
+          jobSchedulerConfig,
+          buildingAccessOffsets,
+          pathCache,
+        )
+        if (aRes.ok) {
+          set({
+            village: aRes.state,
+            actionFeedback: `Đã giao ${villager.fullName}: ${gRes.job.title}.`,
+          })
+          return
+        }
+      }
+    }
+    if (worldTile?.depositId) {
+      const dRes = requestGatherDeposit(
+        village,
+        worldTile.depositId,
+        catalogs.resources,
+      )
+      if (dRes.ok) {
+        const aRes = assignVillagerToJob(
+          dRes.state,
+          villagerId,
+          dRes.job.id,
+          catalogs,
+          jobDefinitions,
+          true,
+          lifeStages,
+          navigationConfig,
+          villagerTraits,
+          jobSchedulerConfig,
+          buildingAccessOffsets,
+          pathCache,
+        )
+        if (aRes.ok) {
+          set({
+            village: aRes.state,
+            actionFeedback: `Đã giao ${villager.fullName}: ${dRes.job.title}.`,
+          })
+          return
+        }
+      }
+    }
+
+    // 3. Walkable terrain -> move selected villager directly!
+    directMoveSelectedVillager(tile)
   },
   terraformTileAction: (action, tile) => {
     const { village } = get()
@@ -1547,8 +1713,8 @@ export const useGameView = create<ViewState>((set, get) => ({
 
           for (let attempt = 0; attempt < 6; attempt++) {
             const h = (seedVal + attempt * 2654435761) >>> 0
-            const dx = ((h % 9) - 4)
-            const dy = (((h >>> 4) % 9) - 4)
+            const dx = (h % 9) - 4
+            const dy = ((h >>> 4) % 9) - 4
             if (Math.abs(dx) + Math.abs(dy) < 2) continue
             const tx = anchorX + dx
             const ty = anchorY + dy

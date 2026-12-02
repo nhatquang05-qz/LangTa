@@ -177,6 +177,17 @@ export class WorldScene extends Phaser.Scene {
         if (!tile) return
         useGameView.getState().issueMoveTargetAtTile(tile)
       },
+      onContextCommandScreen: (point) => {
+        const state = useGameView.getState()
+        if (state.selection?.kind === 'villager') {
+          const tile = resolveTileAtScreen(point)
+          if (tile) {
+            state.contextCommandSelectedVillager(tile)
+            return
+          }
+        }
+        state.cancelAction()
+      },
       onCancelAction: () => {
         useGameView.getState().cancelAction()
       },

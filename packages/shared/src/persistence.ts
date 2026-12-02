@@ -1,9 +1,9 @@
 import type { VillageState } from './buildings.ts'
 import type { RegionId } from './culture.ts'
 
-export const CURRENT_SAVE_SCHEMA_VERSION = 2
-export const CURRENT_GAME_DATA_VERSION = '2.0.0'
-export const CURRENT_SIMULATION_VERSION = '2.0.0'
+export const CURRENT_SAVE_SCHEMA_VERSION = 3
+export const CURRENT_GAME_DATA_VERSION = '2.1.0'
+export const CURRENT_SIMULATION_VERSION = '2.1.0'
 
 export type SaveType = 'manual' | 'autosave' | 'recovery' | 'import'
 

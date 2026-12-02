@@ -1,0 +1,22 @@
+# Kiểm toán Tương tác Gameplay & Giả lập Lao động Thực (LangTa)
+
+Tài liệu này ghi nhận kết quả kiểm tra trực tiếp mã nguồn trên nhánh `dev` trước khi thực hiện đợt đại tu UI/UX và hệ thống lao động thực.
+
+## 1. Các lỗ hổng giả lập lao động tự động đã xác nhận trong mã nguồn
+
+| Hệ thống                 | Tệp nguồn                                        | Vấn đề thực tế phát hiện                                                                                                                                                                      | Tác động lên gameplay                                                                                            |
+| ------------------------ | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| **Job Definitions**      | `packages/game-data/src/jobs.ts`                 | `farming`, `cooking`, `resource_hauling` có `implemented: false`; chưa có job `animal_care`, `fishing`, `manufacturing`.                                                                      | Job Scheduler không thể phân công nông dân, thợ xưởng hay người chăn nuôi.                                       |
+| **Farming System**       | `packages/simulation/src/economy/farming.ts`     | `stepFarmingSystem` tự động chuyển `EMPTY -> READY_TO_PLANT`, tự trừ hạt giống (`deductVillageResources`), tự tưới nước khi ẩm `< 40%`, và tự thu hoạch khi `READY_TO_HARVEST` không cần NPC. | Ruộng tự trồng, tự tưới và tự thu hoạch dù không có ai làm việc; người chơi không thấy nông dân ra đồng.         |
+| **Production System**    | `packages/simulation/src/economy/production.ts`  | Tính `workDelta = Math.min(recipe.workers, workingAgeCount)` chỉ dựa vào tổng số người lớn không ngủ trong làng.                                                                              | Xưởng sản xuất chạy tự động ngay cả khi toàn bộ dân đang xây nhà ở đầu kia bản đồ hoặc đứng rảnh ở xa.           |
+| **Animal & Aquaculture** | `packages/simulation/src/economy/aquaculture.ts` | `stepAquacultureSystem` và `stepAnimalSystem` tự trừ cám/thức ăn/nước từ kho làng và tự thu hoạch cá/trứng/thịt không cần NPC.                                                                | Chuồng trại và ao cá tự vận hành, không tạo nhu cầu nhân lực hay chuyển động NPC.                                |
+| **Navigation Access**    | `packages/simulation/src/navigation/access.ts`   | `getBuildingAccessPoints` loại bỏ toàn bộ `occupiedKeys` (`if (occupiedKeys.has(key)) return`).                                                                                               | NPC chỉ đứng ngoài rìa ô công trình, không thể bước vào trong ruộng hoặc khu vực thi công hợp lệ.                |
+| **Job Execution**        | `packages/simulation/src/jobs/execution.ts`      | Chỉ xử lý `job.target.kind === 'construction_site'` và kiểm tra `isAdjacentToBuilding(...)`.                                                                                                  | Không hỗ trợ work point theo loại nơi làm việc hay tiến độ xây dựng; chưa xử lý farming/animal/production tasks. |
+
+## 2. Các vấn đề UI/UX & Branding phát hiện
+
+1. **Nhận diện thương hiệu & Biểu tượng:** HUD, Main Menu và các panel đang dùng ký tự `❖` và emoji thay cho bộ `LangTa_UI_Branding_Pack` (`langta-logo.svg`, `langta-mark.svg`, 41 icon SVG).
+2. **Main Menu:** Chưa hiển thị logo thương hiệu, danh sách làng lưu nhanh, nút Cộng đồng và vẫn lộ tùy chọn Chế độ Nhà phát triển trong màn hình chính.
+3. **Contextual Inspector & EconomyPanel:** Chưa có điều khiển thống nhất cho phân công nhân lực nông nghiệp, chăn nuôi và sản xuất ngay trên bảng chi tiết công trình; thiếu cảnh báo chẩn đoán nguyên nhân tắc nghẽn ("Chờ nhân công", "Chờ giống", "Chờ nước", "Kho đầy").
+4. **Tương tác chuột phải khi chọn NPC:** Chưa hỗ trợ chuột phải trực tiếp lên cây, mỏ đá, ruộng, công trường, xưởng hoặc kho để giao việc theo ngữ cảnh (chỉ có chuột phải đi tới ô đất trống).
+5. **Đồng bộ hoạt ảnh:** Cần đảm bảo NPC chỉ phát hoạt ảnh lao động (`PLANT`, `WATER`, `HARVEST`, `DIG`, `FEED`, `FISH`, `COOK`, `BUILD`) khi đã tới đúng WorkPoint của nơi làm việc, không bao giờ phát hoạt ảnh đóng búa trong bếp hay khi công trình đang tạm dừng.

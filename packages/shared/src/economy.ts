@@ -36,6 +36,11 @@ export interface FarmInstance {
   lastWateredTick: number
   outputInventoryId: InventoryId
   totalHarvests: number
+  desiredWorkers?: number
+  workProgress?: number
+  requiredTaskWork?: number
+  pendingFertilize?: boolean
+  blockedReason?: string | null
 }
 
 // === PHASE 5.2: TERRAFORMING, AQUACULTURE & ANIMALS ===
@@ -66,6 +71,9 @@ export interface PondInstance {
   stage: 'EMPTY' | 'JUVENILE' | 'GROWING' | 'MATURE' | 'READY_TO_HARVEST'
   outputInventoryId: InventoryId
   paused: boolean
+  desiredWorkers?: number
+  workProgress?: number
+  blockedReason?: string | null
 }
 
 export interface AnimalEnclosureInstance {
@@ -83,6 +91,9 @@ export interface AnimalEnclosureInstance {
   breedingCooldownTicks: number
   outputInventoryId: InventoryId
   paused: boolean
+  desiredWorkers?: number
+  workProgress?: number
+  blockedReason?: string | null
 }
 
 // === PHASE 5.3: PRODUCTION CHAINS ===
@@ -125,6 +136,7 @@ export interface ProductionBuildingState {
   paused: boolean
   blockedReason: string | null
   totalBatchesCompleted: number
+  desiredWorkers?: number
 }
 
 // === PHASE 6.1: CALENDAR, DAILY SCHEDULE & NEEDS ===

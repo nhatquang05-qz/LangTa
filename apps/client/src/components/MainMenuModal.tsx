@@ -1,38 +1,71 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { regionsCatalog } from '@langta/game-data'
 import {
   GAME_VERSION,
   type DifficultyPreset,
   type GraphicsQuality,
+  type LocalWorldSummary,
   type RegionId,
 } from '@langta/shared'
 import { audioManager } from '../services/audioManager'
+import { listLocalWorlds } from '../services/localSaveDb'
 import {
   useGameView,
   defaultSeed,
   defaultSize,
   testSizes,
 } from '../game/bridge'
+import { GameIcon, LangTaLogo } from './GameIcon'
 
 export function MainMenuModal() {
   const open = useGameView((s) => s.mainMenuOpen)
   const devMode = useGameView((s) => s.devMode)
   const graphicsQuality = useGameView((s) => s.graphicsQuality)
   const difficulty = useGameView((s) => s.difficulty)
+  const currentWorldName = useGameView((s) => s.currentWorldName)
   const closeMainMenu = useGameView((s) => s.closeMainMenu)
   const generate = useGameView((s) => s.generate)
+  const loadLocalAction = useGameView((s) => s.loadLocalAction)
+  const toggleCommunityPanel = useGameView((s) => s.toggleCommunityPanel)
   const setDevMode = useGameView((s) => s.setDevMode)
   const setGraphicsQuality = useGameView((s) => s.setGraphicsQuality)
   const setDifficulty = useGameView((s) => s.setDifficulty)
 
-  const [tab, setTab] = useState<'play' | 'new' | 'settings' | 'credits'>(
-    'play',
-  )
+  const [tab, setTab] = useState<
+    'play' | 'new' | 'worlds' | 'settings' | 'credits'
+  >('play')
   const [villageName, setVillageName] = useState('Làng Sông Hồng')
   const [seed, setSeed] = useState(defaultSeed)
   const [size, setSize] = useState(defaultSize)
   const [regionId, setRegionId] = useState<RegionId>('bac_bo')
   const [audio, setAudio] = useState(() => audioManager.getSettings())
+  const [savedWorlds, setSavedWorlds] = useState<LocalWorldSummary[]>([])
+  const [loadingWorlds, setLoadingWorlds] = useState(false)
+
+  const allowDevFlag =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('dev') === '1'
+
+  useEffect(() => {
+    if (!open || tab !== 'worlds') return
+    let active = true
+    listLocalWorlds()
+      .then((list) => {
+        if (active) {
+          setSavedWorlds(list)
+          setLoadingWorlds(false)
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setSavedWorlds([])
+          setLoadingWorlds(false)
+        }
+      })
+    return () => {
+      active = false
+    }
+  }, [open, tab])
 
   if (!open) return null
 
@@ -50,81 +83,124 @@ export function MainMenuModal() {
       aria-modal="true"
       aria-label="Menu chính Làng Ta"
       data-testid="main-menu-modal"
+      onWheel={(e) => e.stopPropagation()}
     >
-      <div className="menu-card">
-        <div className="section-head">
-          <div>
-            <h2 style={{ marginBottom: '0.2rem' }}>
-              ❖ Làng Ta · {GAME_VERSION}
-            </h2>
-            <p className="hint" style={{ margin: 0 }}>
-              Xây dựng làng quê, làng nghề và đời sống cộng đồng Việt Nam
+      <div className="menu-card lt-menu-card">
+        <div className="section-head lt-menu-header">
+          <div className="lt-brand-header">
+            <LangTaLogo variant="full" height={48} />
+            <p className="hint" style={{ margin: '0.25rem 0 0' }}>
+              Xây dựng làng quê, làng nghề và đời sống cộng đồng Việt Nam ·{' '}
+              <strong>{GAME_VERSION}</strong>
             </p>
           </div>
           <button
             type="button"
-            className="primary"
+            className="primary lt-btn-icon"
             onClick={() => {
               audioManager.playUiClick()
               closeMainMenu()
             }}
           >
-            Chơi tiếp
+            <GameIcon name="check" size={18} />
+            <span>Chơi tiếp</span>
           </button>
         </div>
 
-        <div className="switches" style={{ margin: '0.75rem 0' }}>
+        <div className="switches lt-menu-tabs" style={{ margin: '0.75rem 0' }}>
           <button
             type="button"
+            className="lt-btn-icon"
             aria-pressed={tab === 'play'}
             onClick={() => setTab('play')}
           >
-            Tổng quan
+            <GameIcon name="housing" size={16} />
+            <span>Tổng quan</span>
           </button>
           <button
             type="button"
+            className="lt-btn-icon"
             aria-pressed={tab === 'new'}
             onClick={() => setTab('new')}
           >
-            Tạo làng mới
+            <GameIcon name="build" size={16} />
+            <span>Tạo làng mới</span>
           </button>
           <button
             type="button"
+            className="lt-btn-icon"
+            aria-pressed={tab === 'worlds'}
+            onClick={() => setTab('worlds')}
+          >
+            <GameIcon name="save" size={16} />
+            <span>Danh sách làng</span>
+          </button>
+          <button
+            type="button"
+            className="lt-btn-icon"
+            onClick={() => {
+              audioManager.playUiClick()
+              closeMainMenu()
+              toggleCommunityPanel()
+            }}
+          >
+            <GameIcon name="community" size={16} />
+            <span>Cộng đồng</span>
+          </button>
+          <button
+            type="button"
+            className="lt-btn-icon"
             aria-pressed={tab === 'settings'}
             onClick={() => setTab('settings')}
           >
-            Cài đặt
+            <GameIcon name="settings" size={16} />
+            <span>Cài đặt</span>
           </button>
           <button
             type="button"
+            className="lt-btn-icon"
             aria-pressed={tab === 'credits'}
             onClick={() => setTab('credits')}
           >
-            Giới thiệu
+            <GameIcon name="help" size={16} />
+            <span>Giới thiệu</span>
           </button>
         </div>
 
         {tab === 'play' && (
           <div className="inspector-block">
             <p>
-              Chào mừng đến với <strong>Làng Ta ({GAME_VERSION})</strong>. Bạn
-              có thể chơi single-player hoàn toàn ngoại tuyến (lưu IndexedDB)
-              hoặc kết nối tài khoản để trải nghiệm Chợ Online, Bạn bè và Hợp
-              tác xã.
+              Ngôi làng hiện tại: <strong>{currentWorldName}</strong>. Mọi hoạt
+              động sản xuất, canh tác, chăn nuôi và xây dựng đều vận hành bằng
+              nhân công thực tế theo nhịp thời gian tự nhiên 1×.
             </p>
             <div className="switches">
               <button
                 type="button"
-                className="primary"
+                className="primary lt-btn-icon"
                 onClick={() => {
                   audioManager.playUiClick()
                   closeMainMenu()
                 }}
               >
-                Vào làng hiện tại
+                <GameIcon name="focus" size={16} />
+                <span>Vào làng hiện tại</span>
               </button>
-              <button type="button" onClick={() => setTab('new')}>
-                Khởi tạo làng mới
+              <button
+                type="button"
+                className="lt-btn-icon"
+                onClick={() => setTab('new')}
+              >
+                <GameIcon name="build" size={16} />
+                <span>Khởi tạo làng mới</span>
+              </button>
+              <button
+                type="button"
+                className="lt-btn-icon"
+                onClick={() => setTab('worlds')}
+              >
+                <GameIcon name="save" size={16} />
+                <span>Mở làng đã lưu</span>
               </button>
             </div>
           </div>
@@ -192,10 +268,52 @@ export function MainMenuModal() {
               onChange={(e) => setSeed(e.target.value)}
               required
             />
-            <button type="submit" className="primary">
-              Bắt đầu xây làng
+            <button type="submit" className="primary lt-btn-icon">
+              <GameIcon name="check" size={16} />
+              <span>Bắt đầu xây làng</span>
             </button>
           </form>
+        )}
+
+        {tab === 'worlds' && (
+          <div className="inspector-block">
+            <strong>Các ngôi làng đã lưu trên máy</strong>
+            {loadingWorlds && (
+              <p className="hint">Đang đọc danh sách làng...</p>
+            )}
+            {!loadingWorlds && savedWorlds.length === 0 && (
+              <p className="hint">
+                Chưa có bản lưu nào trong trình duyệt. Hãy bấm nút Lưu trên
+                thanh công cụ để lưu ngôi làng hiện tại.
+              </p>
+            )}
+            {!loadingWorlds && savedWorlds.length > 0 && (
+              <div className="lt-world-list">
+                {savedWorlds.map((w) => (
+                  <div key={w.worldId} className="material-row">
+                    <div>
+                      <strong>{w.worldName}</strong>
+                      <div className="hint">
+                        Cấp {w.villageLevel} · {w.population} dân · Ngày{' '}
+                        {w.gameDay} · {w.width}×{w.height}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="primary"
+                      onClick={() => {
+                        void loadLocalAction(w.worldId).then(() =>
+                          closeMainMenu(),
+                        )
+                      }}
+                    >
+                      Tải làng
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         )}
 
         {tab === 'settings' && (
@@ -234,7 +352,7 @@ export function MainMenuModal() {
             </div>
 
             <div className="inspector-block">
-              <strong>Đồ họa & Chế độ Nhà phát triển</strong>
+              <strong>Đồ họa</strong>
               <label htmlFor="gfx-quality">Cấu hình đồ họa</label>
               <select
                 id="gfx-quality"
@@ -247,17 +365,19 @@ export function MainMenuModal() {
                 <option value="medium">Trung bình</option>
                 <option value="high">Cao</option>
               </select>
-              <div className="switches" style={{ marginTop: '0.4rem' }}>
-                <button
-                  type="button"
-                  aria-pressed={devMode}
-                  onClick={() => setDevMode(!devMode)}
-                >
-                  {devMode
-                    ? 'Developer Mode: Đang bật'
-                    : 'Developer Mode: Đang tắt'}
-                </button>
-              </div>
+              {allowDevFlag && (
+                <div className="switches" style={{ marginTop: '0.4rem' }}>
+                  <button
+                    type="button"
+                    aria-pressed={devMode}
+                    onClick={() => setDevMode(!devMode)}
+                  >
+                    {devMode
+                      ? 'Chế độ Nhà phát triển: Bật'
+                      : 'Chế độ Nhà phát triển: Tắt'}
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -265,12 +385,12 @@ export function MainMenuModal() {
         {tab === 'credits' && (
           <div className="inspector-block">
             <p>
-              <strong>LangTa — Làng Ta ({GAME_VERSION})</strong>
+              <strong>Làng Ta</strong> — Phiên bản {GAME_VERSION}.
             </p>
             <p className="hint">
-              Xây dựng với TypeScript, React, Vite, Phaser 3, Zustand, Node.js,
-              Express & MySQL. Đồ họa hiện tại sử dụng Procedural Pixel Art
-              nguyên bản và âm thanh tổng hợp Web Audio.
+              Trò chơi xây dựng và quản lý làng quê Việt Nam trên nền tảng Web
+              với đồ họa HD ấm áp, kiến trúc mô phỏng độc lập và hệ thống lao
+              động thực tế.
             </p>
           </div>
         )}

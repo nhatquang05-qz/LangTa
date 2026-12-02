@@ -513,6 +513,7 @@ export function assignVillagerToJob(
     assignmentId,
     movementCommandId: commandId,
     targetAccessTile: accessTile,
+    workPointTile: accessTile,
     startedAtTick: arrivedNow ? workingState.clock.tick : null,
     failureReason: null,
   }
@@ -533,7 +534,9 @@ export function assignVillagerToJob(
   const nextVillagerState = arrivedNow
     ? job.category === 'gathering'
       ? 'GATHERING'
-      : 'BUILDING'
+      : job.type === 'construction'
+        ? 'BUILDING'
+        : 'WORKING'
     : 'MOVING'
 
   const updatedVillager: VillagerInstance = {
@@ -724,14 +727,31 @@ export function setJobPriority(
     }
   }
 
-  // Synchronize ConstructionSite priority (single authoritative priority).
+  // Synchronize ConstructionSite / Farm / Production priority (single authoritative priority).
   let nextSites = state.constructionSites
+  let nextFarms = state.farms
+  let nextProductions = state.productions
   if (job.target.kind === 'construction_site' && priority !== 'DISABLED') {
     const site = state.constructionSites[job.target.siteId]
     if (site) {
       nextSites = {
         ...state.constructionSites,
         [site.id]: { ...site, priority: priority as ConstructionPriority },
+      }
+    }
+  } else if (job.target.kind === 'building') {
+    const bid = job.target.buildingId
+    const farm = Object.values(state.farms).find((f) => f.buildingId === bid)
+    if (farm) {
+      nextFarms = { ...state.farms, [farm.id]: { ...farm, priority } }
+    }
+    const prod = Object.values(state.productions).find(
+      (p) => p.buildingId === bid,
+    )
+    if (prod) {
+      nextProductions = {
+        ...state.productions,
+        [prod.id]: { ...prod, priority },
       }
     }
   }
@@ -743,6 +763,8 @@ export function setJobPriority(
       jobs: nextJobs,
       tasks: nextTasks,
       constructionSites: nextSites,
+      farms: nextFarms,
+      productions: nextProductions,
     },
     events: [
       {
@@ -849,12 +871,60 @@ export function setJobWorkerLimit(
     updatedAtTick: workingState.clock.tick,
   }
 
+  let nextFarms = workingState.farms
+  let nextEnclosures = workingState.enclosures
+  let nextPonds = workingState.ponds
+  let nextProductions = workingState.productions
+  if (currentJob.target.kind === 'building') {
+    const bid = currentJob.target.buildingId
+    const farm = Object.values(workingState.farms).find(
+      (f) => f.buildingId === bid,
+    )
+    if (farm) {
+      nextFarms = {
+        ...workingState.farms,
+        [farm.id]: { ...farm, desiredWorkers },
+      }
+    }
+    const enc = Object.values(workingState.enclosures).find(
+      (e) => e.buildingId === bid,
+    )
+    if (enc) {
+      nextEnclosures = {
+        ...workingState.enclosures,
+        [enc.id]: { ...enc, desiredWorkers },
+      }
+    }
+    const pond = Object.values(workingState.ponds).find(
+      (p) => p.buildingId === bid,
+    )
+    if (pond) {
+      nextPonds = {
+        ...workingState.ponds,
+        [pond.id]: { ...pond, desiredWorkers },
+      }
+    }
+    const prod = Object.values(workingState.productions).find(
+      (p) => p.buildingId === bid,
+    )
+    if (prod) {
+      nextProductions = {
+        ...workingState.productions,
+        [prod.id]: { ...prod, desiredWorkers },
+      }
+    }
+  }
+
   return {
     ok: true,
     state: {
       ...workingState,
       jobs: { ...workingState.jobs, [jobId]: updatedJob },
       tasks: nextTasks,
+      farms: nextFarms,
+      enclosures: nextEnclosures,
+      ponds: nextPonds,
+      productions: nextProductions,
     },
     events,
   }

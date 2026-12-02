@@ -1,0 +1,1189 @@
+<!doctype html>
+<html lang="vi">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>LangTa UI kit</title
+  ><style>
+    /* LangTa design tokens — integrate into React; do not replace gameplay CSS blindly. */
+    :root {
+      --lt-forest: #233c2d;
+      --lt-leaf: #416b43;
+      --lt-leaf-hover: #527d50;
+      --lt-gold: #c5a269;
+      --lt-paper: #fff6e3;
+      --lt-paper-muted: #eee1c5;
+      --lt-ink: #283e2d;
+      --lt-muted: #65745c;
+      --lt-border: #bfa77e;
+      --lt-danger: #a54839;
+      --lt-shadow: 0 8px 24px #182d2540;
+      --lt-radius: 12px;
+      --lt-gap: 10px;
+      --lt-control: 44px;
+      --lt-font: system-ui, 'Segoe UI', Arial, sans-serif;
+      --lt-z-hud: 20;
+      --lt-z-panel: 30;
+      --lt-z-modal: 60;
+    }
+    .lt-hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      font-family: var(--lt-font);
+      color: var(--lt-ink);
+    }
+    .lt-hud button,
+    .lt-hud a,
+    .lt-hud .lt-panel,
+    .lt-hud .lt-interactive {
+      pointer-events: auto;
+    }
+    .lt-panel {
+      background: var(--lt-paper);
+      border: 1px solid var(--lt-border);
+      border-radius: var(--lt-radius);
+      box-shadow: var(--lt-shadow);
+      padding: 14px;
+      color: var(--lt-ink);
+    }
+    .lt-dark {
+      background: var(--lt-forest);
+      color: var(--lt-paper);
+      border: 1px solid var(--lt-gold);
+      border-radius: var(--lt-radius);
+      box-shadow: var(--lt-shadow);
+    }
+    .lt-button {
+      min-height: var(--lt-control);
+      font: 600 14px var(--lt-font);
+      padding: 8px 14px;
+      border: 1px solid var(--lt-border);
+      border-radius: 8px;
+      background: var(--lt-leaf);
+      color: var(--lt-paper);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .lt-button:hover {
+      background: var(--lt-leaf-hover);
+    }
+    .lt-button:focus-visible {
+      outline: 3px solid #edca79;
+      outline-offset: 2px;
+    }
+    .lt-button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .lt-secondary {
+      background: var(--lt-paper-muted);
+      color: var(--lt-ink);
+    }
+    .lt-secondary:hover {
+      background: #e4d3ae;
+    }
+    .lt-danger {
+      background: var(--lt-danger);
+    }
+    .lt-icon {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .lt-rail-button {
+      width: 64px;
+      min-height: 58px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 6px;
+      background: var(--lt-paper);
+      color: var(--lt-ink);
+      border: 1px solid var(--lt-border);
+      border-radius: 10px;
+      cursor: pointer;
+      font: 600 11px var(--lt-font);
+    }
+    .lt-rail-button[aria-pressed='true'] {
+      background: #e3c98e;
+      outline: 2px solid var(--lt-leaf);
+    }
+    .lt-progress {
+      height: 8px;
+      border-radius: 9px;
+      background: #e0d8c2;
+      overflow: hidden;
+    }
+    .lt-progress > span {
+      display: block;
+      height: 100%;
+      background: #779b56;
+    }
+    .lt-label {
+      font-size: 12px;
+      color: var(--lt-muted);
+    }
+    .lt-heading {
+      font: 700 19px var(--lt-font);
+      margin: 0 0 8px;
+    }
+    .lt-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lt-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lt-hud * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+    body {
+      background: #e9e3d1;
+      font-family: var(--lt-font);
+      margin: 24px;
+      color: var(--lt-ink);
+    }
+    main {
+      max-width: 1000px;
+      margin: auto;
+    }
+    .brand {
+      max-width: 440px;
+    }
+    .brand svg {
+      width: 100%;
+    }
+    .samples {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+      gap: 10px;
+    }
+    .sample {
+      background: var(--lt-paper);
+      border: 1px solid var(--lt-border);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px;
+      gap: 8px;
+      font-size: 11px;
+    }
+    .sample svg {
+      width: 44px;
+      height: 44px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 70px 1fr 260px;
+      gap: 12px;
+      padding: 12px;
+      background: #a5bd76;
+      border-radius: 12px;
+      min-height: 320px;
+    }
+    .rail {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .map {
+      display: grid;
+      place-items: center;
+      color: #375638;
+      font-weight: 600;
+    }
+    .lt-rail-button svg {
+      width: 28px;
+      height: 28px;
+    }
+    @media (max-width: 650px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .rail {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+  <main>
+    <div class="brand">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 160">
+        <g transform="translate(10 16)">
+          <circle
+            cx="64"
+            cy="64"
+            r="58"
+            fill="#f7e8c8"
+            stroke="#466747"
+            stroke-width="4"
+          />
+          <circle cx="64" cy="40" r="19" fill="#e7b96e" stroke="none" />
+          <path
+            d="M12 90Q37 65 63 88Q88 62 116 88V100Q92 121 64 122Q36 121 12 100Z"
+            fill="#7e9d58"
+            stroke="none"
+          />
+          <path
+            d="M22 96Q48 87 62 102T105 94"
+            stroke="#dce8ac"
+            stroke-width="3"
+          />
+          <path
+            d="M37 63H91V92H37Z"
+            fill="#edcc91"
+            stroke="#6b5237"
+            stroke-width="2"
+          />
+          <path
+            d="M27 65L64 34L101 65Z"
+            fill="#ad6140"
+            stroke="#6b5237"
+            stroke-width="2.6"
+          />
+          <path d="M38 59H90M46 50H82" stroke="#e6a880" stroke-width="2" />
+          <path d="M58 92V76H71V92" fill="#795439" stroke="#6b5237" />
+          <path
+            d="M17 87Q17 58 25 44M17 67L9 57M19 61L32 49M112 84Q109 53 103 44M111 65L119 55M108 58L95 49"
+            stroke="#466747"
+            stroke-width="3"
+          />
+        </g>
+        <text
+          x="157"
+          y="92"
+          font-family="Georgia,serif"
+          font-size="72"
+          font-weight="bold"
+          fill="#294c36"
+        >
+          Làng Ta
+        </text>
+        <text
+          x="162"
+          y="125"
+          font-family="Arial,sans-serif"
+          font-size="18"
+          letter-spacing="2"
+          fill="#836741"
+        >
+          DỰNG LÀNG · LẬP NGHIỆP
+        </text>
+      </svg>
+    </div>
+    <p>
+      UI &amp; Branding — tham chiếu thiết kế tĩnh, không phải game thật. Dữ
+      liệu minh họa.
+    </p>
+    <h2>Giao diện gameplay</h2>
+    <div
+      class="lt-dark"
+      style="
+        padding: 12px;
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      "
+    >
+      <b>Làng Ta · Cấp 3</b><span>Gỗ 120 · Đá 85 · Gạo 64 · Nước 90</span
+      ><span>Ngày 4 · 09:20</span>
+    </div>
+    <div class="layout">
+      <aside class="rail">
+        <button class="lt-rail-button">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 48 48"
+            fill="none"
+            stroke="#355a40"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M10 40L29 19L24 14L5 35Z"
+              fill="#9a6a42"
+              stroke="#355a40"
+            />
+            <path
+              d="M20 9L25 4L40 19L35 24L30 19L26 23L17 14Z"
+              fill="#e2ba68"
+              stroke="#355a40"
+            /></svg
+          >Xây dựng</button
+        ><button class="lt-rail-button">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 48 48"
+            fill="none"
+            stroke="#355a40"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="18" cy="15" r="7" fill="#e2ba68" />
+            <circle cx="33" cy="18" r="5" fill="#f5e7c7" />
+            <path
+              d="M5 40V32Q5 23 18 23T31 32V40ZM30 26Q43 25 43 35V40H34"
+              fill="#87a95d"
+              stroke="#355a40"
+            /></svg
+          >Dân cư</button
+        ><button class="lt-rail-button">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 48 48"
+            fill="none"
+            stroke="#355a40"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M24 37V18M24 23C8 24 7 12 8 9C21 8 26 15 24 23ZM24 28C39 28 42 16 40 13C29 12 23 21 24 28Z"
+              fill="#87a95d"
+              stroke="#355a40"
+            />
+            <path
+              d="M7 41Q24 32 41 41M8 34L17 31M31 31L40 34"
+              fill="none"
+              stroke="#355a40"
+            /></svg
+          >Ruộng vườn</button
+        ><button class="lt-rail-button">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 48 48"
+            fill="none"
+            stroke="#355a40"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="10" y="9" width="28" height="33" rx="3" fill="#f5e7c7" />
+            <rect x="17" y="5" width="14" height="8" rx="3" fill="#e2ba68" />
+            <path
+              d="M16 21L19 24L25 17M28 22H33M16 33L19 36L25 29M28 34H33"
+              fill="none"
+              stroke="#355a40"
+            /></svg
+          >Công việc</button
+        ><button class="lt-rail-button">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 48 48"
+            fill="none"
+            stroke="#355a40"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="7" y="18" width="34" height="23" rx="3" fill="#f5e7c7" />
+            <path d="M4 19L24 7L44 19Z" fill="#9a6a42" stroke="#355a40" />
+            <rect x="13" y="23" width="22" height="18" rx="1" fill="#e2ba68" />
+            <path d="M13 29H35M13 35H35" fill="none" stroke="#355a40" /></svg
+          >Kho
+        </button>
+      </aside>
+      <section class="map">Canvas Phaser toàn màn hình</section>
+      <section class="lt-panel lt-stack">
+        <h3 class="lt-heading">Vườn rau</h3>
+        <span>Đang tưới nước</span>
+        <div class="lt-progress"><span style="width: 63%"></span></div>
+        <div class="lt-label">Sinh trưởng 63% · Độ ẩm 72%</div>
+        <hr />
+        <b>Nhân công 1/2</b><span>Văn Lâm · Đang tưới</span
+        ><button class="lt-button">+ Phân công</button>
+        <div class="lt-row">
+          <button class="lt-button lt-secondary">Tự động</button
+          ><button class="lt-button lt-secondary">Ưu tiên</button>
+        </div>
+      </section>
+    </div>
+    <h2>Icon vector (41)</h2>
+    <div class="samples">
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M10 40L29 19L24 14L5 35Z" fill="#9a6a42" stroke="#355a40" />
+          <path
+            d="M20 9L25 4L40 19L35 24L30 19L26 23L17 14Z"
+            fill="#e2ba68"
+            stroke="#355a40"
+          /></svg
+        ><span>build</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="18" cy="15" r="7" fill="#e2ba68" />
+          <circle cx="33" cy="18" r="5" fill="#f5e7c7" />
+          <path
+            d="M5 40V32Q5 23 18 23T31 32V40ZM30 26Q43 25 43 35V40H34"
+            fill="#87a95d"
+            stroke="#355a40"
+          /></svg
+        ><span>villagers</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M24 37V18M24 23C8 24 7 12 8 9C21 8 26 15 24 23ZM24 28C39 28 42 16 40 13C29 12 23 21 24 28Z"
+            fill="#87a95d"
+            stroke="#355a40"
+          />
+          <path
+            d="M7 41Q24 32 41 41M8 34L17 31M31 31L40 34"
+            fill="none"
+            stroke="#355a40"
+          /></svg
+        ><span>farm</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="10" y="9" width="28" height="33" rx="3" fill="#f5e7c7" />
+          <rect x="17" y="5" width="14" height="8" rx="3" fill="#e2ba68" />
+          <path
+            d="M16 21L19 24L25 17M28 22H33M16 33L19 36L25 29M28 34H33"
+            fill="none"
+            stroke="#355a40"
+          /></svg
+        ><span>jobs</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="7" y="18" width="34" height="23" rx="3" fill="#f5e7c7" />
+          <path d="M4 19L24 7L44 19Z" fill="#9a6a42" stroke="#355a40" />
+          <rect x="13" y="23" width="22" height="18" rx="1" fill="#e2ba68" />
+          <path d="M13 29H35M13 35H35" fill="none" stroke="#355a40" /></svg
+        ><span>warehouse</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="25" cy="26" r="12" fill="#f5e7c7" />
+          <circle cx="33" cy="15" r="7" fill="#e2ba68" />
+          <path d="M40 15L46 18L40 20Z" fill="#e2ba68" stroke="#355a40" />
+          <path d="M29 7L31 3L34 7L37 4L38 9" fill="#b46745" stroke="#355a40" />
+          <path
+            d="M19 36V42M29 36V42M9 26L4 15L16 20"
+            fill="#87a95d"
+            stroke="#355a40"
+          /></svg
+        ><span>animals</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M6 24L15 14Q31 6 42 24Q31 42 15 34Z"
+            fill="#639da1"
+            stroke="#355a40"
+          />
+          <path d="M9 24L3 13V35Z" fill="#639da1" stroke="#355a40" />
+          <circle cx="33" cy="22" r="1.6" fill="#355a40" /></svg
+        ><span>fish</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="6" y="22" width="36" height="20" rx="3" fill="#f5e7c7" />
+          <path
+            d="M6 22L16 14V22L27 14V22L38 14V22"
+            fill="#e2ba68"
+            stroke="#355a40"
+          />
+          <rect x="30" y="5" width="8" height="12" rx="1" fill="#9a6a42" />
+          <path
+            d="M12 31H18M23 31H29M34 31H38"
+            fill="none"
+            stroke="#355a40"
+          /></svg
+        ><span>production</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="6" y="12" width="36" height="29" rx="3" fill="#f5e7c7" />
+          <path
+            d="M24 12V41M7 12Q16 8 24 15Q32 8 41 12M12 22H19M12 29H19M29 22H36M29 29H36"
+            fill="none"
+            stroke="#355a40"
+          /></svg
+        ><span>research</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M5 21L24 6L43 21Z" fill="#b46745" stroke="#355a40" />
+          <path
+            d="M6 24H42M10 24V39M19 24V39M29 24V39M38 24V39M5 40H43"
+            fill="none"
+            stroke="#355a40"
+          /></svg
+        ><span>culture</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="18" cy="15" r="7" fill="#e2ba68" />
+          <circle cx="33" cy="18" r="5" fill="#f5e7c7" />
+          <path
+            d="M5 40V32Q5 23 18 23T31 32V40ZM30 26Q43 25 43 35V40H34"
+            fill="#87a95d"
+            stroke="#355a40"
+          />
+          <path d="M9 8L5 4M37 8L43 4" fill="none" stroke="#355a40" /></svg
+        ><span>community</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M10 34H38L34 29V19Q34 8 24 8Q14 8 14 19V29ZM20 39Q24 46 28 39"
+            fill="#e2ba68"
+            stroke="#355a40"
+          /></svg
+        ><span>notifications</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="24" cy="24" r="15" fill="#f5e7c7" />
+          <circle cx="24" cy="24" r="6" fill="#87a95d" />
+          <path
+            d="M24 3V9M24 39V45M3 24H9M39 24H45M9 9L13 13M35 35L39 39M9 39L13 35M35 13L39 9"
+            fill="none"
+            stroke="#355a40"
+          /></svg
+        ><span>settings</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="8" y="22" width="32" height="19" rx="3" fill="#f5e7c7" />
+          <path d="M5 22L10 9H38L43 22Z" fill="#b46745" stroke="#355a40" />
+          <path d="M18 10L16 22M30 10L32 22" fill="none" stroke="#355a40" />
+          <rect x="13" y="27" width="12" height="8" rx="1" fill="#639da1" />
+          <rect
+            x="30"
+            y="27"
+            width="6"
+            height="14"
+            rx="1"
+            fill="#9a6a42"
+          /></svg
+        ><span>market</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="8" y="6" width="32" height="36" rx="3" fill="#87a95d" />
+          <rect x="14" y="7" width="20" height="12" rx="1" fill="#f5e7c7" />
+          <rect x="14" y="26" width="20" height="15" rx="1" fill="#f5e7c7" />
+          <path d="M29 8V16" fill="none" stroke="#355a40" /></svg
+        ><span>save</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="24" cy="24" r="18" fill="#f5e7c7" />
+          <path
+            d="M17 17Q17 10 25 10Q35 10 31 20Q24 23 24 30"
+            fill="none"
+            stroke="#355a40"
+          />
+          <circle cx="24" cy="36" r="1.3" fill="#355a40" /></svg
+        ><span>help</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="20" cy="20" r="13" fill="#f5e7c7" />
+          <path
+            d="M30 30L43 43M14 20H26M20 14V26"
+            fill="none"
+            stroke="#355a40"
+          /></svg
+        ><span>zoom-in</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="20" cy="20" r="13" fill="#f5e7c7" />
+          <path d="M30 30L43 43M14 20H26" fill="none" stroke="#355a40" /></svg
+        ><span>zoom-out</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="24" cy="24" r="13" fill="#f5e7c7" />
+          <circle cx="24" cy="24" r="4" fill="#87a95d" />
+          <path
+            d="M24 4V12M24 36V44M4 24H12M36 24H44"
+            fill="none"
+            stroke="#355a40"
+          /></svg
+        ><span>focus</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M5 17V5H17M31 5H43V17M43 31V43H31M17 43H5V31"
+            fill="none"
+            stroke="#355a40"
+          /></svg
+        ><span>fullscreen</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M12 12L36 36M36 12L12 36"
+            fill="none"
+            stroke="#355a40"
+          /></svg
+        ><span>close</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M9 24L20 35L40 12" fill="none" stroke="#355a40" /></svg
+        ><span>check</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M24 5L45 41H3Z" fill="#e2ba68" stroke="#355a40" />
+          <path d="M24 17V28" fill="none" stroke="#355a40" />
+          <circle cx="24" cy="34" r="1.4" fill="#355a40" /></svg
+        ><span>warning</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M9 16L34 8L43 25L18 34Z" fill="#9a6a42" stroke="#355a40" />
+          <path d="M10 22L30 15M15 29L36 22" fill="none" stroke="#355a40" />
+          <ellipse
+            cx="14"
+            cy="25"
+            rx="8"
+            ry="11"
+            transform="rotate(-25 14 25)"
+            fill="#e2ba68"
+          />
+          <ellipse
+            cx="14"
+            cy="25"
+            rx="4"
+            ry="6"
+            transform="rotate(-25 14 25)"
+          /></svg
+        ><span>wood</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M5 31L12 12L28 7L42 20L43 37L21 42Z"
+            fill="#a1aaa1"
+            stroke="#355a40"
+          />
+          <path
+            d="M12 12L23 25L42 20M23 25L21 42"
+            fill="none"
+            stroke="#355a40"
+          /></svg
+        ><span>stone</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M13 42L18 6M23 43L25 5M34 43L32 10"
+            fill="#87a95d"
+            stroke="#355a40"
+          />
+          <path
+            d="M16 19L9 12M24 30L38 22M25 15L39 7M17 30L5 23"
+            fill="#87a95d"
+            stroke="#355a40"
+          /></svg
+        ><span>bamboo</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M10 42L29 8M23 20L13 10M27 15L38 9M18 29L7 19M22 23L35 19M14 36L4 29"
+            fill="#e2ba68"
+            stroke="#355a40"
+          />
+          <circle cx="29" cy="8" r="3" fill="#e2ba68" />
+          <circle cx="13" cy="10" r="3" fill="#e2ba68" />
+          <circle cx="38" cy="9" r="3" fill="#e2ba68" />
+          <circle cx="7" cy="19" r="3" fill="#e2ba68" />
+          <circle cx="35" cy="19" r="3" fill="#e2ba68" />
+          <circle cx="4" cy="29" r="3" fill="#e2ba68" /></svg
+        ><span>rice</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M24 5C18 15 9 24 9 31A15 15 0 0 0 39 31C39 24 30 15 24 5Z"
+            fill="#639da1"
+            stroke="#355a40"
+          />
+          <path d="M15 31Q15 37 21 38" fill="none" stroke="#e6f6ed" /></svg
+        ><span>water</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M6 22H42Q40 42 24 42Q8 42 6 22Z"
+            fill="#f5e7c7"
+            stroke="#355a40"
+          />
+          <path d="M8 22Q24 8 40 22" fill="#e2ba68" stroke="#355a40" />
+          <path d="M18 12L24 5M27 12L34 5" fill="none" stroke="#355a40" /></svg
+        ><span>food</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="24" cy="24" r="18" fill="#e2ba68" />
+          <circle cx="24" cy="24" r="13" fill="#f4d993" />
+          <rect x="20" y="20" width="8" height="8" rx="1" fill="#9a6a42" /></svg
+        ><span>coin</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="10" y="21" width="28" height="20" rx="3" fill="#f5e7c7" />
+          <path d="M5 22L24 7L43 22Z" fill="#b46745" stroke="#355a40" />
+          <rect
+            x="21"
+            y="28"
+            width="8"
+            height="13"
+            rx="1"
+            fill="#9a6a42"
+          /></svg
+        ><span>housing</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M24 40C18 35 4 25 4 15Q4 4 16 8Q22 9 24 15Q29 4 38 8Q45 11 44 19C42 29 31 36 24 40Z"
+            fill="#b46745"
+            stroke="#355a40"
+          /></svg
+        ><span>happiness</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="24" cy="24" r="19" fill="#f5e7c7" />
+          <path d="M24 11V24L34 30" fill="none" stroke="#355a40" /></svg
+        ><span>clock</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="15" cy="14" r="8" fill="#e2ba68" />
+          <path
+            d="M15 2V5M3 14H6M6 5L9 8M24 5L21 8"
+            fill="none"
+            stroke="#355a40"
+          />
+          <path
+            d="M11 37Q3 35 8 26Q10 22 16 24Q18 12 28 15Q37 16 38 25Q47 24 45 34Q44 38 37 38Z"
+            fill="#f5e7c7"
+            stroke="#355a40"
+          /></svg
+        ><span>weather</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="18" cy="15" r="7" fill="#e2ba68" />
+          <circle cx="33" cy="18" r="5" fill="#f5e7c7" />
+          <path
+            d="M5 40V32Q5 23 18 23T31 32V40ZM30 26Q43 25 43 35V40H34"
+            fill="#87a95d"
+            stroke="#355a40"
+          />
+          <path d="M36 4V14M31 9H41" fill="none" stroke="#355a40" /></svg
+        ><span>assign</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M7 33L24 16L41 33M7 21L24 4L41 21"
+            fill="none"
+            stroke="#355a40"
+          /></svg
+        ><span>priority</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M26 10L10 24L26 38M10 24H42"
+            fill="none"
+            stroke="#355a40"
+          /></svg
+        ><span>back</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="24" cy="24" r="19" fill="#f5e7c7" />
+          <path
+            d="M14 14L34 34M34 14L14 34"
+            fill="none"
+            stroke="#b46745"
+          /></svg
+        ><span>cancel</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="10" y="5" width="27" height="36" rx="3" fill="#f5e7c7" />
+          <path d="M17 13H31M17 20H31M17 27H27" fill="none" stroke="#355a40" />
+          <circle cx="34" cy="36" r="7" fill="#e2ba68" /></svg
+        ><span>quest</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="14" y="14" width="20" height="27" rx="3" fill="#f5e7c7" />
+          <path
+            d="M9 12H39M19 12V6H29V12M20 21V34M28 21V34"
+            fill="none"
+            stroke="#355a40"
+          /></svg
+        ><span>demolish</span>
+      </div>
+      <div class="sample">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="#355a40"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M7 22A17 17 0 0 1 36 9L41 14M41 5V14H32M41 26A17 17 0 0 1 12 39L7 34M7 43V34H16"
+            fill="none"
+            stroke="#355a40"
+          /></svg
+        ><span>auto</span>
+      </div>
+    </div>
+  </main>
+</html>

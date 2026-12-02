@@ -1040,3 +1040,120 @@ aside p {
   gap: 0.75rem;
   overflow: auto;
 }
+
+/* === LANGTA UI & BRANDING TOKENS (Vietnamese Rustic HD Game UI) === */
+:root {
+  --lt-forest: #233c2d;
+  --lt-leaf: #416b43;
+  --lt-leaf-hover: #527d50;
+  --lt-gold: #c5a269;
+  --lt-paper: #fff6e3;
+  --lt-paper-muted: #eee1c5;
+  --lt-ink: #283e2d;
+  --lt-muted: #5a6953;
+  --lt-border: #bfa77e;
+  --lt-danger: #a54839;
+  --lt-shadow: 0 8px 24px rgba(24, 45, 37, 0.25);
+  --lt-radius: 12px;
+}
+
+.lt-icon {
+  object-fit: contain;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.lt-brand-logo {
+  display: block;
+  width: auto;
+  max-width: 240px;
+  object-fit: contain;
+}
+
+.lt-brand-mark {
+  display: inline-block;
+  width: auto;
+  object-fit: contain;
+}
+
+.lt-btn-icon,
+.lt-heading-row,
+.lt-metric-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.hud-card,
+.hud-drawer,
+.menu-card {
+  background: rgba(255, 246, 227, 0.94);
+  border-color: var(--lt-border);
+  color: var(--lt-ink);
+  box-shadow: var(--lt-shadow);
+}
+
+.lt-menu-card {
+  border: 2px solid var(--lt-gold);
+  background: linear-gradient(180deg, #fffaf0 0%, #f7ebd2 100%);
+}
+
+.hud-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.res-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.build-thumb {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: var(--lt-paper-muted);
+  padding: 2px;
+  border: 1px solid var(--lt-border);
+}
+
+.lt-warning-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  background: #fdf0d5;
+  border: 1px solid #d49b4b;
+  color: #6b3f0e;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin: 0.4rem 0;
+}
+
+.lt-workforce-box {
+  margin-top: 0.5rem;
+  padding: 0.55rem;
+  border-radius: 8px;
+  background: var(--lt-paper-muted);
+  border: 1px solid var(--lt-border);
+}
+
+.lt-world-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-layer * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

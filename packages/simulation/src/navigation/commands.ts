@@ -21,10 +21,8 @@ import {
 } from '@langta/shared'
 import type { BuildingCatalogs } from '../buildings/validation.ts'
 import { tileKey } from '../buildings/footprint.ts'
-import {
-  resolveBestBuildingAccessPoint,
-  resolveBestNaturalObjectAccessPoint,
-} from './access.ts'
+import { resolveBestNaturalObjectAccessPoint } from './access.ts'
+import { resolveBestWorkPoint } from '../workplace/system.ts'
 import { findPathAStar, type PathCache } from './astar.ts'
 import {
   FALLBACK_NAVIGATION_CONFIG,
@@ -202,8 +200,9 @@ function executeMovementCommand(
         failureReason: 'Target building does not exist.',
       }
     } else {
-      const resolved = resolveBestBuildingAccessPoint(
+      const resolved = resolveBestWorkPoint(
         state,
+        villagerId,
         startTile,
         target.buildingId,
         catalogs,
@@ -212,7 +211,7 @@ function executeMovementCommand(
         cache,
       )
       pathResult = resolved.pathResult
-      resolvedTargetTile = resolved.accessPoint?.tile ?? null
+      resolvedTargetTile = resolved.workPoint?.tile ?? null
     }
   } else {
     const resolved = resolveBestNaturalObjectAccessPoint(

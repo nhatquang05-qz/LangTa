@@ -117,15 +117,52 @@ export class VillagerAnimationController {
 
     const isMoving = villager.movement.status === 'MOVING'
 
-    // 4. Active Work (only when NOT moving to site)
+    // 4. Active Work (ONLY when NOT moving and task is IN_PROGRESS at a valid WorkPoint)
     if (
       !isMoving &&
-      (villager.state === 'BUILDING' || villager.state === 'WORKING')
+      (villager.state === 'BUILDING' ||
+        villager.state === 'WORKING' ||
+        villager.state === 'GATHERING')
     ) {
       const job =
         village && villager.currentJobId
           ? village.jobs[villager.currentJobId]
           : undefined
+      const task =
+        village && villager.currentTaskId
+          ? village.tasks[villager.currentTaskId]
+          : undefined
+
+      // If assigned to a job whose task is not yet IN_PROGRESS (e.g. waiting/travelling), stay IDLE.
+      if (task && task.status !== 'IN_PROGRESS') {
+        return 'IDLE'
+      }
+
+      // Direct subTaskKind synchronization (authoritative for all workplace tasks)
+      if (task?.subTaskKind) {
+        switch (task.subTaskKind) {
+          case 'PREPARE_SOIL':
+            return 'DIG'
+          case 'PLANT_CROP':
+          case 'FERTILIZE_CROP':
+            return 'PLANT'
+          case 'WATER_CROP':
+            return 'WATER'
+          case 'HARVEST_CROP':
+          case 'COLLECT_ANIMAL':
+            return 'HARVEST'
+          case 'FEED_ANIMALS':
+          case 'FEED_POND':
+            return 'FEED'
+          case 'HARVEST_POND':
+            return 'FISH'
+          case 'PRODUCE_BATCH':
+            if (job?.type === 'cooking') return 'COOK'
+            return 'BUILD'
+          case 'BUILD_STRUCTURE':
+            break
+        }
+      }
 
       // Construction: only play BUILD when actively contributing work (not paused/waiting materials)
       if (
@@ -174,36 +211,25 @@ export class VillagerAnimationController {
         return 'DIG'
       }
 
-      // Farming tasks: PLANT / WATER / HARVEST / DIG
-      if (job?.category === 'farming' || villager.occupationId === 'farmer') {
-        const farm =
-          village && job?.target.kind === 'building'
-            ? village.farms[job.target.buildingId]
-            : undefined
+      // Farming fallback (look up farm by buildingId cleanly)
+      if (job?.category === 'farming' && job.target.kind === 'building') {
+        const bid = job.target.buildingId
+        const farm = village
+          ? Object.values(village.farms).find((f) => f.buildingId === bid)
+          : undefined
         if (farm?.state === 'READY_TO_HARVEST') return 'HARVEST'
         if (farm?.state === 'GROWING' || farm?.state === 'PLANTED') {
           return 'WATER'
         }
-        if (farm?.state === 'EMPTY') return 'DIG'
+        if (farm?.state === 'EMPTY' || farm?.state === 'PREPARING_SOIL') {
+          return 'DIG'
+        }
         return 'PLANT'
       }
 
-      if (villager.occupationId === 'fisher') return 'FISH'
-      if (villager.occupationId === 'herder') return 'FEED'
-      if (
-        villager.occupationId === 'cook' ||
-        villager.occupationId === 'distiller'
-      ) {
-        return 'COOK'
-      }
-      if (villager.occupationId === 'woodcutter') return 'CHOP'
-      if (
-        villager.occupationId === 'brickmaker' ||
-        villager.occupationId === 'potter'
-      ) {
-        return 'DIG'
-      }
-      if (villager.occupationId === 'builder') return 'BUILD'
+      if (job?.type === 'cooking') return 'COOK'
+      if (job?.type === 'fishing') return 'FISH'
+      if (job?.type === 'animal_care') return 'FEED'
       return 'IDLE'
     }
 

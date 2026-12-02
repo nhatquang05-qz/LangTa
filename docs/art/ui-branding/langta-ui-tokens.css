@@ -1,0 +1,143 @@
+/* LangTa design tokens — integrate into React; do not replace gameplay CSS blindly. */
+:root {
+  --lt-forest: #233c2d;
+  --lt-leaf: #416b43;
+  --lt-leaf-hover: #527d50;
+  --lt-gold: #c5a269;
+  --lt-paper: #fff6e3;
+  --lt-paper-muted: #eee1c5;
+  --lt-ink: #283e2d;
+  --lt-muted: #65745c;
+  --lt-border: #bfa77e;
+  --lt-danger: #a54839;
+  --lt-shadow: 0 8px 24px #182d2540;
+  --lt-radius: 12px;
+  --lt-gap: 10px;
+  --lt-control: 44px;
+  --lt-font: system-ui, 'Segoe UI', Arial, sans-serif;
+  --lt-z-hud: 20;
+  --lt-z-panel: 30;
+  --lt-z-modal: 60;
+}
+.lt-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-family: var(--lt-font);
+  color: var(--lt-ink);
+}
+.lt-hud button,
+.lt-hud a,
+.lt-hud .lt-panel,
+.lt-hud .lt-interactive {
+  pointer-events: auto;
+}
+.lt-panel {
+  background: var(--lt-paper);
+  border: 1px solid var(--lt-border);
+  border-radius: var(--lt-radius);
+  box-shadow: var(--lt-shadow);
+  padding: 14px;
+  color: var(--lt-ink);
+}
+.lt-dark {
+  background: var(--lt-forest);
+  color: var(--lt-paper);
+  border: 1px solid var(--lt-gold);
+  border-radius: var(--lt-radius);
+  box-shadow: var(--lt-shadow);
+}
+.lt-button {
+  min-height: var(--lt-control);
+  font: 600 14px var(--lt-font);
+  padding: 8px 14px;
+  border: 1px solid var(--lt-border);
+  border-radius: 8px;
+  background: var(--lt-leaf);
+  color: var(--lt-paper);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.lt-button:hover {
+  background: var(--lt-leaf-hover);
+}
+.lt-button:focus-visible {
+  outline: 3px solid #edca79;
+  outline-offset: 2px;
+}
+.lt-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.lt-secondary {
+  background: var(--lt-paper-muted);
+  color: var(--lt-ink);
+}
+.lt-secondary:hover {
+  background: #e4d3ae;
+}
+.lt-danger {
+  background: var(--lt-danger);
+}
+.lt-icon {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.lt-rail-button {
+  width: 64px;
+  min-height: 58px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  background: var(--lt-paper);
+  color: var(--lt-ink);
+  border: 1px solid var(--lt-border);
+  border-radius: 10px;
+  cursor: pointer;
+  font: 600 11px var(--lt-font);
+}
+.lt-rail-button[aria-pressed='true'] {
+  background: #e3c98e;
+  outline: 2px solid var(--lt-leaf);
+}
+.lt-progress {
+  height: 8px;
+  border-radius: 9px;
+  background: #e0d8c2;
+  overflow: hidden;
+}
+.lt-progress > span {
+  display: block;
+  height: 100%;
+  background: #779b56;
+}
+.lt-label {
+  font-size: 12px;
+  color: var(--lt-muted);
+}
+.lt-heading {
+  font: 700 19px var(--lt-font);
+  margin: 0 0 8px;
+}
+.lt-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lt-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lt-hud * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import {
+  catalogs,
   constructionConfig,
   jobDefinitions,
   jobSchedulerConfig,
@@ -7,7 +8,11 @@ import {
   skillProgressionConfig,
   villagerTraits,
 } from '@langta/game-data'
-import type { ConstructionPriority } from '@langta/shared'
+import type {
+  ConstructionPriority,
+  JobPriority,
+  ProductionMode,
+} from '@langta/shared'
 import {
   calculateCancellationRefund,
   computeWorkerEfficiency,
@@ -15,6 +20,7 @@ import {
   getConstructionSiteByBuildingId,
   getJobAssignments,
   getJobByConstructionSiteId,
+  getJobsByWorkplace,
   getJobWorkerCounts,
   rotateFootprint,
 } from '@langta/simulation'
@@ -24,6 +30,7 @@ import {
   TASK_STATUS_LABELS,
 } from '../game/placementMessages'
 import { useGameView } from '../game/bridge'
+import { GameIcon } from './GameIcon'
 
 const CATEGORY_LABELS: Record<string, string> = {
   housing: 'Nhà ở',
@@ -60,6 +67,30 @@ export function BuildingInspector() {
   const pauseSite = useGameView((s) => s.pauseSite)
   const resumeSite = useGameView((s) => s.resumeSite)
   const cancelSite = useGameView((s) => s.cancelSite)
+  const setFarmCropAction = useGameView((s) => s.setFarmCropAction)
+  const setFarmAutoReplantAction = useGameView(
+    (s) => s.setFarmAutoReplantAction,
+  )
+  const setFarmPausedAction = useGameView((s) => s.setFarmPausedAction)
+  const setFarmDesiredWorkersAction = useGameView(
+    (s) => s.setFarmDesiredWorkersAction,
+  )
+  const setFarmPriorityAction = useGameView((s) => s.setFarmPriorityAction)
+  const fertilizeFarmAction = useGameView((s) => s.fertilizeFarmAction)
+  const setProductionOrderAction = useGameView(
+    (s) => s.setProductionOrderAction,
+  )
+  const setProductionPausedAction = useGameView(
+    (s) => s.setProductionPausedAction,
+  )
+  const setProductionDesiredWorkersAction = useGameView(
+    (s) => s.setProductionDesiredWorkersAction,
+  )
+  const setProductionPriorityAction = useGameView(
+    (s) => s.setProductionPriorityAction,
+  )
+  const stockPondAction = useGameView((s) => s.stockPondAction)
+  const acquireAnimalAction = useGameView((s) => s.acquireAnimalAction)
 
   const [confirmCancelSiteId, setConfirmCancelSiteId] = useState<string | null>(
     null,
@@ -360,6 +391,44 @@ export function BuildingInspector() {
       ? `/assets/buildings/building_${building.definitionId}.webp`
       : null
 
+  const farm = Object.values(village.farms).find(
+    (f) => f.buildingId === building.id,
+  )
+  const prod = Object.values(village.productions).find(
+    (p) => p.buildingId === building.id,
+  )
+  const pond = Object.values(village.ponds).find(
+    (p) => p.buildingId === building.id,
+  )
+  const enclosure = Object.values(village.enclosures).find(
+    (e) => e.buildingId === building.id,
+  )
+  const workplaceJobs = getJobsByWorkplace(village, building.id).filter(
+    (j) => j.status !== 'CANCELLED' && j.status !== 'COMPLETED',
+  )
+  const activeWorkplaceJob = workplaceJobs[0] ?? null
+  const workplaceAssignments = activeWorkplaceJob
+    ? getJobAssignments(village, activeWorkplaceJob.id)
+    : []
+  const workplaceCounts = activeWorkplaceJob
+    ? getJobWorkerCounts(village, activeWorkplaceJob.id)
+    : null
+  const candidateWorkers = Object.values(village.villagers).filter(
+    (v) =>
+      v.lifeStage === 'adult' &&
+      (!activeWorkplaceJob || v.currentJobId !== activeWorkplaceJob.id),
+  )
+  const buildingRecipes = catalogs.recipes.filter(
+    (r) => r.buildingId === building.definitionId,
+  )
+  const blockedWarning =
+    farm?.blockedReason ??
+    prod?.blockedReason ??
+    pond?.blockedReason ??
+    enclosure?.blockedReason ??
+    activeWorkplaceJob?.blockedReason ??
+    null
+
   return (
     <section aria-label="Thông tin công trình">
       <div className="section-head">
@@ -385,20 +454,22 @@ export function BuildingInspector() {
         </button>
       </div>
       <p className="inspector-desc">{def.description}</p>
+
+      {blockedWarning && (
+        <div className="lt-warning-banner" role="status">
+          <GameIcon name="warning" size={16} />
+          <span>{blockedWarning}</span>
+        </div>
+      )}
+
       <dl>
         <dt>Nhóm</dt>
         <dd>{CATEGORY_LABELS[def.category] ?? def.category}</dd>
         <dt>Cấp công trình</dt>
         <dd>{building.level}</dd>
-        <dt>Vị trí</dt>
+        <dt>Vị trí / Kích thước</dt>
         <dd>
-          ({building.x}, {building.y})
-        </dd>
-        <dt>Góc xoay</dt>
-        <dd>{building.rotation}°</dd>
-        <dt>Kích thước</dt>
-        <dd>
-          {fp.width} × {fp.height} ô
+          ({building.x}, {building.y}) · {fp.width} × {fp.height} ô
         </dd>
         <dt>Trạng thái</dt>
         <dd>{STATUS_LABELS[building.status] ?? building.status}</dd>
@@ -414,26 +485,345 @@ export function BuildingInspector() {
             <dd>{def.storageCapacity} đơn vị</dd>
           </>
         )}
-        {def.workerCapacity > 0 && (
-          <>
-            <dt>Vị trí lao động</dt>
-            <dd>{def.workerCapacity} (chưa hoạt động)</dd>
-          </>
-        )}
-        <dt>Chi phí xây</dt>
-        <dd>
-          {def.constructionCost
-            .map(
-              (c) =>
-                `${registry.resources.get(c.resourceId)?.name ?? c.resourceId} ${c.amount}`,
-            )
-            .join(', ')}
-        </dd>
-        <dt>Ô nhiễm</dt>
-        <dd>{def.pollution}</dd>
-        <dt>Giá trị văn hóa</dt>
-        <dd>{def.culturalValue}</dd>
       </dl>
+
+      {/* FARM WORKPLACE CONTROLS */}
+      {farm && (
+        <div className="lt-workforce-box" data-testid="farm-workforce-box">
+          <strong className="lt-heading-row">
+            <GameIcon name="farm" size={16} />
+            <span>Quản lý Ruộng & Nhân công</span>
+          </strong>
+          <dl style={{ marginTop: '0.35rem' }}>
+            <dt>Giai đoạn</dt>
+            <dd>
+              {farm.state} ({Math.round(farm.growthProgress * 100)}%)
+            </dd>
+            <dt>Độ ẩm / Màu mỡ</dt>
+            <dd>
+              {Math.round(farm.soilMoisture)}% ẩm ·{' '}
+              {Math.round(farm.soilFertility)}% màu mỡ
+            </dd>
+            <dt>Cây trồng</dt>
+            <dd>
+              <select
+                aria-label="Chọn cây trồng"
+                value={farm.cropId}
+                onChange={(e) => setFarmCropAction(farm.id, e.target.value)}
+              >
+                {catalogs.crops.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </dd>
+            <dt>Chỉ tiêu nông dân</dt>
+            <dd className="switches">
+              <button
+                type="button"
+                disabled={(farm.desiredWorkers ?? 2) <= 0}
+                onClick={() =>
+                  setFarmDesiredWorkersAction(
+                    farm.id,
+                    (farm.desiredWorkers ?? 2) - 1,
+                  )
+                }
+              >
+                −
+              </button>
+              <strong>{farm.desiredWorkers ?? 2} / 3</strong>
+              <button
+                type="button"
+                disabled={(farm.desiredWorkers ?? 2) >= 3}
+                onClick={() =>
+                  setFarmDesiredWorkersAction(
+                    farm.id,
+                    (farm.desiredWorkers ?? 2) + 1,
+                  )
+                }
+              >
+                +
+              </button>
+            </dd>
+            <dt>Ưu tiên</dt>
+            <dd>
+              <select
+                aria-label="Ưu tiên canh tác"
+                value={farm.priority}
+                onChange={(e) =>
+                  setFarmPriorityAction(farm.id, e.target.value as JobPriority)
+                }
+              >
+                {(['LOW', 'NORMAL', 'HIGH', 'URGENT'] as JobPriority[]).map(
+                  (p) => (
+                    <option key={p} value={p}>
+                      {CONSTRUCTION_PRIORITY_LABELS[
+                        p as ConstructionPriority
+                      ] ?? p}
+                    </option>
+                  ),
+                )}
+              </select>
+            </dd>
+          </dl>
+          <div className="switches" style={{ marginTop: '0.35rem' }}>
+            <button
+              type="button"
+              aria-pressed={farm.autoReplant}
+              onClick={() =>
+                setFarmAutoReplantAction(farm.id, !farm.autoReplant)
+              }
+            >
+              {farm.autoReplant ? 'Tự gieo lại: Bật' : 'Tự gieo lại: Tắt'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setFarmPausedAction(farm.id, !farm.paused)}
+            >
+              {farm.paused ? 'Tiếp tục canh tác' : 'Tạm dừng ruộng'}
+            </button>
+            <button type="button" onClick={() => fertilizeFarmAction(farm.id)}>
+              Bón phân
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* PRODUCTION WORKSHOP CONTROLS */}
+      {prod && (
+        <div
+          className="lt-workforce-box"
+          data-testid="production-workforce-box"
+        >
+          <strong className="lt-heading-row">
+            <GameIcon name="production" size={16} />
+            <span>Quản lý Xưởng & Thợ sản xuất</span>
+          </strong>
+          <dl style={{ marginTop: '0.35rem' }}>
+            <dt>Trạng thái xưởng</dt>
+            <dd>
+              {prod.status} · {Math.round(prod.batchProgress * 100)}% (Đã làm{' '}
+              {prod.totalBatchesCompleted} mẻ)
+            </dd>
+            <dt>Công thức</dt>
+            <dd>
+              <select
+                aria-label="Chọn công thức sản xuất"
+                value={prod.selectedRecipeId ?? ''}
+                onChange={(e) =>
+                  setProductionOrderAction(
+                    building.id,
+                    e.target.value,
+                    (prod.order?.mode ?? 'REPEAT') as ProductionMode,
+                    prod.order?.targetQuantity ?? 5,
+                  )
+                }
+              >
+                {buildingRecipes.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name}
+                  </option>
+                ))}
+              </select>
+            </dd>
+            <dt>Chỉ tiêu thợ</dt>
+            <dd className="switches">
+              <button
+                type="button"
+                disabled={(prod.desiredWorkers ?? 1) <= 0}
+                onClick={() =>
+                  setProductionDesiredWorkersAction(
+                    prod.id,
+                    (prod.desiredWorkers ?? 1) - 1,
+                  )
+                }
+              >
+                −
+              </button>
+              <strong>{prod.desiredWorkers ?? 1} / 4</strong>
+              <button
+                type="button"
+                disabled={(prod.desiredWorkers ?? 1) >= 4}
+                onClick={() =>
+                  setProductionDesiredWorkersAction(
+                    prod.id,
+                    (prod.desiredWorkers ?? 1) + 1,
+                  )
+                }
+              >
+                +
+              </button>
+            </dd>
+            <dt>Ưu tiên</dt>
+            <dd>
+              <select
+                aria-label="Ưu tiên sản xuất"
+                value={prod.priority}
+                onChange={(e) =>
+                  setProductionPriorityAction(
+                    prod.id,
+                    e.target.value as JobPriority,
+                  )
+                }
+              >
+                {(['LOW', 'NORMAL', 'HIGH', 'URGENT'] as JobPriority[]).map(
+                  (p) => (
+                    <option key={p} value={p}>
+                      {CONSTRUCTION_PRIORITY_LABELS[
+                        p as ConstructionPriority
+                      ] ?? p}
+                    </option>
+                  ),
+                )}
+              </select>
+            </dd>
+          </dl>
+          <div className="switches" style={{ marginTop: '0.35rem' }}>
+            {!prod.order?.active && buildingRecipes[0] && (
+              <button
+                type="button"
+                className="primary"
+                onClick={() =>
+                  setProductionOrderAction(
+                    building.id,
+                    prod.selectedRecipeId ?? buildingRecipes[0].id,
+                    'REPEAT',
+                    10,
+                  )
+                }
+              >
+                Bắt đầu sản xuất lặp
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setProductionPausedAction(prod.id, !prod.paused)}
+            >
+              {prod.paused ? 'Tiếp tục xưởng' : 'Tạm dừng xưởng'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* AQUACULTURE POND CONTROLS */}
+      {pond && (
+        <div className="lt-workforce-box">
+          <strong className="lt-heading-row">
+            <GameIcon name="fish" size={16} />
+            <span>Quản lý Ao cá</span>
+          </strong>
+          <dl style={{ marginTop: '0.35rem' }}>
+            <dt>Số lượng cá</dt>
+            <dd>
+              {pond.stockCount}/{pond.maxStock} · Giai đoạn {pond.stage} (
+              {Math.round(pond.growthProgress * 100)}%)
+            </dd>
+            <dt>Thức ăn / Chất lượng nước</dt>
+            <dd>
+              {pond.feedStock.toFixed(1)} cám · {pond.waterQuality}% nước
+            </dd>
+          </dl>
+          <button
+            type="button"
+            disabled={pond.stockCount >= pond.maxStock}
+            onClick={() => stockPondAction(pond.id, 4)}
+          >
+            Thả +4 cá giống (8 xu)
+          </button>
+        </div>
+      )}
+
+      {/* ANIMAL ENCLOSURE CONTROLS */}
+      {enclosure && (
+        <div className="lt-workforce-box">
+          <strong className="lt-heading-row">
+            <GameIcon name="animals" size={16} />
+            <span>Quản lý Chuồng trại</span>
+          </strong>
+          <dl style={{ marginTop: '0.35rem' }}>
+            <dt>Đàn vật nuôi</dt>
+            <dd>
+              {enclosure.count}/{enclosure.maxCapacity} · Sản lượng{' '}
+              {Math.round(enclosure.productionProgress * 100)}%
+            </dd>
+            <dt>Thức ăn / Nước</dt>
+            <dd>
+              {enclosure.feedStock.toFixed(1)} ăn ·{' '}
+              {enclosure.waterStock.toFixed(1)} nước
+            </dd>
+          </dl>
+          <button
+            type="button"
+            disabled={enclosure.count >= enclosure.maxCapacity}
+            onClick={() => acquireAnimalAction(enclosure.id, 2)}
+          >
+            Mua +2 vật nuôi (10 xu)
+          </button>
+        </div>
+      )}
+
+      {/* UNIFIED ASSIGNED WORKERS LIST & MANUAL ASSIGNMENT */}
+      {activeWorkplaceJob && workplaceCounts && (
+        <div className="materials-table" style={{ marginTop: '0.5rem' }}>
+          <strong>
+            Nhân công đang làm việc ({workplaceCounts.working} làm ·{' '}
+            {workplaceCounts.travelling} đang đi / {workplaceCounts.desired}{' '}
+            cần)
+          </strong>
+          {workplaceAssignments.length === 0 && (
+            <div className="material-row">
+              <span>Chưa có dân làng được phân công trực tiếp.</span>
+            </div>
+          )}
+          {workplaceAssignments.map((a) => {
+            const v = village.villagers[a.villagerId]
+            const t = village.tasks[a.taskId]
+            if (!v) return null
+            return (
+              <div key={a.id} className="material-row">
+                <button
+                  type="button"
+                  className="site-title-btn"
+                  onClick={() => selectVillager(v.id)}
+                >
+                  {v.fullName}
+                </button>
+                <span>
+                  {t ? TASK_STATUS_LABELS[t.status] : ''}{' '}
+                  <button
+                    type="button"
+                    className="ghost-btn"
+                    onClick={() => unassignVillagerManual(v.id)}
+                  >
+                    Gỡ
+                  </button>
+                </span>
+              </div>
+            )
+          })}
+          {activeWorkplaceJob.status !== 'PAUSED' &&
+            candidateWorkers.length > 0 && (
+              <select
+                aria-label="Phân công dân làng thủ công"
+                value=""
+                style={{ marginTop: '0.35rem', width: '100%' }}
+                onChange={(e) => {
+                  if (e.target.value) {
+                    assignVillagerManual(e.target.value, activeWorkplaceJob.id)
+                  }
+                }}
+              >
+                <option value="">+ Phân công thủ công...</option>
+                {candidateWorkers.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.fullName} ({v.occupationId})
+                  </option>
+                ))}
+              </select>
+            )}
+        </div>
+      )}
 
       <div className="inspector-actions">
         <button type="button" onClick={focusBuilding}>

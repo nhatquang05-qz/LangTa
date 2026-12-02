@@ -1,14 +1,18 @@
 import {
   facingToVillagerFacing,
+  type BuildingInstanceId,
   type ConstructionSiteId,
   type GameEvent,
   type JobDefinition,
   type JobSchedulerConfig,
   type SkillProgressionConfig,
+  type TilePosition,
+  type VillagerSkillId,
   type VillagerTraitDefinition,
   type VillageState,
   type WorkContribution,
 } from '@langta/shared'
+import type { BuildingCatalogs } from '../buildings/validation.ts'
 import { areMaterialsDelivered } from '../construction/adapters.ts'
 import { resolveFacingDirection } from '../navigation/speed.ts'
 import {
@@ -16,24 +20,13 @@ import {
   computeEffectiveTraitModifiers,
   DEFAULT_SKILL_PROGRESSION,
 } from '../villagers/rules.ts'
+import { isVillagerAtWorkplaceWorkPoint } from '../workplace/system.ts'
 import {
   cleanupExpiredWorkReservations,
   unassignVillagerFromJob,
 } from './commands.ts'
-import { computeWorkerEfficiency } from './efficiency.ts'
+import { computeWorkerEfficiency, findJobDefinition } from './efficiency.ts'
 import { FALLBACK_JOB_SCHEDULER_CONFIG } from './stateMachine.ts'
-
-function isAdjacentToBuilding(
-  villagerPos: { x: number; y: number },
-  occupiedTiles: readonly { x: number; y: number }[],
-): boolean {
-  for (const t of occupiedTiles) {
-    const dx = Math.abs(villagerPos.x - t.x)
-    const dy = Math.abs(villagerPos.y - t.y)
-    if (dx <= 1 && dy <= 1) return true
-  }
-  return false
-}
 
 export function stepJobExecution(
   state: VillageState,
@@ -41,14 +34,21 @@ export function stepJobExecution(
   traitCatalog: readonly VillagerTraitDefinition[] = [],
   skillConfig: SkillProgressionConfig = DEFAULT_SKILL_PROGRESSION,
   schedulerConfig: JobSchedulerConfig = FALLBACK_JOB_SCHEDULER_CONFIG,
+  catalogs?: Pick<BuildingCatalogs, 'buildings'>,
+  explicitOffsets?: Readonly<Record<string, readonly TilePosition[]>>,
 ): {
   state: VillageState
   contributionsBySite: Map<ConstructionSiteId, WorkContribution[]>
+  contributionsByBuilding: Map<BuildingInstanceId, WorkContribution[]>
   events: GameEvent[]
 } {
   let current = state
   const events: GameEvent[] = []
   const contributionsBySite = new Map<ConstructionSiteId, WorkContribution[]>()
+  const contributionsByBuilding = new Map<
+    BuildingInstanceId,
+    WorkContribution[]
+  >()
 
   // 1. Clean expired work reservations.
   const cleanedRes = cleanupExpiredWorkReservations(
@@ -140,11 +140,21 @@ export function stepJobExecution(
         }
         if (!areMaterialsDelivered(site)) continue
 
-        const atValidPos =
-          (task.targetAccessTile &&
-            villager.position.x === task.targetAccessTile.x &&
-            villager.position.y === task.targetAccessTile.y) ||
-          isAdjacentToBuilding(villager.position, building.occupiedTiles)
+        const reservedTile = task.workPointTile ?? task.targetAccessTile
+        const atValidPos = catalogs
+          ? isVillagerAtWorkplaceWorkPoint(
+              current,
+              villager,
+              building.id,
+              reservedTile,
+              catalogs,
+              explicitOffsets,
+            )
+          : Boolean(
+              reservedTile &&
+              villager.position.x === reservedTile.x &&
+              villager.position.y === reservedTile.y,
+            )
 
         if (atValidPos) {
           const facing = resolveFacingDirection(
@@ -189,56 +199,168 @@ export function stepJobExecution(
             },
           )
         }
+      } else if (job.target.kind === 'building') {
+        const building = current.buildings[job.target.buildingId]
+        if (!building || building.status !== 'completed') continue
+        const reservedTile = task.workPointTile ?? task.targetAccessTile
+        const atValidPos = catalogs
+          ? isVillagerAtWorkplaceWorkPoint(
+              current,
+              villager,
+              building.id,
+              reservedTile,
+              catalogs,
+              explicitOffsets,
+            )
+          : Boolean(
+              reservedTile &&
+              villager.position.x === reservedTile.x &&
+              villager.position.y === reservedTile.y,
+            )
+
+        if (atValidPos) {
+          const facing = resolveFacingDirection(
+            building.x - villager.position.x,
+            building.y - villager.position.y,
+            villager.movement.facing,
+          )
+          current = {
+            ...current,
+            tasks: {
+              ...current.tasks,
+              [task.id]: {
+                ...task,
+                status: 'IN_PROGRESS',
+                startedAtTick: current.clock.tick,
+              },
+            },
+            villagers: {
+              ...current.villagers,
+              [villager.id]: {
+                ...villager,
+                state: 'WORKING',
+                facing: facingToVillagerFacing(facing),
+                movement: { ...villager.movement, facing },
+              },
+            },
+          }
+          events.push(
+            {
+              type: 'TASK_STARTED',
+              taskId: task.id,
+              jobId: job.id,
+              assignmentId: task.assignmentId ?? '',
+              villagerId: villager.id,
+            },
+            {
+              type: 'VILLAGER_WORK_STARTED',
+              villagerId: villager.id,
+              jobId: job.id,
+              taskId: task.id,
+              assignmentId: task.assignmentId ?? '',
+            },
+          )
+        }
       }
     }
   }
 
-  // 3. Gather real work contributions ONLY from IN_PROGRESS tasks where villager is BUILDING at valid site.
+  // 3. Gather real work contributions ONLY from IN_PROGRESS tasks where villager is at a valid WorkPoint.
   for (const task of Object.values(current.tasks)) {
     if (task.status !== 'IN_PROGRESS' || !task.assignedVillagerId) continue
     const villager = current.villagers[task.assignedVillagerId]
     const job = current.jobs[task.jobId]
     if (!villager || !job || job.status !== 'ACTIVE') continue
     if (villager.state !== 'BUILDING' && villager.state !== 'WORKING') continue
-    if (job.target.kind !== 'construction_site') continue
 
-    const site = current.constructionSites[job.target.siteId]
-    const building = current.buildings[job.target.buildingId]
-    if (
-      !site ||
-      !building ||
-      site.paused ||
-      site.status !== 'UNDER_CONSTRUCTION' ||
-      !areMaterialsDelivered(site)
-    ) {
-      continue
+    if (job.target.kind === 'construction_site') {
+      const site = current.constructionSites[job.target.siteId]
+      const building = current.buildings[job.target.buildingId]
+      if (
+        !site ||
+        !building ||
+        site.paused ||
+        site.status !== 'UNDER_CONSTRUCTION' ||
+        !areMaterialsDelivered(site)
+      ) {
+        continue
+      }
+
+      const eff = computeWorkerEfficiency(
+        villager,
+        job,
+        jobDefs,
+        traitCatalog,
+        skillConfig,
+        schedulerConfig,
+      )
+      if (eff.effectiveWorkRate <= 0) continue
+
+      const list = contributionsBySite.get(site.id) ?? []
+      list.push({
+        villagerId: villager.id,
+        jobId: job.id,
+        taskId: task.id,
+        siteId: site.id,
+        amount: eff.effectiveWorkRate,
+        efficiency: eff.effectiveWorkRate,
+        expGranted: 0,
+        tick: current.clock.tick,
+      })
+      contributionsBySite.set(site.id, list)
+    } else if (job.target.kind === 'building') {
+      const building = current.buildings[job.target.buildingId]
+      if (!building || building.status !== 'completed') continue
+
+      // Verify villager is actually standing at a valid WorkPoint of this workplace.
+      const reservedTile = task.workPointTile ?? task.targetAccessTile
+      const atValidPos = catalogs
+        ? isVillagerAtWorkplaceWorkPoint(
+            current,
+            villager,
+            building.id,
+            reservedTile,
+            catalogs,
+            explicitOffsets,
+          )
+        : Boolean(
+            reservedTile &&
+            villager.position.x === reservedTile.x &&
+            villager.position.y === reservedTile.y,
+          )
+      if (!atValidPos) continue
+
+      const eff = computeWorkerEfficiency(
+        villager,
+        job,
+        jobDefs,
+        traitCatalog,
+        skillConfig,
+        schedulerConfig,
+      )
+      if (eff.effectiveWorkRate <= 0) continue
+
+      const list = contributionsByBuilding.get(building.id) ?? []
+      list.push({
+        villagerId: villager.id,
+        jobId: job.id,
+        taskId: task.id,
+        siteId: null,
+        amount: eff.effectiveWorkRate,
+        efficiency: eff.effectiveWorkRate,
+        expGranted: 0,
+        tick: current.clock.tick,
+      })
+      contributionsByBuilding.set(building.id, list)
     }
-
-    const eff = computeWorkerEfficiency(
-      villager,
-      job,
-      jobDefs,
-      traitCatalog,
-      skillConfig,
-      schedulerConfig,
-    )
-    if (eff.effectiveWorkRate <= 0) continue
-
-    const list = contributionsBySite.get(site.id) ?? []
-    list.push({
-      villagerId: villager.id,
-      jobId: job.id,
-      taskId: task.id,
-      siteId: site.id,
-      amount: eff.effectiveWorkRate,
-      efficiency: eff.effectiveWorkRate,
-      expGranted: 0,
-      tick: current.clock.tick,
-    })
-    contributionsBySite.set(site.id, list)
   }
 
-  return { state: current, contributionsBySite, events }
+  return {
+    state: current,
+    contributionsBySite,
+    contributionsByBuilding,
+    events,
+  }
 }
 
 export function grantAcceptedWorkExperience(
@@ -248,6 +370,7 @@ export function grantAcceptedWorkExperience(
   skillConfig: SkillProgressionConfig = DEFAULT_SKILL_PROGRESSION,
   schedulerConfig: JobSchedulerConfig = FALLBACK_JOB_SCHEDULER_CONFIG,
   includeCompletionBonus = false,
+  jobDefs: readonly JobDefinition[] = [],
 ): { state: VillageState; events: GameEvent[] } {
   if (acceptedContributions.length === 0) return { state, events: [] }
 
@@ -288,20 +411,24 @@ export function grantAcceptedWorkExperience(
       (includeCompletionBonus ? schedulerConfig.completionBonusExp : 0)
     const expAmount = Math.max(1, Math.round(rawExp * expMult))
 
-    const currentSkill = villager.skills.construction
+    const job = state.jobs[c.jobId]
+    const def = job ? findJobDefinition(jobDefs, job.definitionId) : undefined
+    const skillId: VillagerSkillId = def?.requirement.skillId ?? 'construction'
+
+    const currentSkill = villager.skills[skillId]
     if (!currentSkill) continue
     const res = addSkillExperienceToRecord(currentSkill, expAmount, skillConfig)
     nextVillagers[c.villagerId] = {
       ...villager,
       skills: {
         ...villager.skills,
-        construction: res.skill,
+        [skillId]: res.skill,
       },
     }
     events.push({
       type: 'VILLAGER_SKILL_EXPERIENCE_GAINED',
       villagerId: c.villagerId,
-      skillId: 'construction',
+      skillId,
       amount: expAmount,
       totalExperience: res.skill.experience,
     })
@@ -309,7 +436,7 @@ export function grantAcceptedWorkExperience(
       events.push({
         type: 'VILLAGER_SKILL_LEVEL_UP',
         villagerId: c.villagerId,
-        skillId: 'construction',
+        skillId,
         previousLevel: res.previousLevel,
         nextLevel: res.skill.level,
       })

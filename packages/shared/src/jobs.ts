@@ -1,6 +1,7 @@
 import type { BuildingId, BuildingInstanceId } from './buildings.ts'
 import type { ConstructionSiteId } from './construction.ts'
 import type { VillagerId, VillagerSkillId } from './villagers.ts'
+import type { WorkplaceSubTaskKind } from './workplace.ts'
 import type { TilePosition } from './world.ts'
 
 export type JobId = string
@@ -51,6 +52,8 @@ export type TaskType =
   | 'deliver_materials'
   | 'gather_resource'
   | 'farm_plot'
+  | 'animal_care'
+  | 'aquaculture_care'
   | 'craft_recipe'
 
 export type TaskStatus =
@@ -146,12 +149,14 @@ export interface TaskInstance {
   id: TaskId
   jobId: JobId
   type: TaskType
+  subTaskKind?: WorkplaceSubTaskKind
   status: TaskStatus
   priority: JobPriority
   assignedVillagerId: VillagerId | null
   assignmentId: AssignmentId | null
   movementCommandId: string | null
   targetAccessTile: TilePosition | null
+  workPointTile?: TilePosition | null
   workContributed: number
   retryCount: number
   nextRetryTick: number
@@ -185,6 +190,7 @@ export interface WorkReservation {
   taskId: TaskId
   villagerId: VillagerId
   accessTile: TilePosition | null
+  workPointId?: string
   reservedAtTick: number
   expiresAtTick: number
 }
