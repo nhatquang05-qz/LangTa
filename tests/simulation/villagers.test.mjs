@@ -14,7 +14,6 @@ import {
 } from '@langta/game-data'
 import {
   areTraitsCompatible,
-  assignConstructionWorkers,
   assignVillagerHome,
   calculateSkillEfficiency,
   canTransitionVillagerState,
@@ -297,10 +296,15 @@ test('housing assignment enforces capacity, rejects unfinished homes, and cleans
   assert.equal(reRes.ok, true)
   assert.equal(reRes.villager.homeBuildingId, houses[1].id)
 
-  // Place a 3rd straw_house (unfinished) -> cannot assign villager until completed!
+  // Place a 3rd straw_house (unfinished) near spawn -> cannot assign villager until completed!
+  const cx = v0.world.spawn.x + Math.floor(v0.world.spawn.width / 2)
+  const cy = v0.world.spawn.y + Math.floor(v0.world.spawn.height / 2)
   let spot = null
-  for (let y = 0; y < v0.world.height && !spot; y++) {
-    for (let x = 0; x < v0.world.width && !spot; x++) {
+  let bestDist = Infinity
+  for (let y = 0; y < v0.world.height; y++) {
+    for (let x = 0; x < v0.world.width; x++) {
+      const d = Math.abs(x - cx) + Math.abs(y - cy)
+      if (d >= bestDist) continue
       if (
         validateBuildingPlacement(
           reRes.state,
@@ -309,6 +313,7 @@ test('housing assignment enforces capacity, rejects unfinished homes, and cleans
         ).length === 0
       ) {
         spot = { x, y }
+        bestDist = d
       }
     }
   }
@@ -329,15 +334,16 @@ test('housing assignment enforces capacity, rejects unfinished homes, and cleans
   assert.equal(unfinishedErr.ok, false)
   assert.equal(unfinishedErr.error, 'HOME_NOT_COMPLETED')
 
-  // Complete 3rd house, move resident into it, then demolish it -> resident reassigned cleanly, never dangling!
-  let built = assignConstructionWorkers(placed.state, placed.site.id, 2).state
-  for (let i = 0; i < 60; i++) {
+  // Complete 3rd house with real villager construction work, move resident into it, then demolish it -> never dangling!
+  let built = placed.state
+  for (let i = 0; i < 200; i++) {
     built = stepVillageTick(
       built,
       gameConfig,
       catalogs,
       constructionConfig,
     ).state
+    if (built.buildings[placed.building.id]?.status === 'completed') break
   }
   const moved = assignVillagerHome(
     built,

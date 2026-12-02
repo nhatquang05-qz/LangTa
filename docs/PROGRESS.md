@@ -1,5 +1,18 @@
 # Tiến độ · 2026-12-02
 
+## Phase 3.3 · Hoàn thành
+
+TypeScript strict, ESLint, Prettier, build và toàn bộ 61 test Node.js đều đạt (14 `game-data`, 6 `camera-input`, 6 `buildings`, 7 `construction`, 5 `jobs`, 6 `navigation`, 6 `villagers`, 2 `clock`, 9 `world`). Vite vẫn cảnh báo kích thước chunk client chứa Phaser (~457 kB gzip).
+
+- Bổ sung hợp đồng `JobDefinition`, `JobInstance`, `TaskInstance`, `WorkerAssignment`, `WorkReservation`, `WorkContribution`, `WorkerPreference`, `JobSchedulerConfig`, `JobSummary` và 21 domain events trong `packages/shared/src/jobs.ts`; mở rộng `VillagerInstance` và `VillageState`.
+- Thêm `jobDefinitions` (`construction` hoạt động + 6 định nghĩa mở rộng Phase 4+), `taskDefinitions`, `jobSchedulerConfig` và `defaultWorkerPreference` trong `packages/game-data/src/jobs.ts`.
+- Triển khai `stateMachine.ts`, `registry.ts`, `efficiency.ts`, `provider.ts`, `commands.ts`, `scheduler.ts` và `execution.ts` trong `packages/simulation/src/jobs/`; **thay thế hoàn toàn Temporary Construction Workforce** bằng đóng góp thực tế từ NPC trong `stepVillageTick` theo thứ tự cập nhật tất định.
+- Mở rộng `VillagerRenderer` (hoạt ảnh thi công 4 hướng `work_*`), tạo `JobManagementPanel` (2 tab: Danh sách công việc & Nhân lực/Ưu tiên), thay thế toàn bộ UI nhân công tạm trong `BuildingInspector` & `ConstructionPanel` bằng nhân công thật và mở rộng `VillagerInspector`.
+- Sửa 2 lỗi phát hiện khi kiểm thử: (1) `isVillagerEligibleForJob` lọc loại trừ dân đang `MOVING`/`PATH_PENDING` trong lịch tự động để Job Scheduler không chiếm quyền lệnh di chuyển thủ công/dev; (2) cập nhật `tests/simulation/villagers.test.mjs` hoàn thành nhà tranh thứ 3 bằng nhân công thật thay vì temporary workforce.
+- Benchmark Node.js (64×64, 3 công trường): Job Scheduler + Movement + Work Execution đạt ~0,53–0,75 ms/tick cho 50–250 NPC.
+- Browser smoke tests trên `http://localhost:5173/` đạt 4/4 nhóm (mở `Quản lý công việc` & `Nhân lực & Ưu tiên`, đặt `Nhà tranh` tự động nhận việc → đi tới công trường → thi công hoàn thành tăng `Dân số 5/9` → `Hồ Lan Hạnh` nhận `59/75` EXP xây dựng → về `Đang chờ việc`, đặt `Giếng làng` hiển thị `2.27 công/tick` + pause/resume/hủy sạch, regenerate `job-regen-33`, responsive 375 px và StrictMode remount `PASS`, 0 lỗi console).
+- Chi tiết tại [JOB_SYSTEM.md](JOB_SYSTEM.md), [TASK_SYSTEM.md](TASK_SYSTEM.md) và [WORKFORCE_MANAGEMENT.md](WORKFORCE_MANAGEMENT.md).
+
 ## Phase 3.2 · Hoàn thành
 
 TypeScript strict, ESLint, Prettier, build và toàn bộ 56 test Node.js đều đạt (14 `game-data`, 6 `camera-input`, 6 `buildings`, 7 `construction`, 6 `navigation`, 6 `villagers`, 2 `clock`, 9 `world`). Vite vẫn cảnh báo kích thước chunk client chứa Phaser (~445 kB gzip).

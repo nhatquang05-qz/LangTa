@@ -5,6 +5,15 @@ import type {
 } from './construction.ts'
 import type { Entity, GameClock } from './index.ts'
 import type {
+  AssignmentId,
+  JobId,
+  JobInstance,
+  TaskId,
+  TaskInstance,
+  WorkerAssignment,
+  WorkReservation,
+} from './jobs.ts'
+import type {
   NavigationGrid,
   PathReservation,
   QueuedPathRequest,
@@ -73,6 +82,14 @@ export interface VillageState {
   nextMovementCommandSeq: number
   pathQueue: QueuedPathRequest[]
   pathReservations: Record<string, PathReservation>
+  jobs: Record<JobId, JobInstance>
+  tasks: Record<TaskId, TaskInstance>
+  assignments: Record<AssignmentId, WorkerAssignment>
+  workReservations: Record<string, WorkReservation>
+  nextJobSeq: number
+  nextTaskSeq: number
+  nextAssignmentSeq: number
+  lastScheduleTick: number
   workforcePool: number
   gameSpeed: number
   paused: boolean

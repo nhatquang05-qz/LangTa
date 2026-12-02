@@ -131,12 +131,11 @@ Các trạng thái của `VillagerState`: `idle`, `moving`, `working`, `resting`
 - `VillageState.population` luôn bằng `villagers.length`; `VillageState.workforcePool` luôn bằng `getWorkingAgePopulation(state)` (số dân ở giai đoạn có `canWork === true`, mặc định 5).
 - Construction System Phase 2.2 vẫn tiếp tục vận hành bằng pool nhân công tạm thời này mà không tạo NPC giả.
 
-## 16. Giới hạn đã biết trong Phase 3.1–3.2
+## 16. Giới hạn đã biết trong Phase 3.1–3.3
 
-- Phase 3.2 đã bổ sung Navigation Grid, tìm đường A*, di chuyển NPC theo simulation tick, hoạt ảnh đi bộ 4 hướng và điều khiển dev `Di chuyển tới (Dev)` (xem [PATHFINDING_SYSTEM.md](PATHFINDING_SYSTEM.md) và [NPC_MOVEMENT.md](NPC_MOVEMENT.md)).
-- Chưa có Job Scheduler và phân công NPC thật đi xây công trường hay sản xuất.
-- Chưa có cơ chế tự động giảm nhu cầu theo thời gian, tiêu thụ gạo/nước, ăn uống, ngủ nghỉ.
-- Chưa có lão hóa theo ngày game, kết hôn, sinh con hay tử vong.
+- Phase 3.2 đã bổ sung Navigation Grid, tìm đường A*, di chuyển NPC theo simulation tick và hoạt ảnh đi bộ 4 hướng ([PATHFINDING_SYSTEM.md](PATHFINDING_SYSTEM.md), [NPC_MOVEMENT.md](NPC_MOVEMENT.md)).
+- Phase 3.3 đã bổ sung Job & Task System, Job Scheduler, thay thế nhân công thi công tạm thời bằng đóng góp thực tế từ NPC kèm EXP kỹ năng xây dựng và hoạt ảnh thi công ([JOB_SYSTEM.md](JOB_SYSTEM.md), [TASK_SYSTEM.md](TASK_SYSTEM.md), [WORKFORCE_MANAGEMENT.md](WORKFORCE_MANAGEMENT.md)).
+- Chưa có cơ chế tự động giảm nhu cầu theo thời gian, tiêu thụ gạo/nước, ăn uống, ngủ nghỉ, lão hóa hay sinh tử.
 - Hình ảnh nhân vật là procedural placeholder; sprite pixel art chính thức thuộc giai đoạn mỹ thuật sau.
 
 ## 17. Kế hoạch tích hợp Phase 3.2 & Phase 3.3

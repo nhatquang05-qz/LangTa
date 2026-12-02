@@ -10,6 +10,7 @@ import { BuildMenu } from './components/BuildMenu'
 import { BuildingInspector } from './components/BuildingInspector'
 import { VillagerInspector } from './components/VillagerInspector'
 import { VillagerPanel } from './components/VillagerPanel'
+import { JobManagementPanel } from './components/JobManagementPanel'
 import { ConstructionPanel } from './components/ConstructionPanel'
 import { CameraControls } from './components/CameraControls'
 import { Minimap } from './components/Minimap'
@@ -29,6 +30,7 @@ export default function App() {
   const minimapVisible = useGameView((s) => s.minimapVisible)
   const buildMenuOpen = useGameView((s) => s.buildMenuOpen)
   const villagerPanelOpen = useGameView((s) => s.villagerPanelOpen)
+  const jobPanelOpen = useGameView((s) => s.jobPanelOpen)
   const inputMode = useGameView((s) => s.inputMode)
   const activeBuildId = useGameView((s) => s.activeBuildId)
   const previewRotation = useGameView((s) => s.previewRotation)
@@ -50,6 +52,7 @@ export default function App() {
   const toggleDebugAccessPoints = useGameView((s) => s.toggleDebugAccessPoints)
   const toggleBuildMenu = useGameView((s) => s.toggleBuildMenu)
   const toggleVillagerPanel = useGameView((s) => s.toggleVillagerPanel)
+  const toggleJobPanel = useGameView((s) => s.toggleJobPanel)
   const toggleDemolishMode = useGameView((s) => s.toggleDemolishMode)
   const rotatePreview = useGameView((s) => s.rotatePreview)
   const cancelAction = useGameView((s) => s.cancelAction)
@@ -91,7 +94,7 @@ export default function App() {
         <div className="brand">
           <span aria-hidden="true">❖</span> Làng Ta
         </div>
-        <small>PHASE 3.2</small>
+        <small>PHASE 3.3</small>
       </header>
       <ResourceHud />
       <main>
@@ -204,6 +207,23 @@ export default function App() {
                 </button>
                 <button
                   type="button"
+                  aria-pressed={jobPanelOpen}
+                  onClick={toggleJobPanel}
+                >
+                  Công việc (
+                  {village
+                    ? Object.values(village.jobs).filter(
+                        (j) =>
+                          j.status === 'PENDING' ||
+                          j.status === 'ACTIVE' ||
+                          j.status === 'PAUSED' ||
+                          j.status === 'BLOCKED',
+                      ).length
+                    : 0}
+                  )
+                </button>
+                <button
+                  type="button"
                   className={inputMode === 'demolish' ? 'danger-active' : ''}
                   aria-pressed={inputMode === 'demolish'}
                   onClick={toggleDemolishMode}
@@ -282,6 +302,7 @@ export default function App() {
           <aside>
             <BuildMenu />
             <VillagerPanel />
+            <JobManagementPanel />
             {selection?.kind === 'villager' ? (
               <VillagerInspector />
             ) : selection?.kind === 'building' ? (

@@ -1,5 +1,13 @@
 # Lịch sử thay đổi
 
+## 2026-12-02 · Phase 3.3
+
+- Thêm hợp đồng `JobDefinition`, `JobInstance`, `TaskInstance`, `WorkerAssignment`, `WorkReservation`, `WorkContribution`, `WorkerPreference`, `JobSchedulerConfig`, `JobSummary` và 21 job/task domain events trong `packages/shared/src/jobs.ts`; mở rộng `VillagerInstance` và `VillageState`.
+- Thêm `jobDefinitions`, `taskDefinitions`, `jobSchedulerConfig` và `defaultWorkerPreference` trong `packages/game-data/src/jobs.ts`.
+- Triển khai `stateMachine.ts`, `registry.ts`, `efficiency.ts`, `provider.ts`, `commands.ts`, `scheduler.ts` và `execution.ts` trong `packages/simulation/src/jobs/`; thay thế hoàn toàn Temporary Construction Workforce bằng đóng góp lao động thực tế từ NPC trong `stepVillageTick` và đồng bộ pause/resume/priority/cancel.
+- Mở rộng `VillagerRenderer` với hoạt ảnh thi công 4 hướng (`work_*`), xây dựng `JobManagementPanel` (2 tab: Danh sách công việc & Nhân lực/Ưu tiên), thay thế hoàn toàn UI nhân công tạm trong `BuildingInspector` & `ConstructionPanel` bằng nhân công thật, và mở rộng `VillagerInspector`.
+- Bổ sung 5 bộ test unit/integration/benchmark (gồm vòng lặp đầy đủ đặt nhà → nhận việc → di chuyển → thi công → hoàn thành → EXP → nhận việc tiếp) tại `tests/simulation/jobs.test.mjs` và tài liệu [JOB_SYSTEM.md](JOB_SYSTEM.md), [TASK_SYSTEM.md](TASK_SYSTEM.md), [WORKFORCE_MANAGEMENT.md](WORKFORCE_MANAGEMENT.md).
+
 ## 2026-12-02 · Phase 3.2
 
 - Thêm hợp đồng `NavigationGrid`, `NavigationCell`, `NavigationConfig`, `PathfindingRequest`/`Result`/`Status`, `MovementState`/`Command`/`Target`/`Speed`, `FacingDirection`, `BuildingAccessPoint`, `PathReservation` và 10 movement domain events trong `packages/shared/src/navigation.ts`; bổ sung `movement` trên `VillagerInstance`, `navigation`/`pathQueue`/`pathReservations` trên `VillageState`, `BLOCKED_BY_VILLAGER` trên `PlacementErrorCode` và `'move_target'` trên `InputMode`.

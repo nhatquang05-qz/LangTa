@@ -24,6 +24,7 @@ import {
   instantMaterialDeliveryAdapter,
   type MaterialDeliveryAdapter,
 } from '../construction/adapters.ts'
+import { syncConstructionJobs } from '../jobs/provider.ts'
 import {
   buildNavigationGrid,
   updateNavigationRegion,
@@ -152,6 +153,14 @@ export function createVillageState(
     nextMovementCommandSeq: 1,
     pathQueue: [],
     pathReservations: {},
+    jobs: {},
+    tasks: {},
+    assignments: {},
+    workReservations: {},
+    nextJobSeq: 1,
+    nextTaskSeq: 1,
+    nextAssignmentSeq: 1,
+    lastScheduleTick: -1,
     workforcePool: scenario.population,
     gameSpeed: 1,
     paused: false,
@@ -279,7 +288,7 @@ export function placeBuilding(
     catalogs.terrain,
   )
 
-  const nextState: VillageState = {
+  const baseNextState: VillageState = {
     ...state,
     world: nextWorld,
     buildings: nextBuildings,
@@ -290,6 +299,13 @@ export function placeBuilding(
     constructionSites: nextSites,
     nextSiteSeq: state.nextSiteSeq + 1,
   }
+
+  // Automatically create the corresponding construction job when villagers exist.
+  const jobSync =
+    Object.keys(baseNextState.villagers).length > 0
+      ? syncConstructionJobs(baseNextState, catalogs)
+      : { state: baseNextState, events: [] }
+  const nextState = jobSync.state
 
   const events: (BuildingDomainEvent | ConstructionDomainEvent)[] = [
     {

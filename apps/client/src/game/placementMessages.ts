@@ -5,8 +5,12 @@ import type {
   ConstructionStatus,
   DemolitionErrorCode,
   FacingDirection,
+  JobErrorCode,
+  JobPriority,
+  JobStatus,
   MovementStatus,
   PlacementError,
+  TaskStatus,
   VillagerErrorCode,
   VillagerState,
 } from '@langta/shared'
@@ -184,4 +188,61 @@ export const FACING_LABELS: Record<FacingDirection, string> = {
   SOUTH: 'Nam',
   EAST: 'Đông',
   WEST: 'Tây',
+}
+
+export const JOB_STATUS_LABELS: Record<JobStatus, string> = {
+  PENDING: 'Chờ nhân công',
+  ACTIVE: 'Đang hoạt động',
+  PAUSED: 'Tạm dừng',
+  BLOCKED: 'Bị chặn',
+  COMPLETED: 'Hoàn thành',
+  CANCELLED: 'Đã hủy',
+  FAILED: 'Thất bại',
+}
+
+export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
+  PENDING: 'Chờ nhận',
+  RESERVED: 'Đã giữ chỗ',
+  ASSIGNED: 'Đã phân công',
+  TRAVELLING: 'Đang di chuyển',
+  IN_PROGRESS: 'Đang thi công',
+  SUSPENDED: 'Tạm ngưng',
+  COMPLETED: 'Hoàn thành',
+  CANCELLED: 'Đã hủy',
+  FAILED: 'Thất bại',
+}
+
+export const JOB_PRIORITY_LABELS: Record<JobPriority, string> = {
+  DISABLED: 'Tắt',
+  LOW: 'Thấp',
+  NORMAL: 'Bình thường',
+  HIGH: 'Cao',
+  URGENT: 'Khẩn cấp',
+}
+
+export function formatJobError(code: JobErrorCode): string {
+  switch (code) {
+    case 'VILLAGER_NOT_FOUND':
+      return 'Không tìm thấy dân làng.'
+    case 'VILLAGER_INELIGIBLE':
+      return 'Dân làng không đủ điều kiện nhận công việc này.'
+    case 'VILLAGER_BUSY_NON_INTERRUPTIBLE':
+      return 'Dân làng đang làm nhiệm vụ không thể gián đoạn.'
+    case 'JOB_NOT_FOUND':
+      return 'Không tìm thấy công việc.'
+    case 'JOB_NOT_ACTIVE':
+      return 'Công việc không ở trạng thái hoạt động.'
+    case 'JOB_UNIMPLEMENTED':
+      return 'Loại công việc này thuộc phase tiếp theo (Coming Soon).'
+    case 'JOB_FULL':
+      return 'Công việc đã đủ nhân công.'
+    case 'TARGET_UNREACHABLE':
+      return 'Không tìm được đường tiếp cận nơi làm việc.'
+    case 'INVALID_PRIORITY':
+      return 'Mức ưu tiên không hợp lệ.'
+    case 'INVALID_WORKER_LIMIT':
+      return 'Giới hạn nhân công không hợp lệ.'
+    case 'NOT_ASSIGNED':
+      return 'Dân làng chưa được phân công công việc.'
+  }
 }

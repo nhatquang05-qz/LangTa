@@ -16,6 +16,7 @@ import type {
   VillagerTraitDefinition,
   WorldState,
 } from '@langta/shared'
+import { createDefaultWorkerPreference } from '../jobs/stateMachine.ts'
 import { createInitialMovementState } from '../navigation/commands.ts'
 import { seededRandom, type Random } from '../world/random.ts'
 import {
@@ -231,7 +232,10 @@ export function generateStartingVillagers(
       position: { ...position },
       homeBuildingId,
       workplaceBuildingId: null,
+      currentJobId: null,
       currentTaskId: null,
+      currentAssignmentId: null,
+      workPreference: createDefaultWorkerPreference(),
       state: 'IDLE',
       facing: 'south',
       movement: createInitialMovementState(position, 'south'),

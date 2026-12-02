@@ -1,3 +1,9 @@
+export {
+  defaultWorkerPreference,
+  jobDefinitions,
+  jobSchedulerConfig,
+  taskDefinitions,
+} from './jobs.ts'
 export { buildingAccessOffsets, navigationConfig } from './navigation.ts'
 export {
   vietnameseNames,

@@ -61,8 +61,7 @@ Các lệnh chuẩn cho gameplay tương lai (Phase 3.3+) và dev controls:
 | 250 NPC                    |                    ~0,31 ms |    ~1,57 ms |
 | 500 NPC                    |                    ~0,79 ms |    ~3,94 ms |
 
-## 8. Giới hạn hiện tại & Kế hoạch Phase 3.3 (Job System)
+## 8. Giới hạn hiện tại & Tích hợp Phase 3.3 (Job System)
 
-- Chưa có Job Scheduler tự động gán việc, chưa cho NPC vào bên trong công trình hay đóng góp công xây dựng thực tế (nhân công thi công vẫn dùng temporary pool Phase 2.2/3.1).
-- Chưa có hệ thống đường lát (`Road System`), chỉ mới chuẩn bị `roadSpeedMultiplier`.
-- **Phase 3.3 — Job & Task System:** sẽ gọi `requestMoveToBuilding` / `requestMoveToNaturalObject`, lắng nghe `VILLAGER_MOVEMENT_COMPLETED` và `VILLAGER_MOVEMENT_FAILED` theo `commandId` để chuyển NPC sang làm việc (`WORKING` / `BUILDING` / `GATHERING`) và thay thế `temporaryWorkforceAdapter`.
+- **Phase 3.3 (đã hoàn thành):** `JobScheduler` và `WorkExecutionSystem` đã tích hợp trực tiếp với `requestMoveToBuilding`, `cancelMovement` và đối chiếu `commandId` để chuyển dân sang thi công (`BUILDING`) khi tới nơi, thay thế hoàn toàn nhân công thi công tạm thời (xem [JOB_SYSTEM.md](JOB_SYSTEM.md) và [TASK_SYSTEM.md](TASK_SYSTEM.md)).
+- Chưa cho NPC vào bên trong công trình và chưa có Road System (chỉ chuẩn bị `roadSpeedMultiplier`).

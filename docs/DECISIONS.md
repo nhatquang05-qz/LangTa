@@ -1,5 +1,11 @@
 # Quyết định kỹ thuật
 
+## Phase 3.3
+
+- **Thay thế hoàn toàn Temporary Construction Workforce bằng đóng góp NPC thật.** Khi làng có dân làng (`Object.keys(state.villagers).length > 0`), `stepVillageTick` chỉ chấp nhận `WorkContribution` từ các task `IN_PROGRESS` của NPC thực tế; `temporaryWorkforceAdapter` bị vô hiệu hóa để không tồn tại hai nguồn tiến độ song song (chỉ giữ tương thích cho unit test Phase 2.2 không có dân làng).
+- **Cộng EXP kỹ năng xây dựng theo lượng công thực tế được chấp nhận.** Gắn EXP với `acceptedDelta` từ Construction System giúp ngăn cộng EXP khi đang di chuyển, đang tạm dừng, hay cộng trùng khi hoàn thành.
+- **Job Scheduler không chiếm quyền dân đang chạy lệnh di chuyển thủ công/dev.** `isVillagerEligibleForJob` lọc loại trừ dân đang `MOVING`/`PATH_PENDING` trong lịch tự động; ngược lại, lệnh `Di chuyển tới (Dev)` chủ động gọi `unassignVillagerFromJob` trước để không làm lệch trạng thái assignment.
+
 ## Phase 3.2
 
 - **Mô hình thống nhất cho Terrain Movement Cost và tốc độ hiệu dụng.** Chi phí đi vào ô `C` từ `packages/game-data/src/terrain.ts` đồng thời nhân tốc độ di chuyển với `1 / C`, bảo đảm thời gian đi thực tế khớp 100% với tổng chi phí đường đi A* và heuristic Manhattan `* minMovementCost` luôn admissible.

@@ -10,6 +10,7 @@
 | 2.2 (hoàn thành)  | Hệ thống thi công công trường, hàng đợi ưu tiên, tốc độ game, nhân công mô phỏng tạm     |
 | 3.1 (hoàn thành)  | Hệ thống dân làng độc lập, danh tính tiếng Việt, tính cách, kỹ năng, nhu cầu, nhà ở, UI  |
 | 3.2 (hoàn thành)  | Navigation Grid, A* pathfinding, di chuyển NPC, access points, vật cản động, debug UI    |
-| Dài hạn (dự kiến) | Job System, Inventory/Logistics, nông nghiệp, làng nghề, chuỗi sản xuất và kinh tế       |
+| 3.3 (hoàn thành)  | Job & Task System, Job Scheduler, thay thế nhân công tạm bằng NPC thật, quản lý nhân lực |
+| Dài hạn (dự kiến) | Resource Gathering, Inventory/Logistics, nông nghiệp, làng nghề, sản xuất và kinh tế     |
 
 Phạm vi và thứ tự các phase sau cần được xác nhận trước khi triển khai.

@@ -17,6 +17,8 @@ Phase 0.2 cung cấp 10 danh mục trong `@langta/game-data`. ID tiếng Anh dù
 
 Từ Phase 3.1, `packages/game-data/src/villagers.ts` bổ sung gói dữ liệu cấu hình dân làng (`villagerDataBundle`): `vietnameseNames` (16 họ, tên đệm & tên gọi theo giới tính/trung tính), `lifeStages` (4 giai đoạn), `villagerTraits` (14 tính cách có xung khắc đối xứng và modifier), `villagerSkills` (12 kỹ năng, mở rộng `woodworking` và `healthcare` trên 10 `Skill` của Phase 0.2), `skillProgressionConfig`, `needThresholds`, `villagerAppearanceCatalog` và `villagerGenerationConfig`.
 
+Từ Phase 3.2–3.3, `packages/game-data/src/navigation.ts` bổ sung `navigationConfig` và `buildingAccessOffsets`; `packages/game-data/src/jobs.ts` bổ sung `jobDefinitions` (`construction` hoạt động + 6 định nghĩa mở rộng cho Phase 4+), `taskDefinitions`, `jobSchedulerConfig` và `defaultWorkerPreference`.
+
 ## Tra cứu và kiểm tra
 
 ```ts

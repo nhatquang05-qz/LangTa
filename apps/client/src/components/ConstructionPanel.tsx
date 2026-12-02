@@ -1,11 +1,21 @@
 import { useState } from 'react'
-import { constructionConfig, registry } from '@langta/game-data'
+import {
+  jobDefinitions,
+  jobSchedulerConfig,
+  registry,
+  skillProgressionConfig,
+  villagerTraits,
+} from '@langta/game-data'
 import type { ConstructionPriority, ConstructionStatus } from '@langta/shared'
 import {
-  estimateRemainingTicks,
+  computeWorkerEfficiency,
   getActiveConstructionSites,
   getConstructionProgress,
   getConstructionSummary,
+  getJobAssignments,
+  getJobByConstructionSiteId,
+  getJobSummary,
+  getJobWorkerCounts,
   rotateFootprint,
 } from '@langta/simulation'
 import {
@@ -19,13 +29,16 @@ type StatusFilter = 'ALL' | 'UNDER_CONSTRUCTION' | 'WAITING' | 'PAUSED'
 function formatEta(
   ticks: number | null,
   status: ConstructionStatus,
+  travelling: number,
   gameSpeed: number,
   gamePaused: boolean,
 ): string {
   if (gamePaused || gameSpeed === 0) return 'Game tạm dừng'
   if (status === 'PAUSED') return 'Công trường tạm dừng'
   if (status === 'WAITING_MATERIALS') return 'Chờ nguyên liệu'
-  if (status === 'WAITING_WORKERS' || ticks === null) return 'Chờ nhân công'
+  if (ticks === null) {
+    return travelling > 0 ? 'Thợ đang di chuyển' : 'Chờ dân nhận việc'
+  }
   const realSec = Math.ceil(ticks / Math.max(1, gameSpeed))
   return `~${ticks}p game (${realSec}s thực)`
 }
@@ -35,7 +48,7 @@ export function ConstructionPanel() {
   const selection = useGameView((s) => s.selection)
   const cameraActions = useGameView((s) => s.cameraActions)
   const selectBuilding = useGameView((s) => s.selectBuilding)
-  const autoAssignSiteWorkers = useGameView((s) => s.autoAssignSiteWorkers)
+  const toggleJobPanel = useGameView((s) => s.toggleJobPanel)
   const setSitePriority = useGameView((s) => s.setSitePriority)
   const pauseSite = useGameView((s) => s.pauseSite)
   const resumeSite = useGameView((s) => s.resumeSite)
@@ -45,6 +58,7 @@ export function ConstructionPanel() {
   if (!village) return null
 
   const summary = getConstructionSummary(village)
+  const jobSummary = getJobSummary(village)
   const sites = getActiveConstructionSites(village).filter((site) => {
     if (filter === 'ALL') return true
     if (filter === 'UNDER_CONSTRUCTION')
@@ -74,21 +88,13 @@ export function ConstructionPanel() {
     <section className="construction-panel" aria-label="Quản lý công trường">
       <div className="section-head">
         <h2>Công trường ({summary.activeSites})</h2>
-        <button
-          type="button"
-          className="ghost-btn"
-          disabled={
-            summary.activeSites === 0 || summary.availableWorkforce === 0
-          }
-          onClick={autoAssignSiteWorkers}
-        >
-          Tự phân bổ
+        <button type="button" className="ghost-btn" onClick={toggleJobPanel}>
+          Quản lý việc
         </button>
       </div>
       <p className="temp-note">
-        Nhân công mô phỏng tạm thời: {summary.assignedWorkforce}/
-        {summary.totalWorkforcePool} đang dùng (còn {summary.availableWorkforce}
-        )
+        Nhân công thực tế: {jobSummary.workingWorkers} thi công ·{' '}
+        {jobSummary.travellingWorkers} đang đi · {jobSummary.idleWorkers} rảnh
       </p>
       <div className="site-summary-grid">
         <span>Thi công: {summary.underConstruction}</span>
@@ -122,7 +128,35 @@ export function ConstructionPanel() {
         {sites.map((site) => {
           const def = registry.buildings.get(site.definitionId)
           const progress = getConstructionProgress(site)
-          const etaTicks = estimateRemainingTicks(site, constructionConfig)
+          const job = getJobByConstructionSiteId(village, site.id)
+          const counts = job
+            ? getJobWorkerCounts(village, job.id)
+            : {
+                desired: site.workerCapacity,
+                max: site.workerCapacity,
+                assigned: 0,
+                travelling: 0,
+                working: 0,
+              }
+          let workRate = 0
+          if (job) {
+            for (const a of getJobAssignments(village, job.id)) {
+              const t = village.tasks[a.taskId]
+              const v = village.villagers[a.villagerId]
+              if (t?.status === 'IN_PROGRESS' && v) {
+                workRate += computeWorkerEfficiency(
+                  v,
+                  job,
+                  jobDefinitions,
+                  villagerTraits,
+                  skillProgressionConfig,
+                  jobSchedulerConfig,
+                ).effectiveWorkRate
+              }
+            }
+          }
+          const rem = Math.max(0, site.requiredWork - site.completedWork)
+          const etaTicks = workRate > 0 ? Math.ceil(rem / workRate) : null
           const selected =
             selection?.kind === 'building' &&
             selection.instanceId === site.buildingId
@@ -156,12 +190,13 @@ export function ConstructionPanel() {
               <div className="site-meta">
                 <span>{progress.percent}%</span>
                 <span>
-                  Nhân công: {site.assignedWorkers}/{site.workerCapacity}
+                  Thợ: {counts.working}/{counts.assigned}/{counts.desired}
                 </span>
                 <span>
                   {formatEta(
                     etaTicks,
                     site.status,
+                    counts.travelling,
                     village.gameSpeed,
                     village.paused,
                   )}

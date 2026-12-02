@@ -201,6 +201,55 @@ export {
   executeQueuedCommand,
 } from './navigation/commands.ts'
 export { stepVillagerMovement } from './navigation/movement.ts'
+export {
+  JOB_PRIORITY_RANK,
+  ALLOWED_JOB_TRANSITIONS,
+  ALLOWED_TASK_TRANSITIONS,
+  canTransitionJobStatus,
+  canTransitionTaskStatus,
+  FALLBACK_JOB_SCHEDULER_CONFIG,
+  createDefaultWorkerPreference,
+} from './jobs/stateMachine.ts'
+export {
+  compareJobsByPriority,
+  getJobById,
+  getAllJobs,
+  getAvailableJobs,
+  getActiveJobs,
+  getJobsByType,
+  getJobsByStatus,
+  getJobsByPriority,
+  getJobByConstructionSiteId,
+  getJobsByWorkplace,
+  getJobTasks,
+  getPendingTasks,
+  getJobAssignments,
+  getVillagerAssignment,
+  getJobAssignedToVillager,
+  getJobWorkerCounts,
+  getJobSummary,
+} from './jobs/registry.ts'
+export {
+  findJobDefinition,
+  computeWorkerEfficiency,
+  isVillagerEligibleForJob,
+} from './jobs/efficiency.ts'
+export { syncConstructionJobs } from './jobs/provider.ts'
+export {
+  cleanupExpiredWorkReservations,
+  assignVillagerToJob,
+  unassignVillagerFromJob,
+  releaseJobWorkers,
+  setWorkerPreference,
+  setAutomaticAssignment,
+  setJobPriority,
+  setJobWorkerLimit,
+} from './jobs/commands.ts'
+export { runJobScheduler } from './jobs/scheduler.ts'
+export {
+  stepJobExecution,
+  grantAcceptedWorkExperience,
+} from './jobs/execution.ts'
 import type { GameConfig, GameState, GameTick } from '@langta/shared'
 export type {
   GameState,

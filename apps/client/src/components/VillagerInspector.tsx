@@ -1,5 +1,7 @@
 import {
   catalogs,
+  jobDefinitions,
+  jobSchedulerConfig,
   lifeStages,
   needThresholds,
   registry,
@@ -7,16 +9,21 @@ import {
   villagerSkills,
   villagerTraits,
 } from '@langta/game-data'
-import type { NeedKey, VillagerAppearance } from '@langta/shared'
+import type { JobPriority, NeedKey, VillagerAppearance } from '@langta/shared'
 import {
+  computeWorkerEfficiency,
+  getAvailableJobs,
   getHomeResidents,
   getLifeStageDefinition,
   getNeedWarningLevel,
   getSkillProgress,
+  rotateFootprint,
 } from '@langta/simulation'
 import {
   FACING_LABELS,
+  JOB_PRIORITY_LABELS,
   MOVEMENT_STATUS_LABELS,
+  TASK_STATUS_LABELS,
   VILLAGER_STATE_LABELS,
 } from '../game/placementMessages'
 import { useGameView } from '../game/bridge'
@@ -84,6 +91,12 @@ export function VillagerInspector() {
   const clearSelection = useGameView((s) => s.clearSelection)
   const changeOccupation = useGameView((s) => s.changeOccupation)
   const assignHome = useGameView((s) => s.assignHome)
+  const assignVillagerManual = useGameView((s) => s.assignVillagerManual)
+  const unassignVillagerManual = useGameView((s) => s.unassignVillagerManual)
+  const setVillagerAutoAssign = useGameView((s) => s.setVillagerAutoAssign)
+  const setVillagerCategoryPriority = useGameView(
+    (s) => s.setVillagerCategoryPriority,
+  )
   const startMoveTarget = useGameView((s) => s.startMoveTarget)
   const cancelVillagerMovement = useGameView((s) => s.cancelVillagerMovement)
   const toggleDebugPaths = useGameView((s) => s.toggleDebugPaths)
@@ -116,6 +129,43 @@ export function VillagerInspector() {
     cameraActions?.focusWorldPoint({
       x: (villager.movement.logicalPosition.x + 0.5) * tileSizePx,
       y: (villager.movement.logicalPosition.y + 0.5) * tileSizePx,
+    })
+  }
+
+  const curJob = villager.currentJobId
+    ? village.jobs[villager.currentJobId]
+    : null
+  const curTask = villager.currentTaskId
+    ? village.tasks[villager.currentTaskId]
+    : null
+  const workplaceBuilding = villager.workplaceBuildingId
+    ? village.buildings[villager.workplaceBuildingId]
+    : null
+  const workplaceDef = workplaceBuilding
+    ? registry.buildings.get(workplaceBuilding.definitionId)
+    : null
+  const workEfficiency = curJob
+    ? computeWorkerEfficiency(
+        villager,
+        curJob,
+        jobDefinitions,
+        villagerTraits,
+        skillProgressionConfig,
+        jobSchedulerConfig,
+      )
+    : null
+  const availableJobs = getAvailableJobs(village)
+
+  const focusWorkplace = () => {
+    if (!workplaceBuilding || !workplaceDef) return
+    const fp = rotateFootprint(
+      workplaceDef.footprint,
+      workplaceBuilding.rotation,
+    )
+    const tileSizePx = village.world.tileSizePx
+    cameraActions?.focusWorldPoint({
+      x: (workplaceBuilding.x + fp.width / 2) * tileSizePx,
+      y: (workplaceBuilding.y + fp.height / 2) * tileSizePx,
     })
   }
 
@@ -215,9 +265,100 @@ export function VillagerInspector() {
             </select>
           </dd>
           <dt>Nơi làm việc</dt>
-          <dd>{villager.workplaceBuildingId ?? 'Chưa phân công'}</dd>
-          <dt>Nhiệm vụ hiện tại</dt>
-          <dd>{villager.currentTaskId ?? 'Chưa phân công'}</dd>
+          <dd>
+            {workplaceBuilding && workplaceDef
+              ? `${workplaceDef.name} (${workplaceBuilding.x}, ${workplaceBuilding.y})`
+              : 'Chưa phân công'}
+          </dd>
+          <dt>Công việc hiện tại</dt>
+          <dd>
+            {curJob
+              ? `${curJob.title} (${curTask ? TASK_STATUS_LABELS[curTask.status] : ''})`
+              : 'Đang chờ việc'}
+          </dd>
+          <dt>Hiệu suất lao động</dt>
+          <dd>
+            {workEfficiency
+              ? `${workEfficiency.effectiveWorkRate.toFixed(2)} công/tick`
+              : '—'}
+          </dd>
+          <dt>Tự động nhận việc</dt>
+          <dd>
+            <label>
+              <input
+                type="checkbox"
+                checked={villager.workPreference.automaticAssignment}
+                onChange={(e) =>
+                  setVillagerAutoAssign(villager.id, e.target.checked)
+                }
+              />{' '}
+              {villager.workPreference.automaticAssignment
+                ? 'Bật'
+                : 'Tắt (thủ công)'}
+            </label>
+          </dd>
+          <dt>Ưu tiên xây dựng</dt>
+          <dd>
+            <select
+              aria-label="Ưu tiên xây dựng cá nhân"
+              value={villager.workPreference.categoryPriorities.construction}
+              onChange={(e) =>
+                setVillagerCategoryPriority(
+                  villager.id,
+                  'construction',
+                  e.target.value as JobPriority,
+                )
+              }
+            >
+              {(
+                ['DISABLED', 'LOW', 'NORMAL', 'HIGH', 'URGENT'] as JobPriority[]
+              ).map((p) => (
+                <option key={p} value={p}>
+                  {JOB_PRIORITY_LABELS[p]}
+                </option>
+              ))}
+            </select>
+          </dd>
+          <dt>Phân công thủ công</dt>
+          <dd>
+            {curJob ? (
+              <div className="switches">
+                <button
+                  type="button"
+                  onClick={() => unassignVillagerManual(villager.id)}
+                >
+                  Gỡ công việc
+                </button>
+                {workplaceBuilding && (
+                  <button type="button" onClick={focusWorkplace}>
+                    Tới nơi làm
+                  </button>
+                )}
+              </div>
+            ) : (
+              <select
+                aria-label="Giao công việc thủ công"
+                value=""
+                disabled={availableJobs.length === 0}
+                onChange={(e) => {
+                  if (e.target.value) {
+                    assignVillagerManual(villager.id, e.target.value)
+                  }
+                }}
+              >
+                <option value="">
+                  {availableJobs.length > 0
+                    ? 'Chọn công việc...'
+                    : 'Chưa có công việc mở'}
+                </option>
+                {availableJobs.map((j) => (
+                  <option key={j.id} value={j.id}>
+                    {j.title}
+                  </option>
+                ))}
+              </select>
+            )}
+          </dd>
           <dt>Trạng thái</dt>
           <dd>
             {VILLAGER_STATE_LABELS[villager.state]} ({villager.state})

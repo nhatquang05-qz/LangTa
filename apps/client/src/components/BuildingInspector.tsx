@@ -1,17 +1,27 @@
 import { useState } from 'react'
-import { constructionConfig, registry } from '@langta/game-data'
+import {
+  constructionConfig,
+  jobDefinitions,
+  jobSchedulerConfig,
+  registry,
+  skillProgressionConfig,
+  villagerTraits,
+} from '@langta/game-data'
 import type { ConstructionPriority } from '@langta/shared'
 import {
   calculateCancellationRefund,
-  estimateRemainingTicks,
-  getAvailableWorkforce,
+  computeWorkerEfficiency,
   getConstructionProgress,
   getConstructionSiteByBuildingId,
+  getJobAssignments,
+  getJobByConstructionSiteId,
+  getJobWorkerCounts,
   rotateFootprint,
 } from '@langta/simulation'
 import {
   CONSTRUCTION_PRIORITY_LABELS,
   CONSTRUCTION_STATUS_LABELS,
+  TASK_STATUS_LABELS,
 } from '../game/placementMessages'
 import { useGameView } from '../game/bridge'
 
@@ -40,10 +50,13 @@ export function BuildingInspector() {
   const demolishConfirmId = useGameView((s) => s.demolishConfirmId)
   const cameraActions = useGameView((s) => s.cameraActions)
   const clearSelection = useGameView((s) => s.clearSelection)
+  const selectVillager = useGameView((s) => s.selectVillager)
   const requestDemolish = useGameView((s) => s.requestDemolish)
   const confirmDemolish = useGameView((s) => s.confirmDemolish)
-  const assignSiteWorkers = useGameView((s) => s.assignSiteWorkers)
   const setSitePriority = useGameView((s) => s.setSitePriority)
+  const changeJobWorkerLimit = useGameView((s) => s.changeJobWorkerLimit)
+  const assignVillagerManual = useGameView((s) => s.assignVillagerManual)
+  const unassignVillagerManual = useGameView((s) => s.unassignVillagerManual)
   const pauseSite = useGameView((s) => s.pauseSite)
   const resumeSite = useGameView((s) => s.resumeSite)
   const cancelSite = useGameView((s) => s.cancelSite)
@@ -74,8 +87,37 @@ export function BuildingInspector() {
 
   if (site && building.status !== 'completed') {
     const progress = getConstructionProgress(site)
-    const availablePool = getAvailableWorkforce(village)
-    const etaTicks = estimateRemainingTicks(site, constructionConfig)
+    const job = getJobByConstructionSiteId(village, site.id)
+    const counts = job
+      ? getJobWorkerCounts(village, job.id)
+      : {
+          desired: site.workerCapacity,
+          max: site.workerCapacity,
+          assigned: 0,
+          travelling: 0,
+          working: 0,
+        }
+    const assignments = job ? getJobAssignments(village, job.id) : []
+
+    let actualWorkRate = 0
+    for (const a of assignments) {
+      const t = village.tasks[a.taskId]
+      const v = village.villagers[a.villagerId]
+      if (t?.status === 'IN_PROGRESS' && v && job) {
+        actualWorkRate += computeWorkerEfficiency(
+          v,
+          job,
+          jobDefinitions,
+          villagerTraits,
+          skillProgressionConfig,
+          jobSchedulerConfig,
+        ).effectiveWorkRate
+      }
+    }
+
+    const remainingWork = Math.max(0, site.requiredWork - site.completedWork)
+    const etaTicks =
+      actualWorkRate > 0 ? Math.ceil(remainingWork / actualWorkRate) : null
     const refundInfo = calculateCancellationRefund(site, constructionConfig)
     const confirmingCancel = confirmCancelSiteId === site.id
 
@@ -87,8 +129,14 @@ export function BuildingInspector() {
           : site.status === 'WAITING_MATERIALS'
             ? 'Đang chờ nguyên liệu'
             : etaTicks === null
-              ? 'Cần phân bổ nhân công'
+              ? counts.travelling > 0
+                ? 'Đang chờ thợ tới công trường'
+                : 'Chưa có thợ thi công'
               : `~${etaTicks} phút game (${Math.ceil(etaTicks / Math.max(1, village.gameSpeed))}s thực)`
+
+    const candidateVillagers = Object.values(village.villagers).filter(
+      (v) => v.lifeStage === 'adult' && v.currentJobId !== job?.id,
+    )
 
     return (
       <section aria-label="Chi tiết công trường">
@@ -98,9 +146,6 @@ export function BuildingInspector() {
             Bỏ chọn
           </button>
         </div>
-        <p className="temp-note">
-          Nhân công mô phỏng tạm thời · chưa có NPC di chuyển thực tế.
-        </p>
         <div className="progress-track">
           <div
             className="progress-fill"
@@ -116,15 +161,17 @@ export function BuildingInspector() {
           <dd>{CONSTRUCTION_STATUS_LABELS[site.status]}</dd>
           <dt>Tiến độ</dt>
           <dd>
-            {progress.percent}% ({site.completedWork} / {site.requiredWork}{' '}
-            công)
+            {progress.percent}% ({Math.floor(site.completedWork)} /{' '}
+            {site.requiredWork} công)
           </dd>
+          <dt>Năng suất thực tế</dt>
+          <dd>{actualWorkRate.toFixed(2)} công/tick</dd>
           <dt>Ước tính còn lại</dt>
           <dd>{etaText}</dd>
-          <dt>Nhân công mô phỏng</dt>
+          <dt>Nhân công thực tế</dt>
           <dd>
-            {site.assignedWorkers} / {site.workerCapacity} (trống:{' '}
-            {availablePool})
+            {counts.working} thi công · {counts.travelling} đang đi ·{' '}
+            {counts.assigned}/{counts.desired} cần (tối đa {counts.max})
           </dd>
           <dt>Ưu tiên</dt>
           <dd>
@@ -146,6 +193,54 @@ export function BuildingInspector() {
           </dd>
         </dl>
 
+        {job && (
+          <div className="materials-table">
+            <strong>Thợ được phân công ({assignments.length})</strong>
+            {assignments.length === 0 && (
+              <div className="material-row">
+                <span>Chưa có dân làng nhận công trường này.</span>
+              </div>
+            )}
+            {assignments.map((a) => {
+              const v = village.villagers[a.villagerId]
+              const t = village.tasks[a.taskId]
+              if (!v) return null
+              const occ = registry.occupations.get(v.occupationId)
+              const eff = computeWorkerEfficiency(
+                v,
+                job,
+                jobDefinitions,
+                villagerTraits,
+                skillProgressionConfig,
+                jobSchedulerConfig,
+              )
+              return (
+                <div key={a.id} className="material-row">
+                  <button
+                    type="button"
+                    className="site-title-btn"
+                    onClick={() => selectVillager(v.id)}
+                  >
+                    {v.fullName} ({occ?.name ?? v.occupationId} · XD Lv.
+                    {v.skills.construction.level})
+                  </button>
+                  <span>
+                    {t ? TASK_STATUS_LABELS[t.status] : ''} ·{' '}
+                    {eff.effectiveWorkRate.toFixed(2)}/t{' '}
+                    <button
+                      type="button"
+                      className="ghost-btn"
+                      onClick={() => unassignVillagerManual(v.id)}
+                    >
+                      Gỡ
+                    </button>
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+        )}
+
         <div className="materials-table">
           <strong>Nguyên liệu (cần / giữ / giao / dùng)</strong>
           {site.materials.map((m) => (
@@ -161,24 +256,45 @@ export function BuildingInspector() {
         </div>
 
         <div className="inspector-actions">
-          <button
-            type="button"
-            disabled={
-              site.paused ||
-              site.assignedWorkers >= site.workerCapacity ||
-              availablePool <= 0
-            }
-            onClick={() => assignSiteWorkers(site.id, site.assignedWorkers + 1)}
-          >
-            + Nhân công
-          </button>
-          <button
-            type="button"
-            disabled={site.paused || site.assignedWorkers <= 0}
-            onClick={() => assignSiteWorkers(site.id, site.assignedWorkers - 1)}
-          >
-            − Nhân công
-          </button>
+          {job && (
+            <>
+              <button
+                type="button"
+                disabled={site.paused || counts.desired >= counts.max}
+                onClick={() => changeJobWorkerLimit(job.id, counts.desired + 1)}
+              >
+                + Giới hạn thợ
+              </button>
+              <button
+                type="button"
+                disabled={site.paused || counts.desired <= 0}
+                onClick={() => changeJobWorkerLimit(job.id, counts.desired - 1)}
+              >
+                − Giới hạn thợ
+              </button>
+              <select
+                aria-label="Phân công thủ công vào công trường"
+                value=""
+                disabled={
+                  site.paused ||
+                  counts.assigned >= counts.desired ||
+                  candidateVillagers.length === 0
+                }
+                onChange={(e) => {
+                  if (e.target.value) {
+                    assignVillagerManual(e.target.value, job.id)
+                  }
+                }}
+              >
+                <option value="">Phân công thợ...</option>
+                {candidateVillagers.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.fullName} (XD Lv.{v.skills.construction.level})
+                  </option>
+                ))}
+              </select>
+            </>
+          )}
           {site.status === 'PAUSED' ? (
             <button type="button" onClick={() => resumeSite(site.id)}>
               Tiếp tục xây

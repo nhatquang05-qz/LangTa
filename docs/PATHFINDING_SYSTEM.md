@@ -68,3 +68,7 @@ Tài liệu mô tả kiến trúc **Pathfinding System** triển khai ở Phase 
 - Dùng duy nhất 1 `Phaser.GameObjects.Graphics` tái sử dụng (không tạo DOM theo từng ô), mặc định tắt toàn bộ.
 - Cho phép bật/tắt độc lập trên thanh công cụ: `Lưới tìm đường` (ô bị chặn, màu trọng số địa hình, ô đang reserve), `Đường đi` (tuyến waypoint, waypoint hiện tại, ô đích) và `Điểm tiếp cận` (các access point của công trình).
 - Hiển thị thanh thống kê chẩn đoán: `Nav Rev`, `Hàng đợi`, `Độ dài`, `Chi phí`, `Nút duyệt`, `Thời gian (ms)` và `Repath`.
+
+## 9. Tích hợp với Job & Task System (Phase 3.3)
+
+- `JobScheduler` lọc ứng viên bằng khoảng cách Manhattan trước khi gọi `requestMoveToBuilding` (tôn trọng ngân sách `maxPathChecksPerTick = 16`) và áp dụng retry cooldown cho các công trường không tiếp cận được. Xem [JOB_SYSTEM.md](JOB_SYSTEM.md) và [TASK_SYSTEM.md](TASK_SYSTEM.md).

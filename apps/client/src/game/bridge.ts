@@ -4,8 +4,11 @@ import {
   catalogs,
   constructionConfig,
   gameConfig,
+  jobDefinitions,
+  jobSchedulerConfig,
   lifeStages,
   navigationConfig,
+  skillProgressionConfig,
   startingScenario,
   villagerDataBundle,
   villagerTraits,
@@ -19,6 +22,9 @@ import type {
   ConstructionPriority,
   ConstructionSiteId,
   InputMode,
+  JobCategory,
+  JobId,
+  JobPriority,
   PathfindingStats,
   SelectionTarget,
   VillagerId,
@@ -27,9 +33,8 @@ import type {
 } from '@langta/shared'
 import {
   advanceSimulationTime,
-  assignConstructionWorkers,
   assignVillagerHome,
-  autoAssignConstructionWorkforce,
+  assignVillagerToJob,
   cancelConstruction,
   cancelMovement,
   changeVillagerOccupation,
@@ -45,10 +50,15 @@ import {
   requestMoveToNaturalObject,
   requestMoveToTile,
   resumeConstruction,
+  setAutomaticAssignment,
   setConstructionPriority,
   setGamePaused,
   setGameSpeed,
+  setJobPriority,
+  setJobWorkerLimit,
+  setWorkerPreference,
   tileAt,
+  unassignVillagerFromJob,
   unassignVillagerHome,
   type TilePosition,
   type WorldState,
@@ -59,6 +69,7 @@ import { resetSelection, transitionInputMode } from './inputState.ts'
 import {
   formatConstructionError,
   formatDemolitionError,
+  formatJobError,
   formatPlacementErrors,
   formatVillagerError,
 } from './placementMessages.ts'
@@ -86,6 +97,7 @@ interface ViewState {
   minimapVisible: boolean
   buildMenuOpen: boolean
   villagerPanelOpen: boolean
+  jobPanelOpen: boolean
   world: WorldState | null
   village: VillageState | null
   stats: WorldStatistics | null
@@ -116,6 +128,7 @@ interface ViewState {
   toggleMinimap: () => void
   toggleBuildMenu: () => void
   toggleVillagerPanel: () => void
+  toggleJobPanel: () => void
   setHoveredTile: (tile: TilePosition | null) => void
   setHoveredVillager: (villagerId: VillagerId | null) => void
   selectTile: (tile: TilePosition | null) => void
@@ -141,8 +154,16 @@ interface ViewState {
   requestDemolish: (instanceId: BuildingInstanceId | null) => void
   confirmDemolish: () => void
   placeActiveBuilding: (x: number, y: number) => void
-  assignSiteWorkers: (siteId: ConstructionSiteId, workers: number) => void
-  autoAssignSiteWorkers: () => void
+  assignVillagerManual: (villagerId: VillagerId, jobId: JobId) => void
+  unassignVillagerManual: (villagerId: VillagerId) => void
+  setVillagerAutoAssign: (villagerId: VillagerId, enabled: boolean) => void
+  setVillagerCategoryPriority: (
+    villagerId: VillagerId,
+    category: JobCategory,
+    priority: JobPriority,
+  ) => void
+  changeJobPriority: (jobId: JobId, priority: JobPriority) => void
+  changeJobWorkerLimit: (jobId: JobId, limit: number) => void
   setSitePriority: (
     siteId: ConstructionSiteId,
     priority: ConstructionPriority,
@@ -222,6 +243,7 @@ export const useGameView = create<ViewState>((set, get) => ({
   minimapVisible: true,
   buildMenuOpen: false,
   villagerPanelOpen: false,
+  jobPanelOpen: false,
   zoom: DEFAULT_CAMERA_CONFIG.defaultZoom,
   cameraSpeed: DEFAULT_CAMERA_CONFIG.moveSpeed,
   edgeScrollEnabled: DEFAULT_CAMERA_CONFIG.edgeScrollEnabled,
@@ -247,6 +269,7 @@ export const useGameView = create<ViewState>((set, get) => ({
     }),
   toggleVillagerPanel: () =>
     set((s) => ({ villagerPanelOpen: !s.villagerPanelOpen })),
+  toggleJobPanel: () => set((s) => ({ jobPanelOpen: !s.jobPanelOpen })),
   setHoveredTile: (hoveredTile) => set({ hoveredTile }),
   setHoveredVillager: (hoveredVillagerId) => set({ hoveredVillagerId }),
   selectTile: (tile) =>
@@ -285,16 +308,26 @@ export const useGameView = create<ViewState>((set, get) => ({
       set({ inputMode: 'default', moveTargetVillagerId: null })
       return
     }
+    // Cleanly unassign active job before dev Move To so assignment state is never corrupted.
+    let baseVillage = village
+    if (villager.currentAssignmentId) {
+      const un = unassignVillagerFromJob(
+        baseVillage,
+        moveTargetVillagerId,
+        'Interrupted by Dev Move To',
+      )
+      if (un.ok) baseVillage = un.state
+    }
     const startMs = performance.now()
-    const building = getBuildingAtTile(village, tile.x, tile.y)
-    const worldTile = tileAt(village.world, tile.x, tile.y)
+    const building = getBuildingAtTile(baseVillage, tile.x, tile.y)
+    const worldTile = tileAt(baseVillage.world, tile.x, tile.y)
     const natObj = worldTile?.naturalObjectId
-      ? village.world.objects[worldTile.naturalObjectId]
+      ? baseVillage.world.objects[worldTile.naturalObjectId]
       : undefined
 
     const action = building
       ? requestMoveToBuilding(
-          village,
+          baseVillage,
           moveTargetVillagerId,
           building.id,
           catalogs,
@@ -306,7 +339,7 @@ export const useGameView = create<ViewState>((set, get) => ({
         )
       : natObj && natObj.blocking
         ? requestMoveToNaturalObject(
-            village,
+            baseVillage,
             moveTargetVillagerId,
             natObj.id,
             catalogs,
@@ -316,7 +349,7 @@ export const useGameView = create<ViewState>((set, get) => ({
             pathCache,
           )
         : requestMoveToTile(
-            village,
+            baseVillage,
             moveTargetVillagerId,
             tile,
             catalogs,
@@ -526,23 +559,86 @@ export const useGameView = create<ViewState>((set, get) => ({
       village: result.state,
       world: result.state.world,
       actionFeedback:
-        'Đã tạo công trường. Phân bổ nhân công để bắt đầu xây dựng.',
+        'Đã tạo công trường. Dân làng sẽ tự động nhận việc và đến thi công.',
     })
   },
-  assignSiteWorkers: (siteId, workers) => {
+  assignVillagerManual: (villagerId, jobId) => {
     const { village } = get()
     if (!village) return
-    const result = assignConstructionWorkers(village, siteId, workers)
+    const result = assignVillagerToJob(
+      village,
+      villagerId,
+      jobId,
+      catalogs,
+      jobDefinitions,
+      true,
+      lifeStages,
+      navigationConfig,
+      villagerTraits,
+      jobSchedulerConfig,
+      buildingAccessOffsets,
+      pathCache,
+    )
     if (!result.ok) {
-      set({ actionFeedback: formatConstructionError(result.error.code) })
+      set({ actionFeedback: formatJobError(result.error.code) })
+      return
+    }
+    set({ village: result.state, actionFeedback: 'Đã phân công dân làng.' })
+  },
+  unassignVillagerManual: (villagerId) => {
+    const { village } = get()
+    if (!village) return
+    const result = unassignVillagerFromJob(
+      village,
+      villagerId,
+      'Unassigned manually',
+    )
+    if (!result.ok) {
+      set({ actionFeedback: formatJobError(result.error.code) })
+      return
+    }
+    set({ village: result.state, actionFeedback: 'Đã gỡ phân công dân làng.' })
+  },
+  setVillagerAutoAssign: (villagerId, enabled) => {
+    const { village } = get()
+    if (!village) return
+    const result = setAutomaticAssignment(village, villagerId, enabled)
+    if (!result.ok) {
+      set({ actionFeedback: formatJobError(result.error.code) })
       return
     }
     set({ village: result.state, actionFeedback: '' })
   },
-  autoAssignSiteWorkers: () => {
+  setVillagerCategoryPriority: (villagerId, category, priority) => {
     const { village } = get()
     if (!village) return
-    const result = autoAssignConstructionWorkforce(village)
+    const result = setWorkerPreference(village, villagerId, {
+      categoryPriorities: { [category]: priority },
+    })
+    if (!result.ok) {
+      set({ actionFeedback: formatJobError(result.error.code) })
+      return
+    }
+    set({ village: result.state, actionFeedback: '' })
+  },
+  changeJobPriority: (jobId, priority) => {
+    const { village } = get()
+    if (!village) return
+    const result = setJobPriority(village, jobId, priority)
+    if (!result.ok) {
+      set({ actionFeedback: formatJobError(result.error.code) })
+      return
+    }
+    set({ village: result.state, actionFeedback: '' })
+  },
+  changeJobWorkerLimit: (jobId, limit) => {
+    const { village } = get()
+    if (!village) return
+    const result = setJobWorkerLimit(village, jobId, limit)
+    if (!result.ok) {
+      set({ actionFeedback: formatJobError(result.error.code) })
+      return
+    }
     set({ village: result.state, actionFeedback: '' })
   },
   setSitePriority: (siteId, priority) => {
@@ -622,6 +718,12 @@ export const useGameView = create<ViewState>((set, get) => ({
       villagerTraits,
       buildingAccessOffsets,
       pathCache,
+      {
+        jobDefs: jobDefinitions,
+        schedulerConfig: jobSchedulerConfig,
+        lifeStages,
+        skillConfig: skillProgressionConfig,
+      },
     )
     if (result.ticksExecuted > 0) {
       set({ village: result.state, world: result.state.world })

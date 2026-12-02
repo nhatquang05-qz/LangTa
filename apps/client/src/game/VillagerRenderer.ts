@@ -16,6 +16,10 @@ export type VillagerAnimationKey =
   | 'walk_south'
   | 'walk_east'
   | 'walk_west'
+  | 'work_north'
+  | 'work_south'
+  | 'work_east'
+  | 'work_west'
 
 function hexToNumber(hex: string): number {
   return Number.parseInt(hex.replace('#', ''), 16)
@@ -24,17 +28,19 @@ function hexToNumber(hex: string): number {
 export function resolveAnimationKey(
   facing: VillagerFacing,
   isMoving: boolean,
+  isWorking = false,
 ): VillagerAnimationKey {
-  const prefix = isMoving ? 'walk' : 'idle'
+  const prefix = isWorking ? 'work' : isMoving ? 'walk' : 'idle'
   return `${prefix}_${facing}` as VillagerAnimationKey
 }
 
-// Procedural 4-direction idle + 4-frame walk drawing (no external assets required).
+// Procedural 4-direction idle + 4-frame walk + 4-frame construction work drawing.
 function drawVillagerGraphic(
   g: Phaser.GameObjects.Graphics,
   villager: VillagerInstance,
-  walkFrame: number,
+  animFrame: number,
   isMoving: boolean,
+  isWorking: boolean,
 ) {
   g.clear()
   const skin = hexToNumber(villager.appearance.skinTone)
@@ -44,8 +50,17 @@ function drawVillagerGraphic(
 
   // 4-frame stride offsets: [0, +1, 0, -1]
   const stridePattern = [0, 1.8, 0, -1.8]
-  const stride = isMoving ? stridePattern[walkFrame % 4] : 0
-  const bodyBob = isMoving ? (walkFrame % 2 === 1 ? -1.1 : 0) : 0
+  const stride = isMoving && !isWorking ? stridePattern[animFrame % 4] : 0
+  const bodyBob =
+    isMoving && !isWorking
+      ? animFrame % 2 === 1
+        ? -1.1
+        : 0
+      : isWorking
+        ? animFrame % 2 === 1
+          ? -0.8
+          : 0.4
+        : 0
 
   // Ground shadow
   g.fillStyle(0x1b291e, 0.32).fillEllipse(0, 8, 16, 6)
@@ -135,6 +150,18 @@ function drawVillagerGraphic(
   } else if (facing === 'west') {
     g.fillRect(-2.7, -9.5 + bodyBob, 1.2, 1.2)
   }
+
+  // Procedural construction hammer swing & small work indicator when BUILDING/WORKING
+  if (isWorking) {
+    const raised = animFrame % 2 === 1
+    const toolX = facing === 'west' ? -7 : 5
+    const toolY = raised ? -10 : -3
+    g.fillStyle(0x8c5a2b, 1).fillRect(toolX, toolY, 2, 7)
+    g.fillStyle(0x6c757d, 1).fillRect(toolX - 1.5, toolY - 2, 5, 3)
+    if (!raised) {
+      g.fillStyle(0xffe066, 0.9).fillCircle(toolX + 2, toolY + 1, 1.8)
+    }
+  }
 }
 
 interface VillagerSpriteEntry {
@@ -198,8 +225,10 @@ export class VillagerRenderer {
       const ly = villager.movement.logicalPosition.y
       const targetWorldX = (lx + 0.5) * tileSizePx
       const targetWorldY = (ly + 0.55) * tileSizePx
-      const isMoving = villager.movement.status === 'MOVING'
-      const animKey = resolveAnimationKey(villager.facing, isMoving)
+      const isWorking =
+        villager.state === 'BUILDING' || villager.state === 'WORKING'
+      const isMoving = villager.movement.status === 'MOVING' && !isWorking
+      const animKey = resolveAnimationKey(villager.facing, isMoving, isWorking)
       const visualSignature = `${animKey}:${villager.appearance.spriteKey}:${villager.appearance.clothingColor}:${villager.appearance.skinTone}:${tileSizePx}`
 
       const existing = this.sprites.get(villager.id)
@@ -219,17 +248,18 @@ export class VillagerRenderer {
         if (existing.visualSignature !== visualSignature) {
           existing.animKey = animKey
           existing.visualSignature = visualSignature
-          if (!isMoving) existing.walkFrame = 0
+          if (!isMoving && !isWorking) existing.walkFrame = 0
           drawVillagerGraphic(
             existing.g,
             villager,
             existing.walkFrame,
             isMoving,
+            isWorking,
           )
         }
       } else {
         const g = this.scene.add.graphics()
-        drawVillagerGraphic(g, villager, 0, isMoving)
+        drawVillagerGraphic(g, villager, 0, isMoving, isWorking)
         const container = this.scene.add.container(targetWorldX, targetWorldY, [
           g,
         ])
@@ -271,7 +301,10 @@ export class VillagerRenderer {
     )
 
     for (const entry of this.sprites.values()) {
-      const isMoving = entry.villager.movement.status === 'MOVING'
+      const isWorking =
+        entry.villager.state === 'BUILDING' ||
+        entry.villager.state === 'WORKING'
+      const isMoving = entry.villager.movement.status === 'MOVING' && !isWorking
 
       if (!paused && entry.interpProgress < 1) {
         entry.interpProgress = Math.min(
@@ -289,20 +322,26 @@ export class VillagerRenderer {
         entry.renderY = entry.targetWorldY
       }
 
-      if (isMoving && !paused) {
+      if ((isMoving || isWorking) && !paused) {
         entry.walkTimerSec += dtSec
         if (entry.walkTimerSec >= frameIntervalSec) {
           entry.walkTimerSec -= frameIntervalSec
           entry.walkFrame = (entry.walkFrame + 1) % 4
-          drawVillagerGraphic(entry.g, entry.villager, entry.walkFrame, true)
+          drawVillagerGraphic(
+            entry.g,
+            entry.villager,
+            entry.walkFrame,
+            isMoving,
+            isWorking,
+          )
         }
-      } else if (!isMoving && entry.walkFrame !== 0) {
+      } else if (!isMoving && !isWorking && entry.walkFrame !== 0) {
         entry.walkFrame = 0
-        drawVillagerGraphic(entry.g, entry.villager, 0, false)
+        drawVillagerGraphic(entry.g, entry.villager, 0, false, false)
       }
 
       const idleBob =
-        !isMoving && !paused
+        !isMoving && !isWorking && !paused
           ? Math.sin(this.elapsedSec * 2.4 + entry.phase) * 0.8
           : 0
       entry.container.setPosition(entry.renderX, entry.renderY + idleBob)

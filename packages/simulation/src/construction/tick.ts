@@ -4,15 +4,33 @@ import type {
   ConstructionSite,
   GameConfig,
   GameEvent,
+  JobDefinition,
+  JobSchedulerConfig,
+  LifeStageDefinition,
   NavigationConfig,
+  SkillProgressionConfig,
   TilePosition,
   VillagerTraitDefinition,
   VillageState,
+  WorkContribution,
 } from '@langta/shared'
 import type { BuildingCatalogs } from '../buildings/validation.ts'
+import { releaseJobWorkers } from '../jobs/commands.ts'
+import {
+  grantAcceptedWorkExperience,
+  stepJobExecution,
+} from '../jobs/execution.ts'
+import { syncConstructionJobs } from '../jobs/provider.ts'
+import {
+  getJobByConstructionSiteId,
+  getJobWorkerCounts,
+} from '../jobs/registry.ts'
+import { runJobScheduler } from '../jobs/scheduler.ts'
+import { FALLBACK_JOB_SCHEDULER_CONFIG } from '../jobs/stateMachine.ts'
 import type { PathCache } from '../navigation/astar.ts'
 import { FALLBACK_NAVIGATION_CONFIG } from '../navigation/grid.ts'
 import { stepVillagerMovement } from '../navigation/movement.ts'
+import { DEFAULT_SKILL_PROGRESSION } from '../villagers/rules.ts'
 import {
   areMaterialsDelivered,
   computeConsumedAmount,
@@ -23,6 +41,46 @@ import {
 import { getActiveConstructionSites } from './queue.ts'
 import { canTransitionConstructionStatus } from './stateMachine.ts'
 
+export interface SimulationTickOptions {
+  jobDefs?: readonly JobDefinition[]
+  schedulerConfig?: JobSchedulerConfig
+  lifeStages?: readonly LifeStageDefinition[]
+  skillConfig?: SkillProgressionConfig
+}
+
+const DEFAULT_CONSTRUCTION_JOB_DEFS: readonly JobDefinition[] = Object.freeze([
+  {
+    id: 'construction',
+    type: 'construction',
+    name: 'Xây dựng công trình',
+    description: 'Thi công công trình làng.',
+    category: 'construction',
+    requirement: {
+      preferredOccupations: ['builder'],
+      skillId: 'construction',
+      minSkillLevel: 0,
+      allowFallbackOccupations: true,
+    },
+    basePriority: 'NORMAL',
+    maxWorkers: 4,
+    baseWorkRate: 1.0,
+    targetKind: 'construction_site',
+    interruptible: true,
+    repeatable: false,
+    unlockVillageLevel: 1,
+    requiredCapability: 'construction',
+    implemented: true,
+  },
+])
+
+// Authoritative Simulation Update Order (Phase 3.3):
+// 1. Advance clock (1 tick)
+// 2. Sync construction job provider (when villagers exist)
+// 3. Run Job Scheduler (assign eligible idle villagers & issue movement commands)
+// 4. Step Villager Movement (advance paths, dynamic obstacles, arrivals)
+// 5. Step Job Execution (resolve arrivals -> IN_PROGRESS, compute real WorkContributions)
+// 6. Apply construction work contributions ONCE per site & grant skill EXP on accepted work
+// 7. Resolve construction completion -> activate capacities, complete jobs & release all workers
 export function stepVillageTick(
   state: VillageState,
   gameConfig: GameConfig,
@@ -33,6 +91,7 @@ export function stepVillageTick(
   traitCatalog: readonly VillagerTraitDefinition[] = [],
   explicitAccessOffsets?: Readonly<Record<string, readonly TilePosition[]>>,
   pathCache?: PathCache,
+  tickOptions?: SimulationTickOptions,
 ): { state: VillageState; events: GameEvent[] } {
   if (state.paused || state.gameSpeed === 0) {
     return { state, events: [] }
@@ -44,55 +103,166 @@ export function stepVillageTick(
   }
   const events: GameEvent[] = [{ type: 'clock.tick', clock: nextClock }]
 
-  const activeSites = getActiveConstructionSites(state)
-  let nextSites = state.constructionSites
-  let nextBuildings = state.buildings
-  let nextHousing = state.housingCapacity
-  let nextStorage = state.storageCapacity
+  let current: VillageState = {
+    ...state,
+    clock: nextClock,
+  }
+
+  const hasVillagers = Object.keys(current.villagers).length > 0
+  const jobDefs = tickOptions?.jobDefs ?? DEFAULT_CONSTRUCTION_JOB_DEFS
+  const schedulerConfig =
+    tickOptions?.schedulerConfig ?? FALLBACK_JOB_SCHEDULER_CONFIG
+  const skillConfig = tickOptions?.skillConfig ?? DEFAULT_SKILL_PROGRESSION
+
+  let contributionsBySite = new Map<string, WorkContribution[]>()
+
+  if (hasVillagers) {
+    // 2. Synchronize job providers
+    const synced = syncConstructionJobs(current, catalogs, jobDefs)
+    current = synced.state
+    if (synced.events.length > 0) events.push(...synced.events)
+
+    // 3. Process scheduler
+    const scheduled = runJobScheduler(
+      current,
+      catalogs,
+      jobDefs,
+      schedulerConfig,
+      tickOptions?.lifeStages,
+      navigationConfig,
+      traitCatalog,
+      explicitAccessOffsets,
+      pathCache,
+    )
+    current = scheduled.state
+    if (scheduled.events.length > 0) events.push(...scheduled.events)
+
+    // 4. Update villager movement
+    const moved = stepVillagerMovement(
+      current,
+      catalogs,
+      navigationConfig,
+      traitCatalog,
+      explicitAccessOffsets,
+      pathCache,
+    )
+    current = moved.state
+    if (moved.events.length > 0) events.push(...moved.events)
+
+    // 5. Resolve task arrivals & gather actual worker contributions
+    const executed = stepJobExecution(
+      current,
+      jobDefs,
+      traitCatalog,
+      skillConfig,
+      schedulerConfig,
+    )
+    current = executed.state
+    contributionsBySite = executed.contributionsBySite
+    if (executed.events.length > 0) events.push(...executed.events)
+  }
+
+  // 6 & 7. Apply construction contributions & resolve completion
+  const activeSites = getActiveConstructionSites(current)
+  let nextSites = current.constructionSites
+  let nextBuildings = current.buildings
+  let nextHousing = current.housingCapacity
+  let nextStorage = current.storageCapacity
   let sitesCopied = false
   let buildingsCopied = false
+  const completedSiteJobIds: string[] = []
+  const acceptedWorkAll: WorkContribution[] = []
+  const completionBonusWork: WorkContribution[] = []
 
   const ensureCopies = () => {
     if (!sitesCopied) {
-      nextSites = { ...state.constructionSites }
+      nextSites = { ...current.constructionSites }
       sitesCopied = true
     }
     if (!buildingsCopied) {
-      nextBuildings = { ...state.buildings }
+      nextBuildings = { ...current.buildings }
       buildingsCopied = true
     }
   }
 
   for (const site of activeSites) {
-    if (
-      site.status !== 'UNDER_CONSTRUCTION' ||
-      site.paused ||
-      !areMaterialsDelivered(site)
-    ) {
+    if (site.paused || !areMaterialsDelivered(site)) {
       continue
     }
 
-    const workDelta = workforceAdapter.computeWorkDelta(
-      site,
-      constructionConfig,
-    )
-    if (workDelta <= 0) continue
+    // Keep site.assignedWorkers aligned with actual job worker count when villagers exist.
+    const siteJob = hasVillagers
+      ? getJobByConstructionSiteId(current, site.id)
+      : undefined
+    const realAssignedCount = siteJob
+      ? getJobWorkerCounts(current, siteJob.id).assigned
+      : site.assignedWorkers
+
+    let workDelta = 0
+    const siteContributions = hasVillagers
+      ? (contributionsBySite.get(site.id) ?? [])
+      : []
+
+    if (hasVillagers) {
+      // Real villager work contributions ONLY — temporary workforce is completely disabled.
+      for (const c of siteContributions) {
+        workDelta += c.amount
+      }
+    } else if (site.status === 'UNDER_CONSTRUCTION') {
+      // Villagerless compatibility path (legacy Phase 2.2 unit tests).
+      workDelta = workforceAdapter.computeWorkDelta(site, constructionConfig)
+    }
+
+    if (workDelta <= 0) {
+      if (hasVillagers && site.assignedWorkers !== realAssignedCount) {
+        ensureCopies()
+        nextSites[site.id] = {
+          ...site,
+          assignedWorkers: realAssignedCount,
+          status:
+            realAssignedCount > 0 && site.status === 'WAITING_WORKERS'
+              ? 'UNDER_CONSTRUCTION'
+              : realAssignedCount === 0 && site.status === 'UNDER_CONSTRUCTION'
+                ? 'WAITING_WORKERS'
+                : site.status,
+        }
+      }
+      continue
+    }
 
     ensureCopies()
-    const nextCompleted = Math.min(
-      site.requiredWork,
-      site.completedWork + workDelta,
-    )
+    const remainingWork = Math.max(0, site.requiredWork - site.completedWork)
+    const acceptedDelta = Math.min(remainingWork, workDelta)
+    const nextCompleted =
+      Math.round(
+        Math.min(site.requiredWork, site.completedWork + acceptedDelta) * 1000,
+      ) / 1000
     const ratio =
       site.requiredWork > 0 ? Math.min(1, nextCompleted / site.requiredWork) : 1
-    const isComplete = nextCompleted >= site.requiredWork
+    const isComplete = nextCompleted >= site.requiredWork - 1e-6
+
+    // Scale individual accepted work contributions proportionally if clamped at completion.
+    if (hasVillagers && acceptedDelta > 0 && workDelta > 0) {
+      const scale = Math.min(1, acceptedDelta / workDelta)
+      for (const c of siteContributions) {
+        const scaled: WorkContribution = {
+          ...c,
+          amount: Math.round(c.amount * scale * 1000) / 1000,
+        }
+        if (isComplete) completionBonusWork.push(scaled)
+        else acceptedWorkAll.push(scaled)
+      }
+    }
 
     const building = nextBuildings[site.buildingId]
     if (!building) continue
 
+    const effectiveStatus =
+      site.status === 'WAITING_WORKERS' ? 'UNDER_CONSTRUCTION' : site.status
+
     if (
       isComplete &&
-      canTransitionConstructionStatus(site.status, 'COMPLETED')
+      canTransitionConstructionStatus(effectiveStatus, 'COMPLETED')
     ) {
       const def = catalogs.buildings.find((b) => b.id === site.definitionId)
       const finishedSite: ConstructionSite = {
@@ -113,6 +283,8 @@ export function stepVillageTick(
       }
       nextSites[site.id] = finishedSite
       nextBuildings[building.id] = finishedBuilding
+
+      if (siteJob) completedSiteJobIds.push(siteJob.id)
 
       events.push({
         type: 'CONSTRUCTION_PROGRESS_CHANGED',
@@ -165,6 +337,9 @@ export function stepVillageTick(
     } else {
       const updatedSite: ConstructionSite = {
         ...site,
+        status: 'UNDER_CONSTRUCTION',
+        assignedWorkers: realAssignedCount,
+        startedAtTick: site.startedAtTick ?? nextClock.tick,
         completedWork: nextCompleted,
         materials: site.materials.map((m) => ({
           ...m,
@@ -196,28 +371,81 @@ export function stepVillageTick(
     }
   }
 
-  const postConstructionState: VillageState = {
-    ...state,
-    clock: nextClock,
+  let finalState: VillageState = {
+    ...current,
     buildings: nextBuildings,
     constructionSites: nextSites,
     housingCapacity: nextHousing,
     storageCapacity: nextStorage,
   }
 
-  const movementStep = stepVillagerMovement(
-    postConstructionState,
-    catalogs,
-    navigationConfig,
-    traitCatalog,
-    explicitAccessOffsets,
-    pathCache,
-  )
-  if (movementStep.events.length > 0) {
-    events.push(...movementStep.events)
+  if (hasVillagers) {
+    // Grant skill experience strictly on accepted work contributions.
+    if (acceptedWorkAll.length > 0) {
+      const expRes = grantAcceptedWorkExperience(
+        finalState,
+        acceptedWorkAll,
+        traitCatalog,
+        skillConfig,
+        schedulerConfig,
+        false,
+      )
+      finalState = expRes.state
+      events.push(...expRes.events)
+    }
+    if (completionBonusWork.length > 0) {
+      const expRes = grantAcceptedWorkExperience(
+        finalState,
+        completionBonusWork,
+        traitCatalog,
+        skillConfig,
+        schedulerConfig,
+        true,
+      )
+      finalState = expRes.state
+      events.push(...expRes.events)
+    }
+
+    // Complete jobs & release ALL workers (including any still travelling) for completed sites.
+    for (const jobId of completedSiteJobIds) {
+      const rel = releaseJobWorkers(
+        finalState,
+        jobId,
+        'Construction completed',
+        'COMPLETED',
+      )
+      finalState = rel.state
+      events.push(...rel.events)
+      const job = finalState.jobs[jobId]
+      if (job && job.status !== 'COMPLETED') {
+        finalState = {
+          ...finalState,
+          jobs: {
+            ...finalState.jobs,
+            [jobId]: {
+              ...job,
+              status: 'COMPLETED',
+              completedWork: job.requiredWork,
+              updatedAtTick: nextClock.tick,
+              completedAtTick: nextClock.tick,
+            },
+          },
+        }
+        events.push({
+          type: 'JOB_COMPLETED',
+          jobId,
+          tick: nextClock.tick,
+        })
+      }
+    }
+
+    // Final lightweight sync so job.completedWork matches site.completedWork.
+    const postSync = syncConstructionJobs(finalState, catalogs, jobDefs)
+    finalState = postSync.state
+    if (postSync.events.length > 0) events.push(...postSync.events)
   }
 
-  return { state: movementStep.state, events }
+  return { state: finalState, events }
 }
 
 // Fixed-timestep simulation driver: gameSpeed is applied ONCE here (never inside stepVillageTick).
@@ -232,6 +460,7 @@ export function advanceSimulationTime(
   traitCatalog: readonly VillagerTraitDefinition[] = [],
   explicitAccessOffsets?: Readonly<Record<string, readonly TilePosition[]>>,
   pathCache?: PathCache,
+  tickOptions?: SimulationTickOptions,
 ): {
   state: VillageState
   accumulatorMs: number
@@ -275,6 +504,7 @@ export function advanceSimulationTime(
       traitCatalog,
       explicitAccessOffsets,
       pathCache,
+      tickOptions,
     )
     current = step.state
     events.push(...step.events)

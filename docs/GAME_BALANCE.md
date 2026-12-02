@@ -47,3 +47,12 @@ Validation kiểm tra sự tồn tại của đường cung cấp theo cấp và
 - **Chi phí địa hình nhất quán:** tốc độ hiệu dụng nhân `1 / movementCost` (cát/rừng/đất sét/đá = `0,5×`, nước nông/quặng = `0,33×`, nước sâu không đi qua được), khớp trực tiếp với tổng chi phí đường đi A*.
 - **Tính cách ảnh hưởng tốc độ:** tính cách `energetic` (Năng động) tăng `+10%` tốc độ di chuyển (`movementSpeed: 0.1`).
 - **Chính sách tìm lại đường (repath):** cooldown `2` tick, tối đa `4` lần thử hoặc `12` tick bị chặn trước khi chuyển `FAILED`; giới hạn duyệt `4.096` nút A* và `24` yêu cầu hàng đợi mỗi tick.
+
+## Quy ước công việc & năng suất thi công thực tế (Phase 3.3)
+
+- **Thay thế nhân công tạm thời:** khi làng có dân làng thật, tiến độ thi công chỉ đến từ các NPC thực sự đã đến công trường (`IN_PROGRESS` / `BUILDING`); `temporaryWorkforceAdapter` bị vô hiệu hóa hoàn toàn.
+- **Công thức năng suất (`effectiveWorkRate`):** `baseWorkRate (1.0) × occupationModifier × skillModifier × traitModifier`:
+  - `occupationModifier`: Thợ xây (`builder`) = `100%` (`1.0`); nghề khác hỗ trợ = `70%` (`0.7`).
+  - `skillModifier`: `1 + constructionLevel × 0.08` (`+8%` mỗi cấp kỹ năng xây dựng).
+  - `traitModifier`: `max(0.25, 1 + workEfficiency)` (`hardworking +15%`, `lazy -15%`, `skilled_hands/persistent +5%`).
+- **Kinh nghiệm kỹ năng xây dựng:** `1.0` EXP cho mỗi `1` công thực tế được Construction System chấp nhận (`+5` EXP thưởng hoàn thành công trình), nhân hệ số `experienceGain` từ tính cách (`quick_learner +20%`, `forgetful -15%`), không cộng khi đang di chuyển hay tạm dừng.

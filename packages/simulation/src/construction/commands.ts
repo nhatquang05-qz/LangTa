@@ -11,6 +11,8 @@ import type {
   VillageState,
   WorldState,
 } from '@langta/shared'
+import { releaseJobWorkers } from '../jobs/commands.ts'
+import { getJobByConstructionSiteId } from '../jobs/registry.ts'
 import {
   areMaterialsDelivered,
   calculateCancellationRefund,
@@ -152,9 +154,27 @@ export function setConstructionPriority(
     return { ok: true, state, site, events: [] }
   }
   const nextSite: ConstructionSite = { ...site, priority }
-  const nextState: VillageState = {
+  let nextState: VillageState = {
     ...state,
     constructionSites: { ...state.constructionSites, [siteId]: nextSite },
+  }
+  const job = getJobByConstructionSiteId(nextState, siteId)
+  if (job) {
+    const nextTasks = { ...nextState.tasks }
+    for (const tid of job.taskIds) {
+      const t = nextTasks[tid]
+      if (t && t.status !== 'COMPLETED' && t.status !== 'CANCELLED') {
+        nextTasks[tid] = { ...t, priority }
+      }
+    }
+    nextState = {
+      ...nextState,
+      jobs: {
+        ...nextState.jobs,
+        [job.id]: { ...job, priority, updatedAtTick: state.clock.tick },
+      },
+      tasks: nextTasks,
+    }
   }
   return {
     ok: true,
@@ -193,9 +213,29 @@ export function pauseConstruction(
     paused: true,
     assignedWorkers: 0,
   }
-  const nextState: VillageState = {
+  let nextState: VillageState = {
     ...state,
     constructionSites: { ...state.constructionSites, [siteId]: nextSite },
+  }
+  const job = getJobByConstructionSiteId(nextState, siteId)
+  if (job) {
+    const released = releaseJobWorkers(
+      nextState,
+      job.id,
+      'Construction paused',
+      'SUSPENDED',
+    )
+    nextState = {
+      ...released.state,
+      jobs: {
+        ...released.state.jobs,
+        [job.id]: {
+          ...released.state.jobs[job.id],
+          status: 'PAUSED',
+          updatedAtTick: state.clock.tick,
+        },
+      },
+    }
   }
   const events: ConstructionDomainEvent[] = [
     { type: 'CONSTRUCTION_PAUSED', siteId },
@@ -233,9 +273,31 @@ export function resumeConstruction(
     status: nextStatus,
     paused: false,
   }
-  const nextState: VillageState = {
+  let nextState: VillageState = {
     ...state,
     constructionSites: { ...state.constructionSites, [siteId]: nextSite },
+  }
+  const job = getJobByConstructionSiteId(nextState, siteId)
+  if (job && job.status === 'PAUSED') {
+    const nextTasks = { ...nextState.tasks }
+    for (const tid of job.taskIds) {
+      const t = nextTasks[tid]
+      if (t && t.status === 'SUSPENDED') {
+        nextTasks[tid] = { ...t, status: 'PENDING' }
+      }
+    }
+    nextState = {
+      ...nextState,
+      jobs: {
+        ...nextState.jobs,
+        [job.id]: {
+          ...job,
+          status: 'PENDING',
+          updatedAtTick: state.clock.tick,
+        },
+      },
+      tasks: nextTasks,
+    }
   }
   return {
     ok: true,
@@ -338,7 +400,7 @@ export function cancelConstruction(
     }
   }
 
-  const nextState: VillageState = {
+  let nextState: VillageState = {
     ...state,
     world: nextWorld,
     buildings: nextBuildings,
@@ -346,6 +408,22 @@ export function cancelConstruction(
     navigation: nextNavigation,
     resources: nextResources,
     constructionSites: { ...state.constructionSites, [siteId]: nextSite },
+  }
+
+  const job = getJobByConstructionSiteId(nextState, siteId)
+  if (job) {
+    const released = releaseJobWorkers(nextState, job.id, reason, 'CANCELLED')
+    nextState = {
+      ...released.state,
+      jobs: {
+        ...released.state.jobs,
+        [job.id]: {
+          ...released.state.jobs[job.id],
+          status: 'CANCELLED',
+          updatedAtTick: state.clock.tick,
+        },
+      },
+    }
   }
 
   const events: (BuildingDomainEvent | ConstructionDomainEvent)[] = [

@@ -1,7 +1,9 @@
 import type { BuildingDomainEvent } from './buildings.ts'
 import type { ConstructionDomainEvent } from './construction.ts'
+import type { JobDomainEvent } from './jobs.ts'
 import type { MovementDomainEvent } from './navigation.ts'
 import type { VillagerDomainEvent } from './villagers.ts'
+export type * from './jobs.ts'
 export * from './navigation.ts'
 export type * from './villagers.ts'
 export type * from './construction.ts'
@@ -37,3 +39,4 @@ export type GameEvent =
   | ConstructionDomainEvent
   | VillagerDomainEvent
   | MovementDomainEvent
+  | JobDomainEvent
