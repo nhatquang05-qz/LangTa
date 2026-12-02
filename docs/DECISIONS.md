@@ -8,6 +8,8 @@
 - **Phút game cho công việc, ngày game cho sinh trưởng.** Đồng hồ tick dùng mili giây. Thời gian trong ngày tính từ nửa đêm.
 - **TypeScript và Node.js sẵn có.** Module dùng đường dẫn tương đối có phần mở rộng `.ts` để Node chạy test trực tiếp. Registry và validation dùng thư viện chuẩn.
 
+## Phase 0.1
+
 - **Một npm lockfile.** Các workspace được liên kết cục bộ để client và test dùng cùng hợp đồng dữ liệu.
 - **Simulation là hàm thuần.** Bên gọi quyết định thời điểm và cấu hình tick. Node.js có thể chạy test mà không cần trình duyệt.
 - **Kiểm tra kiểu riêng cho package.** Giới hạn thư viện chuẩn ở ES2023 và tắt tự nạp kiểu môi trường để phát hiện phụ thuộc DOM ngoài ý muốn.

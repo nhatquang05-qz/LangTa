@@ -79,7 +79,14 @@ export function createBuildings(
       'Nhà ba gian dành chỗ cho nhiều thế hệ.',
       20,
       0,
-      { housingCapacity: 8 },
+      {
+        housingCapacity: 8,
+        constructionCost: [
+          amount('plank', 30),
+          amount('brick', 20),
+          amount('roof_tile', 40),
+        ],
+      },
     ),
     building(
       'housing',
@@ -193,7 +200,7 @@ export function createBuildings(
       'Nơi trú đêm và đẻ trứng của gà.',
       6,
       1,
-      {},
+      { allowedTerrain: ['grass', 'dirt'] },
       'animal_husbandry',
     ),
     building(
@@ -203,7 +210,7 @@ export function createBuildings(
       'Chuồng ven ao cho đàn vịt.',
       7,
       1,
-      {},
+      { allowedTerrain: ['grass', 'dirt'] },
       'animal_husbandry',
     ),
     building(
@@ -213,7 +220,7 @@ export function createBuildings(
       'Chuồng nuôi heo và thu phân.',
       8,
       2,
-      {},
+      { allowedTerrain: ['grass', 'dirt'] },
       'animal_husbandry',
     ),
     building(
@@ -223,7 +230,7 @@ export function createBuildings(
       'Nơi chăm đàn gia súc lớn.',
       11,
       2,
-      {},
+      { allowedTerrain: ['grass', 'dirt'] },
       'animal_husbandry',
     ),
     building(

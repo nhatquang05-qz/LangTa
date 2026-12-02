@@ -247,6 +247,7 @@ export function validateGameData(
     amounts(p + '.constructionCost', d.constructionCost, d)
     amounts(p + '.dailyMaintenance', d.dailyMaintenance, d)
     nonempty(p + '.allowedTerrain', d.allowedTerrain)
+    unique(p + '.allowedTerrain', d.allowedTerrain)
     for (const id of d.allowedTerrain) {
       ref(p + '.allowedTerrain', 'terrain', id, d)
       if (data.terrain.find((t) => t.id === id)?.buildable === false)
@@ -258,6 +259,7 @@ export function validateGameData(
       if (data.recipes.find((r) => r.id === id)?.buildingId !== d.id)
         fail(p + '.recipeIds', 'recipe assigned to another building ' + id)
     }
+    unique(p + '.upgrades', d.upgrades)
     for (const id of d.upgrades) {
       ref(p + '.upgrades', 'buildings', id)
       edge(upgrades, p, node('buildings', id), p + '.upgrades')
@@ -280,6 +282,7 @@ export function validateGameData(
     const p = node('terrain', d.id)
     range(p + '.movementCost', d.movementCost, 1)
     if (!idPattern.test(d.assetKey)) fail(p + '.assetKey', 'invalid asset key')
+    unique(p + '.deposits', d.deposits)
     d.deposits.forEach((id) => ref(p + '.deposits', 'resources', id))
   }
   for (const d of data.crops) {
@@ -287,7 +290,9 @@ export function validateGameData(
     prerequisite(p, 'buildingId', d, 'buildings', d.buildingId)
     nonempty(p + '.growthStages', d.growthStages)
     nonempty(p + '.seasons', d.seasons)
+    unique(p + '.seasons', d.seasons)
     nonempty(p + '.suitableTerrain', d.suitableTerrain)
+    unique(p + '.suitableTerrain', d.suitableTerrain)
     if (
       d.seasons.some(
         (s) => !['spring', 'summer', 'autumn', 'winter'].includes(s),
@@ -308,7 +313,9 @@ export function validateGameData(
   for (const d of data.animals) {
     const p = node('animals', d.id)
     nonempty(p + '.housingIds', d.housingIds)
-    for (const id of d.housingIds) ref(p + '.housingIds', 'buildings', id, d)
+    unique(p + '.housingIds', d.housingIds)
+    for (const id of d.housingIds)
+      prerequisite(p, 'housingIds', d, 'buildings', id)
     for (const key of [
       'growthDays',
       'waterPerDay',
@@ -329,7 +336,9 @@ export function validateGameData(
   for (const d of data.occupations) {
     const p = node('occupations', d.id)
     nonempty(p + '.jobs', d.jobs)
+    unique(p + '.jobs', d.jobs)
     nonempty(p + '.skills', d.skills)
+    unique(p + '.skills', d.skills)
     if (d.skills.some((s) => !skillNames.includes(s)))
       fail(p + '.skills', 'unknown skill')
     range(
@@ -379,6 +388,7 @@ export function validateGameData(
         0,
         key === 'happiness' ? 100 : Infinity,
       )
+    unique(p + '.requirements.buildings', d.requirements.buildings)
     for (const id of d.requirements.buildings)
       prerequisite(p, 'requirements.buildings', d, 'buildings', id)
   }

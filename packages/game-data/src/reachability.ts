@@ -40,10 +40,14 @@ export function checkSupplyPaths(
       d.unlock.villageLevel <= level.level &&
       d.unlock.technologyIds.every((id) => has('technologies', id))
     let previousSize: number
+    const resourcesById = new Map(data.resources.map((r) => [r.id, r]))
     do {
       previousSize = known.size
       for (const d of data.terrain.filter(inTier))
-        d.deposits.forEach((id) => add('resources', id))
+        d.deposits.forEach((id) => {
+          const deposit = resourcesById.get(id)
+          if (deposit && inTier(deposit)) add('resources', id)
+        })
       for (const d of data.resources.filter(inTier)) {
         if (
           d.supply?.kind === 'village_activity' ||
@@ -54,14 +58,20 @@ export function checkSupplyPaths(
       for (const d of data.technologies)
         if (unlocked(d) && supplied(d.researchCost)) add('technologies', d.id)
       for (const d of data.buildings)
-        if (unlocked(d) && supplied(d.constructionCost)) add('buildings', d.id)
+        if (
+          unlocked(d) &&
+          supplied(d.constructionCost) &&
+          supplied(d.dailyMaintenance)
+        )
+          add('buildings', d.id)
       for (const d of data.occupations)
         if (unlocked(d)) add('occupations', d.id)
       for (const d of data.crops)
         if (
           unlocked(d) &&
           has('buildings', d.buildingId) &&
-          supplied(d.seedCost)
+          supplied(d.seedCost) &&
+          (d.waterPerDay === 0 || has('resources', 'water'))
         ) {
           add('crops', d.id)
           produce(d.harvest)
@@ -70,7 +80,8 @@ export function checkSupplyPaths(
         if (
           unlocked(d) &&
           d.housingIds.some((id) => has('buildings', id)) &&
-          supplied(d.dailyFeed)
+          supplied(d.dailyFeed) &&
+          (d.waterPerDay === 0 || has('resources', 'water'))
         ) {
           add('animals', d.id)
           produce(d.outputs)

@@ -13,6 +13,7 @@ function crop(
   yieldAmount: number,
   seedCoins: number,
   regrowthDays: number | null,
+  ...technologyIds: string[]
 ): CropDefinition {
   return {
     id,
@@ -21,7 +22,7 @@ function crop(
     buildingId,
     category: regrowthDays ? 'perennial' : 'annual',
     tier: level <= 5 ? 'mvp' : 'future',
-    unlock: unlock(level),
+    unlock: unlock(level, ...technologyIds),
     growthDays,
     waterPerDay,
     seasons,
@@ -102,6 +103,7 @@ export const crops = [
     10,
     3,
     7,
+    'crop_rotation',
   ),
   crop(
     'banana',

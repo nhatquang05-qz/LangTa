@@ -15,6 +15,7 @@ function technology(
   prerequisites: string[] = [],
   recipes: string[] = [],
   animals: string[] = [],
+  crops: string[] = [],
 ): TechnologyDefinition {
   const targets = (catalog: UnlockTarget, ids: string[]) =>
     ids.map((id) => ({ catalog, id }))
@@ -30,6 +31,7 @@ function technology(
       ...targets('buildings', buildings),
       ...targets('recipes', recipes),
       ...targets('animals', animals),
+      ...targets('crops', crops),
     ],
   }
 }
@@ -42,6 +44,10 @@ export const technologies = [
     10,
     8,
     ['cane_field'],
+    [],
+    [],
+    [],
+    ['sugarcane'],
   ),
   technology(
     'irrigation',

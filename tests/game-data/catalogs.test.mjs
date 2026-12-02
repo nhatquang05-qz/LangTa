@@ -228,3 +228,23 @@ test('crops, animals, terrain, villagers and schedules have valid references and
     d.villagers[0].schedule[1].startMinute = 0
   }, /schedule\[1\].startMinute/)
 })
+test('review guards catch duplicate list entries, unsupplied maintenance and livestock terrain', () => {
+  assert.deepEqual(registry.buildings.get('chicken_coop').allowedTerrain, [
+    'grass',
+    'dirt',
+  ])
+  assert.deepEqual(registry.crops.get('sugarcane').unlock.technologyIds, [
+    'crop_rotation',
+  ])
+  invalid((d) => {
+    d.buildings[0].allowedTerrain = ['grass', 'grass']
+  }, /straw_house.allowedTerrain: duplicate/)
+  invalid((d) => {
+    d.crops[0].seasons = ['spring', 'spring']
+  }, /paddy.seasons: duplicate/)
+  invalid((d) => {
+    d.buildings.find((b) => b.id === 'carpentry_shop').dailyMaintenance = [
+      { resourceId: 'plank', amount: 1 },
+    ]
+  }, /carpentry_shop.constructionCost: no supply/)
+})

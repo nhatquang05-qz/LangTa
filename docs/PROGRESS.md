@@ -1,13 +1,13 @@
 # Tiến độ · 2026-12-02
 
-## Phase 0.2 · Hoàn thành
+## Phase 0.2 · Hoàn thành và đã qua review
 
 Đã khai báo 201 definition trong 10 danh mục, một scenario MVP và cấu hình thời gian. Registry hỗ trợ tra ID, category và lọc tier. Validator kiểm tra cấu trúc, khóa tham chiếu, vòng phụ thuộc, đường cung cấp và sức chứa khởi đầu. Chi tiết tại [danh mục dữ liệu](GAME_DATA.md), [cân bằng](GAME_BALANCE.md) và [chuỗi sản xuất](PRODUCTION_CHAINS.md).
 
-- Dữ liệu mặc định trả về 0 lỗi. Cả 15 test Node.js đạt, gồm 13 test dữ liệu và 2 test simulation từ Phase 0.1.
+- Dữ liệu mặc định trả về 0 lỗi. Cả 16 test Node.js đạt, gồm 14 test dữ liệu và 2 test simulation từ Phase 0.1.
+- Review Phase 0.2 đã khắc phục: địa hình xây chuồng trại (`chicken_coop`, `duck_pen`, `pig_pen`, `cattle_shed` dùng `grass`/`dirt` thay vì chỉ `fertile_soil`), nghịch lý chi phí nâng cấp của `three_bay_house`, đồng bộ điều kiện công nghệ `crop_rotation` cho `sugarcane`, bổ sung kiểm tra nguồn nước/bảo trì/tier trong `reachability.ts`, bổ sung kiểm tra trùng lặp danh sách và cạnh phụ thuộc `animals.housingIds` trong `validation.ts`, cùng tiêu đề `Phase 0.1` trong [quyết định kỹ thuật](DECISIONS.md).
 - TypeScript strict, ESLint, Prettier và build đạt. Bundle client chứa Phaser vẫn có cảnh báo kích thước của Vite.
-- Đã kiểm tra lại bằng Chrome: một canvas sau reload, thao tác lưới thay đổi pixel, bài thử bốn lần remount trong StrictMode đạt.
-- Các giá trị cân bằng là giả định thiết kế chờ chơi thử ở phase có runtime.
+- Các giá trị cân bằng còn lại là giả định thiết kế chờ chơi thử ở phase có runtime.
 
 ## Phase 0.1
 

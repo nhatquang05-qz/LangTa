@@ -5,6 +5,7 @@
 - Bổ sung 10 danh mục, scenario 5 dân, cấu hình thời gian và 50 cấp làng. Bổ sung đồ đan lát cho đầu ra của xưởng tre.
 - Tách definition và instance trong shared. Thêm registry, kiểm tra nguồn cung, điều kiện mở khóa, vòng phụ thuộc và tính hợp lệ của scenario.
 - Mở rộng bộ test Node.js với dữ liệu hợp lệ và các trường hợp cố tình sai. Bổ sung tài liệu danh mục, cân bằng và chuỗi sản xuất.
+- Review Phase 0.2: sửa `allowedTerrain` cho 4 chuồng chăn nuôi, sửa nghịch lý chi phí nâng cấp `three_bay_house`, đồng bộ điều kiện công nghệ `crop_rotation` cho `sugarcane`, bổ sung kiểm tra nước/bảo trì/tier trong `reachability.ts`, thêm kiểm tra trùng lặp và cạnh phụ thuộc `animals.housingIds` trong `validation.ts`, bổ sung unit test tương ứng và chuẩn hóa tiêu đề [DECISIONS.md](DECISIONS.md).
 
 ## 2026-12-02 · Phase 0.1
 
