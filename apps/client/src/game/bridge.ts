@@ -1,6 +1,8 @@
 import { create } from 'zustand'
 import {
   catalogs,
+  constructionConfig,
+  gameConfig,
   startingScenario,
   worldGenerationConfig,
 } from '@langta/game-data'
@@ -9,17 +11,28 @@ import type {
   BuildingInstanceId,
   BuildingRotation,
   CameraViewportRect,
+  ConstructionPriority,
+  ConstructionSiteId,
   InputMode,
   SelectionTarget,
   VillageState,
   WorldPosition,
 } from '@langta/shared'
 import {
+  advanceSimulationTime,
+  assignConstructionWorkers,
+  autoAssignConstructionWorkforce,
+  cancelConstruction,
   createVillageState,
   demolishBuilding,
   generateWorld,
   nextRotation,
+  pauseConstruction,
   placeBuilding,
+  resumeConstruction,
+  setConstructionPriority,
+  setGamePaused,
+  setGameSpeed,
   type TilePosition,
   type WorldState,
   type WorldStatistics,
@@ -27,6 +40,7 @@ import {
 import { DEFAULT_CAMERA_CONFIG } from './cameraConfig.ts'
 import { resetSelection, transitionInputMode } from './inputState.ts'
 import {
+  formatConstructionError,
   formatDemolitionError,
   formatPlacementErrors,
 } from './placementMessages.ts'
@@ -86,6 +100,18 @@ interface ViewState {
   requestDemolish: (instanceId: BuildingInstanceId | null) => void
   confirmDemolish: () => void
   placeActiveBuilding: (x: number, y: number) => void
+  assignSiteWorkers: (siteId: ConstructionSiteId, workers: number) => void
+  autoAssignSiteWorkers: () => void
+  setSitePriority: (
+    siteId: ConstructionSiteId,
+    priority: ConstructionPriority,
+  ) => void
+  pauseSite: (siteId: ConstructionSiteId) => void
+  resumeSite: (siteId: ConstructionSiteId) => void
+  cancelSite: (siteId: ConstructionSiteId) => void
+  setSpeed: (speed: number) => void
+  togglePause: () => void
+  stepSimulation: (deltaMs: number, accumulatorMs: number) => number
   setCameraState: (zoom: number, viewport: CameraViewportRect) => void
   setCameraSpeed: (speed: number) => void
   setEdgeScrollEnabled: (enabled: boolean) => void
@@ -235,7 +261,7 @@ export const useGameView = create<ViewState>((set, get) => ({
         activeBuildId: null,
         selection: resetSelection(),
         demolishConfirmId: null,
-        actionFeedback: 'Chọn công trình trên bản đồ để phá dỡ.',
+        actionFeedback: 'Chọn công trình hoàn chỉnh trên bản đồ để phá dỡ.',
       }
     }),
   requestDemolish: (instanceId) =>
@@ -275,6 +301,7 @@ export const useGameView = create<ViewState>((set, get) => ({
       village,
       { definitionId: activeBuildId, x, y, rotation: previewRotation },
       catalogs,
+      constructionConfig,
     )
     if (!result.ok) {
       set({ actionFeedback: formatPlacementErrors(result.errors) })
@@ -283,8 +310,104 @@ export const useGameView = create<ViewState>((set, get) => ({
     set({
       village: result.state,
       world: result.state.world,
-      actionFeedback: '',
+      actionFeedback:
+        'Đã tạo công trường. Phân bổ nhân công để bắt đầu xây dựng.',
     })
+  },
+  assignSiteWorkers: (siteId, workers) => {
+    const { village } = get()
+    if (!village) return
+    const result = assignConstructionWorkers(village, siteId, workers)
+    if (!result.ok) {
+      set({ actionFeedback: formatConstructionError(result.error.code) })
+      return
+    }
+    set({ village: result.state, actionFeedback: '' })
+  },
+  autoAssignSiteWorkers: () => {
+    const { village } = get()
+    if (!village) return
+    const result = autoAssignConstructionWorkforce(village)
+    set({ village: result.state, actionFeedback: '' })
+  },
+  setSitePriority: (siteId, priority) => {
+    const { village } = get()
+    if (!village) return
+    const result = setConstructionPriority(village, siteId, priority)
+    if (!result.ok) {
+      set({ actionFeedback: formatConstructionError(result.error.code) })
+      return
+    }
+    set({ village: result.state, actionFeedback: '' })
+  },
+  pauseSite: (siteId) => {
+    const { village } = get()
+    if (!village) return
+    const result = pauseConstruction(village, siteId)
+    if (!result.ok) {
+      set({ actionFeedback: formatConstructionError(result.error.code) })
+      return
+    }
+    set({ village: result.state, actionFeedback: '' })
+  },
+  resumeSite: (siteId) => {
+    const { village } = get()
+    if (!village) return
+    const result = resumeConstruction(village, siteId)
+    if (!result.ok) {
+      set({ actionFeedback: formatConstructionError(result.error.code) })
+      return
+    }
+    set({ village: result.state, actionFeedback: '' })
+  },
+  cancelSite: (siteId) => {
+    const { village, selection } = get()
+    if (!village) return
+    const site = village.constructionSites[siteId]
+    const result = cancelConstruction(village, siteId, constructionConfig)
+    if (!result.ok) {
+      set({ actionFeedback: formatConstructionError(result.error.code) })
+      return
+    }
+    const clearedSelection =
+      site &&
+      selection?.kind === 'building' &&
+      selection.instanceId === site.buildingId
+        ? null
+        : selection
+    set({
+      village: result.state,
+      world: result.state.world,
+      selection: clearedSelection,
+      actionFeedback:
+        'Đã hủy công trường và hoàn trả nguyên liệu chưa sử dụng.',
+    })
+  },
+  setSpeed: (speed) => {
+    const { village } = get()
+    if (!village) return
+    set({ village: setGameSpeed(village, speed, constructionConfig) })
+  },
+  togglePause: () => {
+    const { village } = get()
+    if (!village) return
+    set({ village: setGamePaused(village, !village.paused) })
+  },
+  stepSimulation: (deltaMs, accumulatorMs) => {
+    const { village } = get()
+    if (!village) return 0
+    const result = advanceSimulationTime(
+      village,
+      deltaMs,
+      accumulatorMs,
+      gameConfig,
+      catalogs,
+      constructionConfig,
+    )
+    if (result.ticksExecuted > 0) {
+      set({ village: result.state, world: result.state.world })
+    }
+    return result.accumulatorMs
   },
   setCameraState: (zoom, cameraViewport) => set({ zoom, cameraViewport }),
   setCameraSpeed: (cameraSpeed) => set({ cameraSpeed }),

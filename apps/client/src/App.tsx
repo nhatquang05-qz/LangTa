@@ -5,8 +5,10 @@ import { PhaserGame } from './game/PhaserGame'
 import { useGameView, testSizes, defaultSeed, defaultSize } from './game/bridge'
 import { formatPlacementErrors } from './game/placementMessages'
 import { ResourceHud } from './components/ResourceHud'
+import { TimeControls } from './components/TimeControls'
 import { BuildMenu } from './components/BuildMenu'
 import { BuildingInspector } from './components/BuildingInspector'
+import { ConstructionPanel } from './components/ConstructionPanel'
 import { CameraControls } from './components/CameraControls'
 import { Minimap } from './components/Minimap'
 import { TileInspector } from './components/TileInspector'
@@ -77,12 +79,13 @@ export default function App() {
         <div className="brand">
           <span aria-hidden="true">❖</span> Làng Ta
         </div>
-        <small>PHASE 2.1</small>
+        <small>PHASE 2.2</small>
       </header>
       <ResourceHud />
       <main>
         <div className="title-row">
           <h1>Bản đồ làng</h1>
+          <TimeControls />
           <span role="status" className="status">
             <i className={ready ? 'ready' : ''} />
             {ready ? 'Đã vào làng' : 'Đang tải làng'}
@@ -206,6 +209,7 @@ export default function App() {
             ) : (
               <TileInspector />
             )}
+            <ConstructionPanel />
             <CameraControls />
             {minimapVisible && <Minimap />}
             <section>

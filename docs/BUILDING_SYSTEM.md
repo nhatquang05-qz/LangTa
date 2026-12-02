@@ -72,8 +72,7 @@ Thông báo hiển thị cho người chơi được dịch sang tiếng Việt 
 - Dùng hình học placeholder phân biệt rõ theo nhóm: nhà ở (mái tranh/ngói), kho gỗ, ruộng lúa/vườn rau, ao cá, giếng tròn, xưởng có ống khói, cây đa/công trình văn hóa và dấu hướng cửa theo `rotation`.
 - Hai lớp `Graphics` tái sử dụng riêng cho highlight (chọn vàng, hover sáng, phá dỡ đỏ) và ghost preview (xanh lá hợp lệ / đỏ không hợp lệ).
 
-## 10. Giới hạn hiện tại & Kế hoạch tích hợp Phase 2.2
+## 10. Giới hạn hiện tại & Tích hợp Phase 2.2
 
-- Công trình đặt hợp lệ chuyển thẳng sang `completed`, chưa có công nhân hay thời gian thi công.
+- Từ Phase 2.2, công trình đặt hợp lệ tạo `BuildingInstance` trạng thái `under_construction` (`constructionProgress = 0`) gắn với một `ConstructionSite`, sử dụng chung `occupancy` và chỉ kích hoạt sức chứa khi hoàn thành (`100%`). Chi tiết tại [CONSTRUCTION_SYSTEM.md](CONSTRUCTION_SYSTEM.md).
 - `population` hiển thị trên HUD là dân số khởi đầu theo scenario, chưa có NPC runtime.
-- **Tích hợp Phase 2.2 (Construction System):** `BuildingStatus` đã có sẵn `planned` và `under_construction`, `BuildingInstance` đã có sẵn `constructionProgress` (`0..1`) và `createdAtTick`, giúp Phase 2.2 chuyển `placeBuilding` sang tạo công trình `planned`/`under_construction` và cập nhật tiến độ theo tick mà không phải đổi hợp đồng dữ liệu.

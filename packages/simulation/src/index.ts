@@ -12,6 +12,15 @@ export type {
   PlacementError,
   DemolitionRequest,
   DemolitionResult,
+  ConstructionSite,
+  ConstructionSiteId,
+  ConstructionStatus,
+  ConstructionPriority,
+  ConstructionConfig,
+  ConstructionSummary,
+  ConstructionTask,
+  ConstructionProgress,
+  ConstructionResult,
 } from '@langta/shared'
 export { generateWorld } from './world/generate.ts'
 export { normalizeSeed, seededRandom } from './world/random.ts'
@@ -49,6 +58,47 @@ export {
   validateDemolition,
   demolishBuilding,
 } from './buildings/commands.ts'
+export {
+  ALLOWED_CONSTRUCTION_TRANSITIONS,
+  PRIORITY_WEIGHT,
+  canTransitionConstructionStatus,
+  isActiveConstructionStatus,
+} from './construction/stateMachine.ts'
+export {
+  FALLBACK_CONSTRUCTION_CONFIG,
+  instantMaterialDeliveryAdapter,
+  temporaryWorkforceAdapter,
+  deriveConstructionRequirements,
+  areMaterialsDelivered,
+  computeConsumedAmount,
+  calculateCancellationRefund,
+} from './construction/adapters.ts'
+export {
+  compareConstructionSites,
+  getAllConstructionSites,
+  getActiveConstructionSites,
+  getConstructionSiteById,
+  getConstructionSiteByBuildingId,
+  getConstructionSitesByStatus,
+  getConstructionSitesByPriority,
+  getTotalAssignedWorkforce,
+  getAvailableWorkforce,
+  getConstructionSummary,
+  getConstructionProgress,
+  getConstructionTasks,
+  estimateRemainingTicks,
+} from './construction/queue.ts'
+export {
+  assignConstructionWorkers,
+  autoAssignConstructionWorkforce,
+  setConstructionPriority,
+  pauseConstruction,
+  resumeConstruction,
+  cancelConstruction,
+  setGameSpeed,
+  setGamePaused,
+} from './construction/commands.ts'
+export { stepVillageTick, advanceSimulationTime } from './construction/tick.ts'
 import type { GameConfig, GameState, GameTick } from '@langta/shared'
 export type {
   GameState,

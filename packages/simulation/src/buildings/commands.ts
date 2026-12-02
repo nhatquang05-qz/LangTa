@@ -2,6 +2,10 @@ import type {
   BuildingDomainEvent,
   BuildingInstance,
   BuildingOccupancy,
+  ConstructionConfig,
+  ConstructionDomainEvent,
+  ConstructionMaterial,
+  ConstructionSite,
   DemolitionErrorCode,
   DemolitionRequest,
   DemolitionResult,
@@ -11,6 +15,12 @@ import type {
   VillageState,
   WorldState,
 } from '@langta/shared'
+import {
+  deriveConstructionRequirements,
+  FALLBACK_CONSTRUCTION_CONFIG,
+  instantMaterialDeliveryAdapter,
+  type MaterialDeliveryAdapter,
+} from '../construction/adapters.ts'
 import { getOccupiedTiles, tileKey } from './footprint.ts'
 import { getTotalHousingCapacity, getTotalStorageCapacity } from './registry.ts'
 import { createResourceBalances, deductResources } from './resources.ts'
@@ -88,6 +98,11 @@ export function createVillageState(
     nextBuildingSeq: seq,
     housingCapacity: 0,
     storageCapacity: 0,
+    constructionSites: {},
+    nextSiteSeq: 1,
+    workforcePool: scenario.population,
+    gameSpeed: 1,
+    paused: false,
   }
 
   return {
@@ -101,6 +116,8 @@ export function placeBuilding(
   state: VillageState,
   request: PlacementRequest,
   catalogs: BuildingCatalogs,
+  constructionConfig: ConstructionConfig = FALLBACK_CONSTRUCTION_CONFIG,
+  materialAdapter: MaterialDeliveryAdapter = instantMaterialDeliveryAdapter,
 ): PlacementResult {
   const errors = validateBuildingPlacement(state, request, catalogs)
   if (errors.length > 0) {
@@ -121,15 +138,33 @@ export function placeBuilding(
 
   const def = catalogs.buildings.find((b) => b.id === request.definitionId)!
   const rotation = request.rotation ?? 0
-  const id = 'building_' + state.nextBuildingSeq
+  const buildingId = 'building_' + state.nextBuildingSeq
+  const siteId = 'site_' + state.nextSiteSeq
   const occupiedTiles = getOccupiedTiles(
     { x: request.x, y: request.y },
     def.footprint,
     rotation,
   )
 
+  const requirements = deriveConstructionRequirements(def, constructionConfig)
+  const reservedMaterials: ConstructionMaterial[] = requirements.materials.map(
+    (item) => ({
+      resourceId: item.resourceId,
+      required: item.amount,
+      reserved: item.amount,
+      delivered: 0,
+      consumed: 0,
+    }),
+  )
+  const materials = constructionConfig.instantMaterialDelivery
+    ? materialAdapter.deliver(reservedMaterials)
+    : reservedMaterials
+  const siteStatus = constructionConfig.instantMaterialDelivery
+    ? 'WAITING_WORKERS'
+    : 'WAITING_MATERIALS'
+
   const building: BuildingInstance = {
-    id,
+    id: buildingId,
     kind: 'building',
     definitionId: def.id,
     x: request.x,
@@ -137,23 +172,40 @@ export function placeBuilding(
     rotation,
     level: 1,
     occupiedTiles,
-    status: 'completed',
-    constructionProgress: 1,
+    status: 'under_construction',
+    constructionProgress: 0,
     createdAtTick: state.clock.tick,
+  }
+
+  const site: ConstructionSite = {
+    id: siteId,
+    buildingId,
+    definitionId: def.id,
+    status: siteStatus,
+    priority: 'NORMAL',
+    materials,
+    requiredWork: requirements.requiredWork,
+    completedWork: 0,
+    workerCapacity: requirements.maxWorkers,
+    assignedWorkers: 0,
+    paused: false,
+    createdAtTick: state.clock.tick,
+    startedAtTick: null,
+    completedAtTick: null,
+    cancellationReason: null,
   }
 
   const nextResources = deductResources(state.resources, def.constructionCost)
   const nextOccupancy: BuildingOccupancy = { ...state.occupancy }
   const tileUpdates = new Map<number, string | undefined>()
   for (const pos of occupiedTiles) {
-    nextOccupancy[tileKey(pos.x, pos.y)] = id
-    tileUpdates.set(pos.y * state.world.width + pos.x, id)
+    nextOccupancy[tileKey(pos.x, pos.y)] = buildingId
+    tileUpdates.set(pos.y * state.world.width + pos.x, buildingId)
   }
 
-  const nextBuildings = { ...state.buildings, [id]: building }
+  const nextBuildings = { ...state.buildings, [buildingId]: building }
+  const nextSites = { ...state.constructionSites, [siteId]: site }
   const nextWorld = cloneWorldWithTileBuildings(state.world, tileUpdates)
-  const nextHousing = state.housingCapacity + def.housingCapacity
-  const nextStorage = state.storageCapacity + def.storageCapacity
 
   const nextState: VillageState = {
     ...state,
@@ -162,18 +214,24 @@ export function placeBuilding(
     occupancy: nextOccupancy,
     resources: nextResources,
     nextBuildingSeq: state.nextBuildingSeq + 1,
-    housingCapacity: nextHousing,
-    storageCapacity: nextStorage,
+    constructionSites: nextSites,
+    nextSiteSeq: state.nextSiteSeq + 1,
   }
 
-  const events: BuildingDomainEvent[] = [
+  const events: (BuildingDomainEvent | ConstructionDomainEvent)[] = [
     {
       type: 'BUILDING_PLACED',
-      buildingId: id,
+      buildingId,
       definitionId: def.id,
       x: request.x,
       y: request.y,
       rotation,
+    },
+    {
+      type: 'CONSTRUCTION_PLANNED',
+      siteId,
+      buildingId,
+      definitionId: def.id,
     },
   ]
 
@@ -183,23 +241,21 @@ export function placeBuilding(
       changes[item.resourceId] = -item.amount
     }
     events.push({ type: 'RESOURCE_BALANCE_CHANGED', changes })
-  }
-  if (nextHousing !== state.housingCapacity) {
     events.push({
-      type: 'HOUSING_CAPACITY_CHANGED',
-      previous: state.housingCapacity,
-      current: nextHousing,
+      type: 'CONSTRUCTION_MATERIALS_RESERVED',
+      siteId,
+      materials: def.constructionCost,
     })
-  }
-  if (nextStorage !== state.storageCapacity) {
-    events.push({
-      type: 'STORAGE_CAPACITY_CHANGED',
-      previous: state.storageCapacity,
-      current: nextStorage,
-    })
+    if (constructionConfig.instantMaterialDelivery) {
+      events.push({
+        type: 'CONSTRUCTION_MATERIALS_DELIVERED',
+        siteId,
+        materials: def.constructionCost,
+      })
+    }
   }
 
-  return { ok: true, state: nextState, building, events }
+  return { ok: true, state: nextState, building, site, events }
 }
 
 export function validateDemolition(
@@ -210,6 +266,7 @@ export function validateDemolition(
   const building = state.buildings[request.instanceId]
   if (!building) return 'BUILDING_NOT_FOUND'
   if (building.status === 'demolished') return 'ALREADY_DEMOLISHED'
+  if (building.status !== 'completed') return 'BUILDING_NOT_FOUND'
 
   const def = catalogs.buildings.find((b) => b.id === building.definitionId)
   if (!def) return null

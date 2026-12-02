@@ -5,6 +5,7 @@ import type {
   BuildingInstance,
   BuildingInstanceId,
   BuildingRotation,
+  ConstructionSite,
   TilePosition,
 } from '@langta/shared'
 import { rotateFootprint } from '@langta/simulation'
@@ -193,6 +194,98 @@ function drawBuildingVisual(
   )
 }
 
+function drawConstructionVisual(
+  g: Phaser.GameObjects.Graphics,
+  building: BuildingInstance,
+  def: BuildingDefinition,
+  site: ConstructionSite | undefined,
+  tileSizePx: number,
+) {
+  const fp = rotateFootprint(def.footprint, building.rotation)
+  const x = building.x * tileSizePx
+  const y = building.y * tileSizePx
+  const w = fp.width * tileSizePx
+  const h = fp.height * tileSizePx
+  const pad = 3
+  const pct = Math.round(building.constructionProgress * 100)
+
+  // Cleared construction plot (0%+)
+  g.fillStyle(0xa6946b, 0.85).fillRect(x + 2, y + 2, w - 4, h - 4)
+  g.lineStyle(1.5, 0x6e5938, 0.9).strokeRect(x + 2.5, y + 2.5, w - 5, h - 5)
+
+  // Corner planning pegs (0%+)
+  g.fillStyle(0x5b4426, 1)
+  g.fillRect(x + 3, y + 3, 4, 4)
+  g.fillRect(x + w - 7, y + 3, 4, 4)
+  g.fillRect(x + 3, y + h - 7, 4, 4)
+  g.fillRect(x + w - 7, y + h - 7, 4, 4)
+
+  // Stage 1 (1–25%): Foundation slab
+  if (pct >= 1) {
+    g.fillStyle(0x9a9c91, 1).fillRect(
+      x + pad + 2,
+      y + pad + 2,
+      w - (pad + 2) * 2,
+      h - (pad + 2) * 2,
+    )
+  }
+
+  // Stage 2 (26–50%): Timber framing
+  if (pct >= 26) {
+    g.lineStyle(3, 0x7d5d38, 1)
+    g.strokeRect(x + 7, y + 7, w - 14, h - 14)
+    g.lineBetween(x + 7, y + h / 2, x + w - 7, y + h / 2)
+    g.lineBetween(x + w / 2, y + 7, x + w / 2, y + h - 7)
+  }
+
+  // Stage 3 (51–75%): Main walls / structure
+  if (pct >= 51) {
+    g.fillStyle(0xd4bc8e, 0.95).fillRect(x + 6, y + 8, w - 12, h - 14)
+    g.lineStyle(2, 0x6c5132, 1).strokeRect(x + 6, y + 8, w - 12, h - 14)
+  }
+
+  // Stage 4 (76–99%): Roof framing & finishing
+  if (pct >= 76) {
+    g.fillStyle(0xb67d4c, 0.92).fillRect(x + 4, y + 4, w - 8, h * 0.56)
+    drawEntranceNotch(
+      g,
+      x + pad,
+      y + pad,
+      w - pad * 2,
+      h - pad * 2,
+      building.rotation,
+      0x5c4733,
+    )
+  }
+
+  // Progress bar along top of site
+  const barW = Math.max(16, w - 10)
+  const barH = 5
+  const barX = x + (w - barW) / 2
+  const barY = y + 3
+  g.fillStyle(0x1f2b22, 0.85).fillRect(barX, barY, barW, barH)
+  const statusColor =
+    site?.status === 'PAUSED'
+      ? 0xe0a030
+      : site?.status === 'WAITING_MATERIALS'
+        ? 0xe67e22
+        : site?.status === 'WAITING_WORKERS'
+          ? 0x4aa3df
+          : 0x46b958
+  if (pct > 0) {
+    g.fillStyle(statusColor, 1).fillRect(
+      barX + 1,
+      barY + 1,
+      Math.max(2, ((barW - 2) * pct) / 100),
+      barH - 2,
+    )
+  }
+
+  // Status indicator badge (top-right corner)
+  g.fillStyle(statusColor, 1).fillCircle(x + w - 7, y + h - 7, 4)
+  g.lineStyle(1, 0x1f2b22, 1).strokeCircle(x + w - 7, y + h - 7, 4)
+}
+
 export class BuildingRenderer {
   private readonly scene: Phaser.Scene
   private readonly visuals = new Map<
@@ -210,8 +303,14 @@ export class BuildingRenderer {
 
   syncBuildings(
     buildings: Record<BuildingInstanceId, BuildingInstance>,
+    constructionSites: Record<string, ConstructionSite>,
     tileSizePx: number,
   ) {
+    const siteByBuilding = new Map<BuildingInstanceId, ConstructionSite>()
+    for (const site of Object.values(constructionSites)) {
+      siteByBuilding.set(site.buildingId, site)
+    }
+
     const activeIds = new Set(Object.keys(buildings))
     for (const [id, entry] of this.visuals.entries()) {
       if (!activeIds.has(id)) {
@@ -223,7 +322,9 @@ export class BuildingRenderer {
     for (const building of Object.values(buildings)) {
       const def = registry.buildings.get(building.definitionId)
       if (!def) continue
-      const signature = `${building.definitionId}:${building.x}:${building.y}:${building.rotation}:${building.status}:${tileSizePx}`
+      const site = siteByBuilding.get(building.id)
+      const pct = Math.round(building.constructionProgress * 100)
+      const signature = `${building.definitionId}:${building.x}:${building.y}:${building.rotation}:${building.status}:${pct}:${site?.status ?? ''}:${tileSizePx}`
       const existing = this.visuals.get(building.id)
       if (existing && existing.signature === signature) continue
 
@@ -231,7 +332,11 @@ export class BuildingRenderer {
       g.clear()
       const fp = rotateFootprint(def.footprint, building.rotation)
       g.setDepth(2 + (building.y + fp.height) * 0.01)
-      drawBuildingVisual(g, building, def, tileSizePx)
+      if (building.status === 'completed') {
+        drawBuildingVisual(g, building, def, tileSizePx)
+      } else {
+        drawConstructionVisual(g, building, def, site, tileSizePx)
+      }
       this.visuals.set(building.id, { g, signature })
     }
   }

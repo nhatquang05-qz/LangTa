@@ -450,6 +450,134 @@ aside p {
   border-radius: 4px;
   font-size: 12px;
 }
+.time-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.time-readout {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: #334b39;
+}
+.time-controls button {
+  font-size: 12px;
+  padding: 4px 9px;
+}
+.temp-note {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: #6b6859;
+  font-style: italic;
+}
+.construction-panel {
+  display: grid;
+  gap: 8px;
+}
+.site-summary-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 12px;
+  color: #334b39;
+}
+.site-list {
+  display: grid;
+  gap: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+.site-card {
+  display: grid;
+  gap: 6px;
+  padding: 9px;
+  background: #fffdf5;
+  border: 1px solid #c5c8b3;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.site-card.selected {
+  border-color: #2f6c3f;
+  background: #eef6ea;
+}
+.site-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.site-title-btn {
+  border: none;
+  padding: 0;
+  background: transparent;
+  font-size: 13px;
+  text-align: left;
+}
+.site-badge {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: #e9e6d3;
+  color: #263e32;
+}
+.site-badge.status-under_construction {
+  background: #dff0df;
+  color: #21592c;
+}
+.site-badge.status-paused {
+  background: #f5e9cc;
+  color: #7c5615;
+}
+.site-badge.status-waiting_workers,
+.site-badge.status-waiting_materials {
+  background: #e0eef5;
+  color: #1f536e;
+}
+.progress-track {
+  width: 100%;
+  height: 7px;
+  background: #e5e2d0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.progress-fill {
+  height: 100%;
+  background: #3d8b4d;
+  transition: width 120ms linear;
+}
+.site-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  color: #536452;
+  font-variant-numeric: tabular-nums;
+}
+.site-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.site-controls select,
+.site-controls button {
+  font-size: 12px;
+  padding: 4px 7px;
+}
+.materials-table {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #d6d9c5;
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+}
+.material-row {
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
 @media (max-width: 780px) {
   .workspace {
     grid-template-columns: 1fr;

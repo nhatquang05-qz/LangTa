@@ -1,5 +1,12 @@
 # Quyết định kỹ thuật
 
+## Phase 2.2
+
+- **Thống nhất occupancy giữa `BuildingInstance` và `ConstructionSite`.** Mỗi công trường liên kết 1-1 qua `buildingId` và dùng chung một bảng `occupancy`; sức chứa nhà ở/kho chỉ cộng khi `status === 'completed'`.
+- **Áp dụng `gameSpeed` một lần tại fixed timestep.** `stepVillageTick` luôn tiến đúng 1 tick để giữ tính tất định; `advanceSimulationTime` nhân `gameSpeed` và giới hạn `maxCatchUpTicksPerFrame = 10`.
+- **Tách adapter tạm thời cho nguyên liệu và nhân công.** `instantMaterialDeliveryAdapter` (chờ Phase 4.2 Logistics) và `temporaryWorkforceAdapter` (chờ Phase 3.3 Job System) tách thành contract độc lập để thay thế không phá vỡ lõi thi công.
+- **Chính sách hoàn trả khi hủy công trường:** tiêu hao tính theo `floor(required * ratio)`, hoàn trả phần chưa tiêu hao và chặn hủy lặp.
+
 ## Phase 2.1
 
 - **Simulation sở hữu toàn bộ logic công trình và số dư tài nguyên.** `VillageState` là nguồn chân lý duy nhất cho `buildings`, `occupancy` (O(1)), `resources`, `housingCapacity` và `storageCapacity`; React và Phaser chỉ đọc và gửi lệnh.

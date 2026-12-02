@@ -1,3 +1,8 @@
+import type {
+  ConstructionDomainEvent,
+  ConstructionSite,
+  ConstructionSiteId,
+} from './construction.ts'
 import type { Entity, GameClock } from './index.ts'
 import type { TilePosition, WorldState } from './world.ts'
 
@@ -54,6 +59,11 @@ export interface VillageState {
   nextBuildingSeq: number
   housingCapacity: number
   storageCapacity: number
+  constructionSites: Record<ConstructionSiteId, ConstructionSite>
+  nextSiteSeq: number
+  workforcePool: number
+  gameSpeed: number
+  paused: boolean
 }
 
 export type PlacementErrorCode =
@@ -139,12 +149,13 @@ export type PlacementResult =
       ok: true
       state: VillageState
       building: BuildingInstance
-      events: BuildingDomainEvent[]
+      site: ConstructionSite
+      events: (BuildingDomainEvent | ConstructionDomainEvent)[]
     }
   | {
       ok: false
       errors: PlacementError[]
-      events: BuildingDomainEvent[]
+      events: (BuildingDomainEvent | ConstructionDomainEvent)[]
     }
 
 export type DemolitionErrorCode =

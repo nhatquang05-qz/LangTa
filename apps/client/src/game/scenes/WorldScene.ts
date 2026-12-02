@@ -54,6 +54,7 @@ export class WorldScene extends Phaser.Scene {
   private lastReportedZoom = -1
   private lastReportedViewport: CameraViewportRect | null = null
   private lastWorldRef: WorldState | null = null
+  private simAccumulatorMs = 0
 
   constructor() {
     super('world')
@@ -65,6 +66,7 @@ export class WorldScene extends Phaser.Scene {
     this.lastReportedZoom = -1
     this.lastReportedViewport = null
     this.lastWorldRef = null
+    this.simAccumulatorMs = 0
 
     this.hoverGraphics = this.add.graphics().setDepth(10)
     this.selectionGraphics = this.add.graphics().setDepth(11)
@@ -296,6 +298,7 @@ export class WorldScene extends Phaser.Scene {
       drawTerrain(initialState)
       renderer.syncBuildings(
         initialState.village.buildings,
+        initialState.village.constructionSites,
         initialState.world.tileSizePx,
       )
       controller.setWorld(initialState.world, true)
@@ -313,6 +316,13 @@ export class WorldScene extends Phaser.Scene {
       focusStartingArea: () => controller.focusStartingArea(),
       focusWorldPoint: (point) => controller.focusWorldPoint(point),
     })
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        this.simAccumulatorMs = 0
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
 
     const onScaleResize = (gameSize: Phaser.Structs.Size) => {
       controller.handleResize(gameSize.width, gameSize.height)
@@ -332,6 +342,7 @@ export class WorldScene extends Phaser.Scene {
 
       if (worldSeedOrSizeChanged && s.world) {
         this.lastWorldRef = s.world
+        this.simAccumulatorMs = 0
         drawTerrain(s)
         controller.setWorld(s.world, true)
         this.syncCameraSnapshot(true)
@@ -346,9 +357,14 @@ export class WorldScene extends Phaser.Scene {
       if (
         s.village &&
         (s.village.buildings !== prev.village?.buildings ||
+          s.village.constructionSites !== prev.village?.constructionSites ||
           worldSeedOrSizeChanged)
       ) {
-        renderer.syncBuildings(s.village.buildings, s.village.world.tileSizePx)
+        renderer.syncBuildings(
+          s.village.buildings,
+          s.village.constructionSites,
+          s.village.world.tileSizePx,
+        )
       }
 
       if (
@@ -390,6 +406,8 @@ export class WorldScene extends Phaser.Scene {
       this.events.off(Phaser.Scenes.Events.SHUTDOWN, cleanup)
       this.events.off(Phaser.Scenes.Events.DESTROY, cleanup)
       this.scale.off(Phaser.Scale.Events.RESIZE, onScaleResize)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      this.simAccumulatorMs = 0
       unsubscribe()
       input.destroy()
       controller.destroy()
@@ -412,6 +430,11 @@ export class WorldScene extends Phaser.Scene {
   }
 
   override update(_time: number, delta: number) {
+    if (!document.hidden) {
+      this.simAccumulatorMs = useGameView
+        .getState()
+        .stepSimulation(delta, this.simAccumulatorMs)
+    }
     const controller = this.cameraController
     const input = this.inputManager
     if (!controller || !input) return

@@ -1,5 +1,17 @@
 # Tiến độ · 2026-12-02
 
+## Phase 2.2 · Hoàn thành
+
+TypeScript strict, ESLint, Prettier, build và toàn bộ 44 test Node.js đều đạt (14 `game-data`, 6 `camera-input`, 6 `buildings`, 7 `construction`, 2 `clock`, 9 `world`). Vite vẫn cảnh báo kích thước chunk client chứa Phaser (~425 kB gzip).
+
+- Bổ sung hợp đồng thi công và 12 domain events trong `packages/shared/src/construction.ts`; thêm cấu hình tập trung `constructionConfig` trong `packages/game-data/src/construction.ts`.
+- Triển khai `stateMachine.ts`, `adapters.ts` (material delivery & temporary workforce contracts), `queue.ts`, `commands.ts` và `tick.ts` (fixed timestep, áp dụng `gameSpeed` một lần, giới hạn catch-up ticks) trong `packages/simulation/src/construction/`.
+- Cập nhật `placeBuilding` tạo công trình `under_construction` + `ConstructionSite`, chỉ kích hoạt `housingCapacity`/`storageCapacity` khi hoàn thành; starting buildings giữ `completed`.
+- Mở rộng `BuildingRenderer` vẽ 6 giai đoạn thi công (0%, 1–25%, 26–50%, 51–75%, 76–99%, 100%) kèm thanh tiến độ và trạng thái; thêm `TimeControls`, `ConstructionPanel` và mở rộng `BuildingInspector` thành Construction Inspector.
+- Sửa 2 lỗi phát hiện khi tự kiểm thử: (1) công trường có `workerCapacity < defaultWorkerCapacity` (`well`) dùng `Math.max` để có tối thiểu 2 chỗ nhân công xây dựng; (2) thêm `optimizeDeps.exclude` cho workspace packages trong `apps/client/vite.config.ts` để Vite dev không cache module barrel cũ.
+- Browser smoke tests trên `http://localhost:5173/` đạt 5/5 nhóm (đặt công trường giữ Chỗ ở 6, phân bổ nhân công, ưu tiên, pause/resume công trường & game, tốc độ `10×` hoàn thành tăng Chỗ ở `6 → 9`, hủy công trường hoàn trả `Đá +8, Tre +2`, regenerate world và 4 lần StrictMode remount `PASS`).
+- Chi tiết tại [CONSTRUCTION_SYSTEM.md](CONSTRUCTION_SYSTEM.md).
+
 ## Phase 2.1 · Hoàn thành
 
 TypeScript strict, ESLint, Prettier, build và toàn bộ 37 test Node.js đều đạt (14 `game-data`, 6 `camera-input`, 6 `buildings`, 2 `clock`, 9 `world`). Vite vẫn cảnh báo kích thước chunk client chứa Phaser (~419 kB gzip).

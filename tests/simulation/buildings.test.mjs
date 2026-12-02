@@ -2,10 +2,13 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   catalogs,
+  constructionConfig,
+  gameConfig,
   startingScenario,
   worldGenerationConfig,
 } from '@langta/game-data'
 import {
+  assignConstructionWorkers,
   createVillageState,
   demolishBuilding,
   generateWorld,
@@ -22,6 +25,7 @@ import {
   nextRotation,
   placeBuilding,
   rotateFootprint,
+  stepVillageTick,
   tileAt,
   validateBuildingPlacement,
 } from '@langta/simulation'
@@ -137,7 +141,7 @@ test('starting buildings initialize validly across 25 seeds without deducting st
   }
 })
 
-test('valid placement deducts resources once, updates capacities, emits events and assigns unique IDs', () => {
+test('valid placement deducts resources once, creates construction site, emits events and assigns unique IDs', () => {
   const initial = makeVillage('place-test')
   const snapshot = structuredClone(initial)
   const spot1 = findValidSpot(initial, 'well')
@@ -147,6 +151,7 @@ test('valid placement deducts resources once, updates capacities, emits events a
     initial,
     { definitionId: 'well', x: spot1.x, y: spot1.y, rotation: 90 },
     catalogs,
+    constructionConfig,
   )
   assert.equal(r1.ok, true)
   // Original state is immutable
@@ -154,26 +159,29 @@ test('valid placement deducts resources once, updates capacities, emits events a
   assert.equal(getResourceBalance(r1.state.resources, 'stone'), 30 - 8)
   assert.equal(getResourceBalance(r1.state.resources, 'bamboo'), 30 - 2)
   assert.equal(r1.building.rotation, 90)
-  assert.equal(r1.building.status, 'completed')
+  assert.equal(r1.building.status, 'under_construction')
+  assert.equal(r1.building.constructionProgress, 0)
+  assert.equal(r1.site.status, 'WAITING_WORKERS')
   assert.equal(
     getBuildingAtTile(r1.state, spot1.x, spot1.y)?.id,
     r1.building.id,
   )
   assert.ok(r1.events.some((e) => e.type === 'BUILDING_PLACED'))
   assert.ok(r1.events.some((e) => e.type === 'RESOURCE_BALANCE_CHANGED'))
+  assert.ok(r1.events.some((e) => e.type === 'CONSTRUCTION_PLANNED'))
 
-  // Repeated placement creates a distinct unique ID and updates housing capacity
+  // Repeated placement creates a distinct unique ID; housing stays 6 until completed
   const spot2 = findValidSpot(r1.state, 'straw_house')
   assert.ok(spot2, 'must find valid straw_house spot')
   const r2 = placeBuilding(
     r1.state,
     { definitionId: 'straw_house', x: spot2.x, y: spot2.y, rotation: 180 },
     catalogs,
+    constructionConfig,
   )
   assert.equal(r2.ok, true)
   assert.notEqual(r2.building.id, r1.building.id)
-  assert.equal(r2.state.housingCapacity, 9)
-  assert.ok(r2.events.some((e) => e.type === 'HOUSING_CAPACITY_CHANGED'))
+  assert.equal(r2.state.housingCapacity, 6)
   assert.equal(getResourceBalance(r2.state.resources, 'wood'), 50 - 10)
   assert.equal(getResourceBalance(r2.state.resources, 'bamboo'), 28 - 4)
 })
@@ -296,19 +304,32 @@ test('demolition removes building, frees occupancy, updates capacities without r
   assert.equal(blockedStore.ok, false)
   assert.equal(blockedStore.error, 'PROTECTED_STARTING_STORAGE')
 
-  // Place a new straw_house (housing 6 -> 9), then demolish it
+  // Place a new straw_house, complete its construction (housing 6 -> 9), then demolish it
   const spot = findValidSpot(initial, 'straw_house')
   assert.ok(spot)
   const placed = placeBuilding(
     initial,
     { definitionId: 'straw_house', x: spot.x, y: spot.y },
     catalogs,
+    constructionConfig,
   )
   assert.equal(placed.ok, true)
   const woodAfterPlace = getResourceBalance(placed.state.resources, 'wood')
+  const assigned = assignConstructionWorkers(placed.state, placed.site.id, 2)
+  assert.equal(assigned.ok, true)
+  let builtState = assigned.state
+  for (let i = 0; i < 60; i++) {
+    builtState = stepVillageTick(
+      builtState,
+      gameConfig,
+      catalogs,
+      constructionConfig,
+    ).state
+  }
+  assert.equal(builtState.housingCapacity, 9)
 
   const demolished = demolishBuilding(
-    placed.state,
+    builtState,
     { instanceId: placed.building.id },
     catalogs,
   )

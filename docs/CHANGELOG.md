@@ -1,5 +1,13 @@
 # Lịch sử thay đổi
 
+## 2026-12-02 · Phase 2.2
+
+- Thêm hợp đồng `ConstructionSite`, `ConstructionStatus`, `ConstructionPriority`, `ConstructionConfig`, `ConstructionSummary`, `ConstructionTask` và 12 construction domain events trong `packages/shared/src/construction.ts`.
+- Thêm `constructionConfig` trong `packages/game-data/src/construction.ts`.
+- Triển khai Construction state machine, temporary material/workforce adapters, Construction Queue (ưu tiên + phân bổ tự động), Pause/Resume/Cancel có hoàn trả tỷ lệ, và fixed-timestep simulation tick (`0/1×/2×/5×/10×`) trong `packages/simulation/src/construction/`.
+- Mở rộng `BuildingRenderer` với 6 giai đoạn hình ảnh thi công + thanh tiến độ; thêm `TimeControls`, `ConstructionPanel`, Construction Inspector và `optimizeDeps.exclude` trong `apps/client/vite.config.ts`.
+- Bổ sung 7 bộ test thi công tại `tests/simulation/construction.test.mjs` và tài liệu [CONSTRUCTION_SYSTEM.md](CONSTRUCTION_SYSTEM.md).
+
 ## 2026-12-02 · Phase 2.1
 
 - Thêm mô hình `BuildingInstance`, `VillageState`, `PlacementRequest`/`Result`/`Error`, `DemolitionRequest`/`Result` và domain events trong `packages/shared/src/buildings.ts`.

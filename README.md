@@ -1,6 +1,6 @@
 # Làng Ta
 
-Game web 2D về xây dựng làng, quản lý tài nguyên và đời sống làng nghề Việt Nam. Phase 2.1 bổ sung hệ thống đặt, xoay, kiểm tra và phá dỡ công trình cùng Resource HUD và Build Menu.
+Game web 2D về xây dựng làng, quản lý tài nguyên và đời sống làng nghề Việt Nam. Phase 2.2 bổ sung hệ thống thi công theo thời gian, công trường, hàng đợi ưu tiên, điều khiển tốc độ game và hoàn trả khi hủy xây dựng.
 
 ## Chạy dự án
 
@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Mở địa chỉ Vite in trong terminal. Dùng `WASD`/mũi tên để di chuyển camera, kéo chuột giữa để pan, cuộn chuột để zoom, nhấn `B` mở Build Menu, `R` xoay công trình, `X` phá dỡ, nhấp trái để đặt/chọn và chuột phải hoặc `Esc` để hủy. Xem [hệ thống công trình](docs/BUILDING_SYSTEM.md), [camera & điều khiển](docs/CAMERA_INPUT.md) và [sinh bản đồ](docs/WORLD_GENERATION.md).
+Mở địa chỉ Vite in trong terminal. Dùng `WASD`/mũi tên để di chuyển camera, kéo chuột giữa để pan, cuộn chuột để zoom, nhấn `B` mở Build Menu, `R` xoay công trình, `X` phá dỡ công trình đã hoàn thành, nhấp vào công trường để phân bổ nhân công mô phỏng tạm thời và điều chỉnh tốc độ `1×–10×`. Xem [hệ thống thi công](docs/CONSTRUCTION_SYSTEM.md), [hệ thống công trình](docs/BUILDING_SYSTEM.md), [camera & điều khiển](docs/CAMERA_INPUT.md) và [sinh bản đồ](docs/WORLD_GENERATION.md).
 
 | Lệnh                                      | Tác dụng                                                |
 | ----------------------------------------- | ------------------------------------------------------- |

@@ -1,5 +1,11 @@
 import { registry } from '@langta/game-data'
-import type { DemolitionErrorCode, PlacementError } from '@langta/shared'
+import type {
+  ConstructionErrorCode,
+  ConstructionPriority,
+  ConstructionStatus,
+  DemolitionErrorCode,
+  PlacementError,
+} from '@langta/shared'
 
 export function formatPlacementError(error: PlacementError): string {
   switch (error.code) {
@@ -65,4 +71,48 @@ export function formatDemolitionError(code: DemolitionErrorCode): string {
     case 'PROTECTED_STARTING_STORAGE':
       return 'Không thể phá dỡ kho chứa cuối cùng của làng.'
   }
+}
+
+export function formatConstructionError(code: ConstructionErrorCode): string {
+  switch (code) {
+    case 'SITE_NOT_FOUND':
+      return 'Không tìm thấy công trường.'
+    case 'INVALID_TRANSITION':
+      return 'Không thể chuyển trạng thái công trường lúc này.'
+    case 'SITE_NOT_ACTIVE':
+      return 'Công trường không ở trạng thái hoạt động.'
+    case 'INVALID_WORKER_COUNT':
+      return 'Số nhân công không hợp lệ.'
+    case 'EXCEEDS_WORKER_CAPACITY':
+      return 'Vượt quá số nhân công tối đa của công trường.'
+    case 'INSUFFICIENT_WORKFORCE_POOL':
+      return 'Không đủ nhân công mô phỏng còn trống.'
+    case 'ALREADY_COMPLETED':
+      return 'Công trình đã hoàn thành.'
+    case 'ALREADY_CANCELLED':
+      return 'Công trường đã bị hủy.'
+    case 'INVALID_SPEED':
+      return 'Tốc độ game không hợp lệ.'
+  }
+}
+
+export const CONSTRUCTION_STATUS_LABELS: Record<ConstructionStatus, string> = {
+  PLANNED: 'Đã lên kế hoạch',
+  WAITING_MATERIALS: 'Chờ nguyên liệu',
+  WAITING_WORKERS: 'Chờ nhân công',
+  UNDER_CONSTRUCTION: 'Đang thi công',
+  PAUSED: 'Tạm dừng',
+  COMPLETED: 'Hoàn thành',
+  CANCELLED: 'Đã hủy',
+  DEMOLISHED: 'Đã phá dỡ',
+}
+
+export const CONSTRUCTION_PRIORITY_LABELS: Record<
+  ConstructionPriority,
+  string
+> = {
+  LOW: 'Thấp',
+  NORMAL: 'Bình thường',
+  HIGH: 'Cao',
+  URGENT: 'Khẩn cấp',
 }

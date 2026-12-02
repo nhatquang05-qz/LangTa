@@ -26,8 +26,10 @@ Một ngày game có 1.440 phút game và dài 24 phút thực ở tốc độ 1
 
 Validation kiểm tra sự tồn tại của đường cung cấp theo cấp và tier. Kiểm tra định tính này chưa dự báo dòng tiền, tốc độ tiêu hao, năng suất dài hạn hoặc thời gian thực tế để đạt cấp 50.
 
-## Quy ước xây dựng & phá dỡ (Phase 2.1)
+## Quy ước xây dựng, thi công & phá dỡ (Phase 2.1–2.2)
 
-- Công trình khởi đầu từ scenario (`2 straw_house`, `1 storehouse`) được tạo sẵn miễn phí, không trừ vào tồn kho ban đầu.
-- Công trình đặt hợp lệ chuyển trực tiếp sang trạng thái `completed` và trừ chi phí xây dựng một lần từ số dư tài nguyên tạm thời (`ResourceBalances`).
-- **Phá dỡ không hoàn trả tài nguyên** trong Phase 2.1. Hệ thống chặn phá nhà ở khi tổng chỗ ở sẽ thấp hơn dân số scenario, và chặn phá kho chứa cuối cùng của làng.
+- Công trình khởi đầu từ scenario (`2 straw_house`, `1 storehouse`) được tạo sẵn miễn phí ở trạng thái `completed`, không trừ vào tồn kho ban đầu.
+- Công trình mới đặt hợp lệ tạo công trường chưa hoàn thành (`under_construction`, tiến độ `0%`), trừ và giữ nguyên liệu một lần; `housingCapacity` và `storageCapacity` chỉ kích hoạt sau khi thi công hoàn tất (`100%`).
+- **Thông số thi công tạm thời (`packages/game-data/src/construction.ts`):** `1 công = 1 constructionMinute`, `1 nhân công mô phỏng = 1 công/tick` (tức 1 phút game/tick ở `1×`), tối thiểu `2` và tối đa `4` nhân công mỗi công trường, tổng pool nhân công mô phỏng giới hạn bằng `startingScenario.population` (`5`).
+- **Chính sách hủy công trường (tạm thời):** nguyên liệu đã tiêu hao tính theo `floor(required * completedWork / requiredWork)`; phần còn lại (`reserved - consumed`) được hoàn trả 100% (ví dụ `40` gỗ ở `25%` → tiêu hao `10`, hoàn trả `30`).
+- **Phá dỡ công trình hoàn chỉnh không hoàn trả tài nguyên** trong Phase 2.1–2.2. Hệ thống chặn phá nhà ở khi tổng chỗ ở sẽ thấp hơn dân số scenario, và chặn phá kho chứa cuối cùng của làng.
