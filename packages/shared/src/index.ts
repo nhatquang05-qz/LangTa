@@ -1,3 +1,5 @@
+export type * from './definitions.ts'
+export type * from './instances.ts'
 export type EntityId = string
 export type EntityKind = 'resident' | 'building' | 'resource'
 export interface Entity {

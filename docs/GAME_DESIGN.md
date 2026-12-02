@@ -6,4 +6,10 @@ Làng Ta mô phỏng một làng nghề Việt Nam nhìn từ trên xuống theo
 
 Người chơi quan sát nhu cầu của làng, chọn công việc cho cư dân và dùng sản phẩm để duy trì sinh hoạt hoặc mở rộng sản xuất. Trồng trọt, chăn nuôi và khai thác cung cấp nguyên liệu. Công trình, nghề nghiệp và công thức quyết định cách chuyển nguyên liệu thành hàng hóa.
 
-Cư dân và kinh tế sẽ được thiết kế ở các phase sau. Trong Phase 0.1, bản đồ chỉ minh họa phong cách và kiểm tra rendering. Nút lưới là công cụ quan sát.
+## Khởi đầu và phạm vi MVP
+
+Năm người lập xóm lúc 06:00 với hai nhà tranh và một kho hỗn hợp. **Gạo dự trữ dùng trực tiếp làm thức ăn**, theo quy ước giản lược bữa ăn đầu làng. Nước có sẵn trong kho. Giếng, bếp và vườn rau mở từ cấp 1 để làng có thể chuyển dần sang dùng suất ăn. Người chơi có một chỗ ở trống trước khi cần dựng thêm nhà.
+
+MVP tập trung vào xóm nhỏ từ cấp 1–5, với các chuỗi trồng lúa, xay gạo, nấu ăn, xẻ gỗ và nung gạch. Từ cấp 6, thiết kế mở dần chăn nuôi, chợ, làng nghề, trường làng rồi điện nông thôn và khí sinh học. Các mốc và công nghệ này thuộc nội dung tương lai.
+
+Phase 0.2 mô tả các quy tắc bằng dữ liệu. Bản đồ đang hiển thị vẫn là minh họa của Phase 0.1. Xem [danh mục](GAME_DATA.md), [cân bằng](GAME_BALANCE.md) và [chuỗi sản xuất](PRODUCTION_CHAINS.md).

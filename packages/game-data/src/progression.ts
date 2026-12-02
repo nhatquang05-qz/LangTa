@@ -1,0 +1,182 @@
+import type {
+  TechnologyDefinition,
+  VillageLevelDefinition,
+  UnlockTarget,
+} from '@langta/shared'
+import { amount, unlock } from './common.ts'
+function technology(
+  id: string,
+  name: string,
+  description: string,
+  category: string,
+  level: number,
+  cost: number,
+  buildings: string[],
+  prerequisites: string[] = [],
+  recipes: string[] = [],
+  animals: string[] = [],
+): TechnologyDefinition {
+  const targets = (catalog: UnlockTarget, ids: string[]) =>
+    ids.map((id) => ({ catalog, id }))
+  return {
+    id,
+    name,
+    description,
+    category,
+    tier: 'future',
+    unlock: unlock(level, ...prerequisites),
+    researchCost: [amount('knowledge', cost), amount('coin', cost * 2)],
+    effects: [
+      ...targets('buildings', buildings),
+      ...targets('recipes', recipes),
+      ...targets('animals', animals),
+    ],
+  }
+}
+export const technologies = [
+  technology(
+    'crop_rotation',
+    'Luân canh',
+    'Bố trí mùa vụ và mở vườn mía.',
+    'agriculture',
+    10,
+    8,
+    ['cane_field'],
+  ),
+  technology(
+    'irrigation',
+    'Tưới chủ động',
+    'Dùng máy bơm để điều tiết nước.',
+    'irrigation',
+    21,
+    18,
+    ['water_pump'],
+    ['crop_rotation'],
+  ),
+  technology(
+    'animal_husbandry',
+    'Chăn nuôi hộ',
+    'Làm chuồng và chăm đàn vật nuôi.',
+    'husbandry',
+    6,
+    4,
+    ['chicken_coop', 'duck_pen', 'pig_pen', 'cattle_shed'],
+    [],
+    [],
+    ['chicken', 'duck', 'pig', 'buffalo', 'cow'],
+  ),
+  technology(
+    'masonry',
+    'Nghề xây gạch ngói',
+    'Nung ngói để làm mái bền.',
+    'construction',
+    10,
+    8,
+    ['tile_kiln'],
+    [],
+    ['fire_tiles'],
+  ),
+  technology(
+    'bamboo_craft',
+    'Nghề đan tre',
+    'Lập xưởng đan vật dụng từ nan tre.',
+    'crafts',
+    8,
+    6,
+    ['weaving_shop'],
+    [],
+    ['weave_basketry'],
+  ),
+  technology(
+    'river_transport',
+    'Vận tải đường sông',
+    'Mở bến bốc dỡ hàng cho ghe.',
+    'transport',
+    14,
+    12,
+    ['river_dock'],
+  ),
+  technology(
+    'village_education',
+    'Dạy chữ',
+    'Tổ chức lớp học trong làng.',
+    'education',
+    10,
+    6,
+    ['village_school'],
+  ),
+  technology(
+    'community_health',
+    'Y tế cộng đồng',
+    'Lập trạm chăm sóc sức khỏe.',
+    'health',
+    16,
+    12,
+    ['clinic'],
+    ['village_education'],
+  ),
+  technology(
+    'rural_electricity',
+    'Điện nông thôn',
+    'Cấp điện cho xay xát cơ giới.',
+    'energy',
+    30,
+    24,
+    ['power_station', 'mechanized_mill'],
+    ['village_education'],
+    ['mechanical_milling'],
+  ),
+  technology(
+    'biogas',
+    'Khí sinh học',
+    'Thu khí từ chất thải chăn nuôi.',
+    'environment',
+    35,
+    28,
+    ['biogas_station'],
+    ['animal_husbandry', 'rural_electricity'],
+  ),
+]
+const stages = [
+  { end: 5, name: 'Xóm nhỏ', category: 'hamlet' },
+  { end: 10, name: 'Thôn', category: 'settlement' },
+  { end: 20, name: 'Làng', category: 'village' },
+  { end: 30, name: 'Làng nghề', category: 'craft_village' },
+  { end: 40, name: 'Làng kiểu mẫu', category: 'model_village' },
+  { end: 50, name: 'Thị trấn', category: 'town' },
+]
+const milestones: Record<number, string[]> = {
+  3: ['rice_mill'],
+  5: ['brick_kiln'],
+  10: ['market'],
+  20: ['village_school'],
+  30: ['communal_house'],
+  40: ['power_station'],
+  50: ['culture_hall'],
+}
+export const villageLevels: VillageLevelDefinition[] = Array.from(
+  { length: 50 },
+  (_, index) => {
+    const level = index + 1
+    const stage = stages.find((stage) => level <= stage.end)!
+    return {
+      id: 'village_level_' + level,
+      name: stage.name + ' · cấp ' + level,
+      description: 'Mốc phát triển của ' + stage.name.toLowerCase() + '.',
+      category: stage.category,
+      tier: level <= 5 ? 'mvp' : 'future',
+      level,
+      requirements: {
+        population: level === 1 ? 0 : 5 + index,
+        experience: index * 15,
+        happiness: level === 1 ? 0 : Math.min(80, 40 + index),
+        foodReserve: index * 3,
+        wealth: index * 4,
+        buildings: milestones[level] ?? [],
+        knowledge: Math.max(0, level - 5) * 2,
+        culturalValue: Math.max(0, level - 3),
+      },
+      expansionTilesPerSide: [6, 11, 21, 31, 41].includes(level) ? 8 : 0,
+    }
+  },
+)

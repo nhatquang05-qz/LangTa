@@ -1,10 +1,27 @@
-import type { GameConfig } from '@langta/shared'
-
+import type { GameCatalogs, GameConfig } from '@langta/shared'
+import { resources } from './resources.ts'
+import { createBuildings } from './buildings.ts'
+import { animals, crops } from './agriculture.ts'
+import { occupations, recipes } from './production.ts'
+import { terrainTypes } from './terrain.ts'
+import { technologies, villageLevels } from './progression.ts'
+import { villagers } from './scenario.ts'
+import { createRegistries } from './registry.ts'
+export { balance, startingScenario } from './scenario.ts'
+export { createRegistries, createRegistry } from './registry.ts'
+export { validateGameData } from './validation.ts'
 export const gameConfig: GameConfig = Object.freeze({ tickDurationMs: 1000 })
-// Content catalogs will be populated when their gameplay systems are introduced.
 export const catalogs = {
-  resources: [],
-  buildings: [],
-  professions: [],
-  recipes: [],
-} as const
+  resources,
+  buildings: createBuildings(recipes),
+  animals,
+  crops,
+  occupations,
+  professions: occupations,
+  recipes,
+  terrain: terrainTypes,
+  technologies,
+  villageLevels,
+  villagers,
+} satisfies GameCatalogs & { professions: typeof occupations }
+export const registry = createRegistries(catalogs)

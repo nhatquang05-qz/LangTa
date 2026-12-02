@@ -19,7 +19,7 @@ Mở địa chỉ Vite in trong terminal. Nút **Hiện lưới** bật lớp l�
 | `npm run preview -w client`               | Xem bản build tại máy                                   |
 | `npm run typecheck`                       | Kiểm tra TypeScript strict cho client và các package    |
 | `npm run lint`                            | Kiểm tra quy tắc ESLint                                 |
-| `npm test`                                | Kiểm thử simulation trong Node.js                       |
+| `npm test`                                | Kiểm thử dữ liệu thiết kế và simulation trong Node.js   |
 | `npm run format:check` / `npm run format` | Kiểm tra / áp dụng Prettier                             |
 
 Client dùng React, Vite, TypeScript, Phaser 3, Zustand và CSS thuần. Các workspace dùng chung npm lockfile. Express và MySQL thuộc lộ trình sau.

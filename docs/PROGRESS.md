@@ -1,5 +1,16 @@
 # Tiến độ · 2026-12-02
 
+## Phase 0.2 · Hoàn thành
+
+Đã khai báo 201 definition trong 10 danh mục, một scenario MVP và cấu hình thời gian. Registry hỗ trợ tra ID, category và lọc tier. Validator kiểm tra cấu trúc, khóa tham chiếu, vòng phụ thuộc, đường cung cấp và sức chứa khởi đầu. Chi tiết tại [danh mục dữ liệu](GAME_DATA.md), [cân bằng](GAME_BALANCE.md) và [chuỗi sản xuất](PRODUCTION_CHAINS.md).
+
+- Dữ liệu mặc định trả về 0 lỗi. Cả 15 test Node.js đạt, gồm 13 test dữ liệu và 2 test simulation từ Phase 0.1.
+- TypeScript strict, ESLint, Prettier và build đạt. Bundle client chứa Phaser vẫn có cảnh báo kích thước của Vite.
+- Đã kiểm tra lại bằng Chrome: một canvas sau reload, thao tác lưới thay đổi pixel, bài thử bốn lần remount trong StrictMode đạt.
+- Các giá trị cân bằng là giả định thiết kế chờ chơi thử ở phase có runtime.
+
+## Phase 0.1
+
 **Phase 0.1 đã hoàn thành và đã qua review.** Monorepo có client hoạt động, simulation độc lập, cấu hình dữ liệu, quy tắc phát triển và các thư mục dự phòng.
 
 | Hạng mục                  | Kết quả                                                                                                                    |

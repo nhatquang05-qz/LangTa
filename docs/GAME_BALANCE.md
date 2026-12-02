@@ -1,0 +1,27 @@
+# Cân bằng ban đầu
+
+## Scenario MVP
+
+| Thông số         | Giá trị                                                         |
+| ---------------- | --------------------------------------------------------------- |
+| Làng             | Cấp 1, ngày 1, 06:00                                            |
+| Thế giới dự kiến | 32 × 32 ô, mỗi ô 32 px                                          |
+| Dân số và chỗ ở  | 5 dân, 2 nhà tranh × 3 chỗ, còn 1 chỗ trống                     |
+| Kho              | 1 kho hỗn hợp, sức chứa 400 đơn vị vật lý                       |
+| Dự trữ           | 50 gỗ, 30 đá, 30 tre, 100 gạo, 100 nước, tổng 310 đơn vị vật lý |
+| Quỹ làng         | 200 đồng. Tiền và tri thức ghi sổ riêng                         |
+
+Mỗi đơn vị hàng vật lý chiếm một đơn vị sức chứa. Gạo và suất ăn đều dùng được làm thực phẩm. Để dựng giếng cấp 1, làng có sẵn đủ 8 đá và 2 tre. Hạt giống tính bằng đồng. Dân có thể gieo lúa trước mốc mở nhà xay xát ở cấp 2.
+
+## Đồng hồ
+
+Một ngày game có 1.440 phút game và dài 24 phút thực ở tốc độ 1×. Với tick cơ sở 1.000 ms, một tick tương ứng một phút game ở tốc độ 1×. Thời lượng xây dựng, sản xuất và mốc lịch sinh hoạt dùng phút game. Tăng trưởng, hạn bảo quản, bảo trì, sinh sản và tái thu hoạch dùng ngày game. `startMinute = 360` là số phút sau nửa đêm. Các hệ số tốc độ là 0, 1, 2, 5, 10. Hệ số 0 biểu thị tạm dừng. Tiến trình ngoại tuyến được tắt trong cấu hình.
+
+## Các giá trị cần thử nghiệm
+
+- Giá hạt giống, suất thu hoạch, khẩu phần vật nuôi, tốc độ tăng trưởng, thời lượng theo mẻ, hạn bảo quản và chi phí bảo trì là giá trị tạm thời. Ví dụ, một thửa lúa cho 12 đơn vị sau 8 ngày game. Cây mía có lứa tái sinh sau 7 ngày.
+- Các chỉ số nhu cầu biểu thị mức được đáp ứng từ 0 đến 100. Giá trị cao thuận lợi hơn, kể cả đối với đói và khát. Mẫu dân trưởng thành mặc định 25 tuổi, kỹ năng khởi điểm 1. Lịch sinh hoạt bắt đầu từ 00:00, mỗi mốc áp dụng đến mốc kế tiếp.
+- Số dân, kinh nghiệm, hạnh phúc, lương thực dự trữ, tài sản, tri thức và văn hóa là các ngưỡng để đạt cấp đích. Ví dụ, để lên cấp 3 cần nhà xay đã mở từ cấp 2. Cây đa mở ở cấp 2 là nguồn văn hóa sớm. Hoạt động học hỏi và trao đổi trong làng được thiết kế làm nguồn tri thức và tiền ban đầu.
+- Mỗi mốc 6, 11, 21, 31 và 41 tăng thêm 8 ô theo cả chiều rộng và chiều cao. Các mốc sau cấp 5, công nghệ, ngưỡng thăng cấp và mọi con số năng suất cần được kiểm chứng bằng chơi thử khi có runtime.
+
+Validation kiểm tra sự tồn tại của đường cung cấp theo cấp và tier. Kiểm tra định tính này chưa dự báo dòng tiền, tốc độ tiêu hao, năng suất dài hạn hoặc thời gian thực tế để đạt cấp 50.

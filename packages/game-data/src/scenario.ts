@@ -1,0 +1,80 @@
+import type {
+  GameBalanceConfig,
+  StartingScenario,
+  VillagerDefinition,
+} from '@langta/shared'
+import { amount } from './common.ts'
+export const villagers: VillagerDefinition[] = [
+  {
+    id: 'adult_villager',
+    category: 'adult',
+    name: 'Dân làng trưởng thành',
+    description: 'Cư dân có thể nhận việc và tham gia sinh hoạt làng.',
+    tier: 'mvp',
+    names: ['An', 'Bình', 'Hạnh', 'Linh', 'Phúc', 'Thảo', 'Tâm', 'Vân'],
+    traits: ['Chăm chỉ', 'Điềm đạm', 'Hòa đồng', 'Tò mò'],
+    ageRangeYears: [18, 65],
+    defaultAgeYears: 25,
+    needs: {
+      hunger: 80,
+      thirst: 80,
+      energy: 90,
+      health: 100,
+      happiness: 65,
+      hygiene: 75,
+      social: 60,
+    },
+    skills: {
+      farming: 1,
+      fishing: 1,
+      construction: 1,
+      crafting: 1,
+      cooking: 1,
+      animal_care: 1,
+      gathering: 1,
+      logistics: 1,
+      trading: 1,
+      research: 1,
+    },
+    schedule: [
+      { startMinute: 0, activity: 'Ngủ' },
+      { startMinute: 360, activity: 'Ăn sáng' },
+      { startMinute: 420, activity: 'Làm việc' },
+      { startMinute: 720, activity: 'Ăn trưa' },
+      { startMinute: 780, activity: 'Làm việc' },
+      { startMinute: 1020, activity: 'Sinh hoạt chung' },
+      { startMinute: 1260, activity: 'Ngủ' },
+    ],
+  },
+]
+export const balance: GameBalanceConfig = {
+  realMinutesPerGameDay: 24,
+  speeds: [0, 1, 2, 5, 10],
+  offlineProgression: false,
+  edibleResourceIds: ['rice', 'cooked_meal'],
+}
+export const startingScenario: StartingScenario = {
+  id: 'riverside_hamlet',
+  category: 'founding',
+  name: 'Xóm nhỏ ven sông',
+  description: 'Năm người lập làng với kho dự trữ và hai mái nhà tranh.',
+  tier: 'mvp',
+  villageLevel: 1,
+  world: { width: 32, height: 32, tileSizePx: 32 },
+  population: 5,
+  villagerId: 'adult_villager',
+  buildings: [
+    { buildingId: 'straw_house', count: 2 },
+    { buildingId: 'storehouse', count: 1 },
+  ],
+  resources: [
+    amount('wood', 50),
+    amount('stone', 30),
+    amount('bamboo', 30),
+    amount('rice', 100),
+    amount('water', 100),
+    amount('coin', 200),
+  ],
+  startDay: 1,
+  startMinute: 360,
+}
