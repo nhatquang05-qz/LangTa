@@ -1,5 +1,12 @@
 # Lịch sử thay đổi
 
+## 2026-12-02 · Phase 1.2
+
+- Thêm hợp đồng tọa độ, camera và selection trong `packages/shared/src/camera.ts`.
+- Triển khai `CameraController`, `InputManager`, tiện ích tọa độ/toán camera thuần và cấu hình mặc định trong `apps/client/src/game/`.
+- Chuyển `WorldScene` sang vẽ ở kích thước thế giới thực (`tileSizePx`), dùng `Phaser.Scale.RESIZE`, tách lớp hover và selection tái sử dụng, và dọn toàn bộ listener khi đóng cảnh.
+- Bổ sung `CameraControls`, `TileInspector`, `Minimap` (cache địa hình offscreen), unit test tại `tests/integration/camera-input.test.mjs` và tài liệu [CAMERA_INPUT.md](CAMERA_INPUT.md).
+
 ## 2026-12-02 · Phase 1.1
 
 - Thêm bộ sinh bản đồ phiên bản 1, RNG theo seed, dữ liệu vật thể, nguồn tài nguyên và vị trí khởi đầu theo scenario.

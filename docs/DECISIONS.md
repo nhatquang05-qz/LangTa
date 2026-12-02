@@ -1,5 +1,12 @@
 # Quyết định kỹ thuật
 
+## Phase 1.2
+
+- **Camera là trạng thái hiển thị của client.** Toàn bộ logic pan, zoom, bounds, input và selection đặt trong `apps/client/src/game`; `packages/shared` chỉ giữ kiểu hợp đồng, `packages/simulation` không biết đến camera.
+- **Vẽ bản đồ theo kích thước thế giới thực và `Phaser.Scale.RESIZE`.** Mỗi ô dùng đúng `world.tileSizePx` trên một `CanvasTexture` tái sử dụng để tọa độ world/tile khớp chính xác khi pan, zoom và đổi kích thước viewport.
+- **Tách tiện ích tọa độ và toán camera thành hàm thuần.** Cho phép Node.js chạy unit test trực tiếp mà không cần giả lập Phaser hay DOM.
+- **Minimap dùng canvas nhẹ có cache offscreen.** Chỉ vẽ lại địa hình khi `world` đổi; khi camera di chuyển chỉ vẽ lại ảnh cache cùng khung viewport.
+
 ## Phase 1.1
 
 - Simulation sở hữu thuật toán và BFS. Catalog, scenario và thông số sinh được truyền qua tham số. Đồng hồ đo thời gian thuộc client để giữ kết quả có thể tái hiện.

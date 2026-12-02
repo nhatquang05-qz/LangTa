@@ -1,5 +1,16 @@
 # Tiến độ · 2026-12-02
 
+## Phase 1.2 · Hoàn thành
+
+TypeScript strict, ESLint, Prettier, build và toàn bộ 31 test Node.js đều đạt (14 `game-data`, 6 `camera-input`, 2 `clock`, 9 `world`). Vite vẫn cảnh báo kích thước chunk client chứa Phaser (~411 kB gzip).
+
+- Xây dựng `CameraController`, `InputManager`, hệ tọa độ thuần (`coordinates.ts`), toán học camera (`cameraMath.ts`), trạng thái input (`inputState.ts`) và cấu hình tập trung (`cameraConfig.ts`).
+- Hỗ trợ di chuyển WASD/mũi tên (chuẩn hóa hướng chéo, độc lập frame rate), kéo chuột giữa, zoom mượt hướng con trỏ (`0.5×–3×`, bước `0.1`, chặn cuộn trang), edge scrolling tùy chọn (mặc định tắt), giới hạn camera bounds (căn giữa khi viewport lớn hơn bản đồ), reset camera và focus vùng khởi đầu.
+- Tách riêng highlight hover và selection trên bản đồ bằng `Graphics` tái sử dụng; nhấp trái chọn ô, chuột phải hoặc `Esc` bỏ chọn; chặn phím game khi đang nhập liệu trên UI.
+- Bổ sung các panel React: `CameraControls`, `TileInspector` đầy đủ thuộc tính từ catalog và `Minimap` dùng canvas có cache offscreen.
+- Kiểm tra trình duyệt trên `http://localhost:5173/` đạt 7/7 nhóm smoke test (hover, chọn/bỏ chọn, zoom nút & cuộn chuột, WASD/mũi tên, input focus guard, minimap, regenerate 48×48 & 64×64, responsive 375 px, reload và bài thử 4 lần StrictMode remount `PASS`).
+- Chi tiết tại [CAMERA_INPUT.md](CAMERA_INPUT.md).
+
 ## Phase 1.1 · Hoàn thành và đã qua review
 
 TypeScript strict, ESLint, Prettier, build và toàn bộ 25 test Node.js đều đạt. Vite tiếp tục cảnh báo kích thước chunk client chứa Phaser, khoảng 405 kB gzip.

@@ -1,33 +1,46 @@
 import { useState } from 'react'
-import { registry } from '@langta/game-data'
-import { tileAt } from '@langta/simulation'
 import { PhaserGame } from './game/PhaserGame'
 import { useGameView, testSizes, defaultSeed, defaultSize } from './game/bridge'
+import { CameraControls } from './components/CameraControls'
+import { Minimap } from './components/Minimap'
+import { TileInspector } from './components/TileInspector'
 import './App.css'
+
 export default function App() {
-  const view = useGameView()
-  const { world, stats, selected } = view
-  const [seed, setSeed] = useState(defaultSeed),
-    [size, setSize] = useState(defaultSize)
-  const tile =
-    world && selected ? tileAt(world, selected.x, selected.y) : undefined
-  const terrain = tile && registry.terrain.get(tile.terrainId)
+  const ready = useGameView((s) => s.ready)
+  const world = useGameView((s) => s.world)
+  const stats = useGameView((s) => s.stats)
+  const durationMs = useGameView((s) => s.durationMs)
+  const error = useGameView((s) => s.error)
+  const gridVisible = useGameView((s) => s.gridVisible)
+  const spawnVisible = useGameView((s) => s.spawnVisible)
+  const objectsVisible = useGameView((s) => s.objectsVisible)
+  const minimapVisible = useGameView((s) => s.minimapVisible)
+  const toggleGrid = useGameView((s) => s.toggleGrid)
+  const toggleSpawn = useGameView((s) => s.toggleSpawn)
+  const toggleObjects = useGameView((s) => s.toggleObjects)
+  const generate = useGameView((s) => s.generate)
+
+  const [seed, setSeed] = useState(defaultSeed)
+  const [size, setSize] = useState(defaultSize)
+
   const percentage = (n: number) =>
     ((n / (stats?.tiles || 1)) * 100).toFixed(1) + '%'
+
   return (
     <>
       <header>
         <div className="brand">
           <span aria-hidden="true">❖</span> Làng Ta
         </div>
-        <small>PHASE 1.1</small>
+        <small>PHASE 1.2</small>
       </header>
       <main>
         <div className="title-row">
           <h1>Bản đồ làng</h1>
           <span role="status" className="status">
-            <i className={view.ready ? 'ready' : ''} />
-            {view.ready ? 'Đã vào làng' : 'Đang tải làng'}
+            <i className={ready ? 'ready' : ''} />
+            {ready ? 'Đã vào làng' : 'Đang tải làng'}
           </span>
         </div>
         <div className="workspace">
@@ -38,22 +51,22 @@ export default function App() {
               <div className="switches">
                 <button
                   type="button"
-                  aria-pressed={view.gridVisible}
-                  onClick={view.toggleGrid}
+                  aria-pressed={gridVisible}
+                  onClick={toggleGrid}
                 >
-                  {view.gridVisible ? 'Ẩn lưới' : 'Hiện lưới'}
+                  {gridVisible ? 'Ẩn lưới' : 'Hiện lưới'}
                 </button>
                 <button
                   type="button"
-                  aria-pressed={view.spawnVisible}
-                  onClick={view.toggleSpawn}
+                  aria-pressed={spawnVisible}
+                  onClick={toggleSpawn}
                 >
                   Vùng khởi đầu
                 </button>
                 <button
                   type="button"
-                  aria-pressed={view.objectsVisible}
-                  onClick={view.toggleObjects}
+                  aria-pressed={objectsVisible}
+                  onClick={toggleObjects}
                 >
                   Vật thể
                 </button>
@@ -61,12 +74,15 @@ export default function App() {
             </footer>
           </section>
           <aside>
+            <CameraControls />
+            {minimapVisible && <Minimap />}
+            <TileInspector />
             <section>
               <h2>Tạo thế giới</h2>
               <form
                 onSubmit={(e) => {
                   e.preventDefault()
-                  view.generate(seed, size)
+                  generate(seed, size)
                 }}
               >
                 <label htmlFor="seed">Seed</label>
@@ -106,7 +122,7 @@ export default function App() {
                   Tạo bản đồ
                 </button>
               </form>
-              {view.error && <p role="alert">Tạo thất bại · {view.error}</p>}
+              {error && <p role="alert">Tạo thất bại · {error}</p>}
             </section>
             {stats && world && (
               <section>
@@ -129,58 +145,12 @@ export default function App() {
                     {stats.objects} / {stats.deposits}
                   </dd>
                   <dt>Lần tạo gần nhất</dt>
-                  <dd>{view.durationMs.toFixed(1)} ms</dd>
+                  <dd>{durationMs.toFixed(1)} ms</dd>
                   <dt>Kiểm tra bản đồ</dt>
                   <dd>Hợp lệ · lần {world.attempt}</dd>
                 </dl>
               </section>
             )}
-            <section>
-              <h2>Thông tin ô</h2>
-              {tile && terrain ? (
-                <dl>
-                  <dt>Tọa độ</dt>
-                  <dd>
-                    ({tile.x}, {tile.y})
-                  </dd>
-                  <dt>Địa hình</dt>
-                  <dd>
-                    {terrain.name} <code>{tile.terrainId}</code>
-                  </dd>
-                  <dt>Cao / ẩm / độ phì</dt>
-                  <dd>
-                    {[tile.elevation, tile.moisture, tile.fertility]
-                      .map((n) => n.toFixed(2))
-                      .join(' / ')}
-                  </dd>
-                  <dt>Chi phí di chuyển</dt>
-                  <dd>{terrain.movementCost}</dd>
-                  <dt>Đặc tính nền</dt>
-                  <dd>
-                    {[
-                      terrain.walkable && 'Đi bộ',
-                      terrain.buildable && 'Xây dựng',
-                      terrain.farmable && 'Canh tác',
-                      terrain.diggable && 'Đào',
-                    ]
-                      .filter(Boolean)
-                      .join(', ') || '—'}
-                  </dd>
-                  {(tile.naturalObjectId || tile.depositId) && (
-                    <>
-                      <dt>Hiện diện</dt>
-                      <dd>
-                        {tile.naturalObjectId
-                          ? world?.objects[tile.naturalObjectId]?.definitionId
-                          : world?.deposits[tile.depositId!]?.resourceId}
-                      </dd>
-                    </>
-                  )}
-                </dl>
-              ) : (
-                <p>Rê chuột hoặc chạm vào một ô trên bản đồ.</p>
-              )}
-            </section>
           </aside>
         </div>
       </main>

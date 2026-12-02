@@ -1,6 +1,6 @@
 import type { WorldState, TerrainType } from '@langta/simulation'
-export const mapPixels = 768
-const palette: Record<TerrainType, string> = {
+
+export const TERRAIN_PALETTE: Record<TerrainType, string> = {
   grass: '#abc17b',
   fertile_soil: '#a0b96d',
   dirt: '#bbab77',
@@ -12,7 +12,9 @@ const palette: Record<TerrainType, string> = {
   stone_deposit: '#9fa59a',
   ore_deposit: '#898f84',
 }
+
 type Brush = CanvasRenderingContext2D
+
 function rect(
   g: Brush,
   color: string,
@@ -24,7 +26,8 @@ function rect(
   g.fillStyle = color
   g.fillRect(x, y, w, h)
 }
-// Each cell has a 12-pixel drawing grid, scaled to the logical map surface.
+
+// Each tile uses a 12-unit pixel art pattern scaled to world.tileSizePx.
 export function paintLandscape(
   g: Brush,
   w: WorldState,
@@ -32,12 +35,15 @@ export function paintLandscape(
   spawnVisible: boolean,
   gridVisible: boolean,
 ) {
+  const pixelWidth = w.width * w.tileSizePx
+  const pixelHeight = w.height * w.tileSizePx
   g.save()
-  g.scale(mapPixels / (w.width * 12), mapPixels / (w.height * 12))
+  g.clearRect(0, 0, pixelWidth, pixelHeight)
+  g.scale(w.tileSizePx / 12, w.tileSizePx / 12)
   for (const t of w.tiles) {
     const x = t.x * 12,
       y = t.y * 12
-    rect(g, palette[t.terrainId], x, y, 12, 12)
+    rect(g, TERRAIN_PALETTE[t.terrainId], x, y, 12, 12)
     const offset = (t.x * 17 + t.y * 13) % 7
     if (t.waterBody) {
       if (offset < 4)
@@ -101,7 +107,7 @@ export function paintLandscape(
     const s = w.spawn
     rect(g, '#fff5a32a', s.x * 12, s.y * 12, s.width * 12, s.height * 12)
     g.strokeStyle = '#fff1bc'
-    g.lineWidth = 1
+    g.lineWidth = 0.75
     g.strokeRect(
       s.x * 12 + 0.5,
       s.y * 12 + 0.5,
@@ -131,7 +137,7 @@ export function paintLandscape(
   }
   if (gridVisible) {
     g.beginPath()
-    g.lineWidth = 0.55
+    g.lineWidth = 0.45
     g.strokeStyle = '#28473566'
     for (let x = 0; x <= w.width; x++) {
       g.moveTo(x * 12, 0)

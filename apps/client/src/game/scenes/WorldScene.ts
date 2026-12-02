@@ -1,83 +1,310 @@
 import Phaser from 'phaser'
-import { mapPixels, paintLandscape } from '../landscape'
+import type {
+  CameraViewportRect,
+  ScreenPosition,
+  TilePosition,
+  WorldState,
+} from '@langta/shared'
+import { DEFAULT_CAMERA_CONFIG } from '../cameraConfig.ts'
+import { CameraController } from '../CameraController.ts'
+import { InputManager } from '../InputManager.ts'
+import {
+  isWithinTileBounds,
+  tileBounds,
+  worldPixelSize,
+  worldToTile,
+} from '../coordinates.ts'
+import { paintLandscape } from '../landscape'
 import { useGameView } from '../bridge'
+
+const TEXTURE_KEY = 'generated_landscape'
+
+function sameTile(a: TilePosition | null, b: TilePosition | null): boolean {
+  if (a === b) return true
+  if (!a || !b) return false
+  return a.x === b.x && a.y === b.y
+}
+
+function viewportChanged(
+  a: CameraViewportRect | null,
+  b: CameraViewportRect,
+): boolean {
+  if (!a) return true
+  return (
+    Math.abs(a.x - b.x) > 0.5 ||
+    Math.abs(a.y - b.y) > 0.5 ||
+    Math.abs(a.width - b.width) > 0.5 ||
+    Math.abs(a.height - b.height) > 0.5
+  )
+}
+
 export class WorldScene extends Phaser.Scene {
+  private cameraController: CameraController | null = null
+  private inputManager: InputManager | null = null
+  private mapImage: Phaser.GameObjects.Image | null = null
+  private hoverGraphics: Phaser.GameObjects.Graphics | null = null
+  private selectionGraphics: Phaser.GameObjects.Graphics | null = null
+  private textureSize = { width: 0, height: 0 }
+  private lastReportedZoom = -1
+  private lastReportedViewport: CameraViewportRect | null = null
+
   constructor() {
     super('world')
   }
+
   create() {
-    const key = 'generated_landscape'
-    if (this.textures.exists(key)) this.textures.remove(key)
-    const texture = this.textures.createCanvas(key, mapPixels, mapPixels)!
-    this.add.image(0, 0, key).setOrigin(0)
-    const highlight = this.add.graphics()
-    const draw = (s: ReturnType<typeof useGameView.getState>) => {
-      if (s.world) {
-        paintLandscape(
-          texture.context,
-          s.world,
-          s.objectsVisible,
-          s.spawnVisible,
-          s.gridVisible,
-        )
-        texture.refresh()
+    this.mapImage = null
+    this.textureSize = { width: 0, height: 0 }
+    this.lastReportedZoom = -1
+    this.lastReportedViewport = null
+
+    this.hoverGraphics = this.add.graphics().setDepth(10)
+    this.selectionGraphics = this.add.graphics().setDepth(11)
+
+    const initialState = useGameView.getState()
+    const controller = new CameraController(this.cameras.main, {
+      ...DEFAULT_CAMERA_CONFIG,
+      moveSpeed: initialState.cameraSpeed,
+      edgeScrollEnabled: initialState.edgeScrollEnabled,
+    })
+    this.cameraController = controller
+
+    const resolveTileAtScreen = (
+      point: ScreenPosition | null,
+    ): TilePosition | null => {
+      const world = useGameView.getState().world
+      if (!point || !world) return null
+      const worldPos = controller.screenToWorldPoint(point)
+      const tile = worldToTile(worldPos, world.tileSizePx)
+      return isWithinTileBounds(tile, world) ? tile : null
+    }
+
+    const updateHoverFromScreen = (point: ScreenPosition | null) => {
+      const next = resolveTileAtScreen(point)
+      const current = useGameView.getState().hoveredTile
+      if (!sameTile(current, next)) {
+        useGameView.getState().setHoveredTile(next)
       }
     }
-    const drawSelection = (s: ReturnType<typeof useGameView.getState>) => {
-      highlight.clear()
-      if (!s.selected || !s.world) return
-      const width = mapPixels / s.world.width,
-        height = mapPixels / s.world.height
-      highlight
-        .lineStyle(2, 0xfff8d1)
-        .strokeRect(
-          s.selected.x * width + 1,
-          s.selected.y * height + 1,
-          width - 2,
-          height - 2,
-        )
+
+    const input = new InputManager(this, {
+      onHoverScreen: updateHoverFromScreen,
+      onSelectScreen: (point) => {
+        const tile = resolveTileAtScreen(point)
+        if (tile) useGameView.getState().selectTile(tile)
+      },
+      onClearSelection: () => {
+        useGameView.getState().clearSelection()
+      },
+      onDragDelta: (dx, dy) => {
+        controller.panByScreenDelta(dx, dy)
+        this.syncCameraSnapshot()
+        updateHoverFromScreen(input.getPointerScreen())
+      },
+      onWheelZoom: (deltaY, point) => {
+        controller.zoomAtScreenPoint(deltaY, point)
+      },
+      onBlur: () => {
+        controller.stopMotion()
+      },
+    })
+    input.setMode(initialState.inputMode)
+    this.inputManager = input
+
+    const drawWorld = (s: ReturnType<typeof useGameView.getState>) => {
+      if (!s.world) return
+      const size = worldPixelSize(s.world)
+      const needsNewTexture =
+        !this.textures.exists(TEXTURE_KEY) ||
+        this.textureSize.width !== size.width ||
+        this.textureSize.height !== size.height
+
+      let texture: Phaser.Textures.CanvasTexture
+      if (needsNewTexture) {
+        if (this.mapImage) {
+          this.mapImage.destroy()
+          this.mapImage = null
+        }
+        if (this.textures.exists(TEXTURE_KEY)) this.textures.remove(TEXTURE_KEY)
+        texture = this.textures.createCanvas(
+          TEXTURE_KEY,
+          size.width,
+          size.height,
+        )!
+        this.textureSize = size
+        this.mapImage = this.add
+          .image(0, 0, TEXTURE_KEY)
+          .setOrigin(0)
+          .setDepth(0)
+      } else {
+        texture = this.textures.get(
+          TEXTURE_KEY,
+        ) as Phaser.Textures.CanvasTexture
+      }
+
+      paintLandscape(
+        texture.context,
+        s.world,
+        s.objectsVisible,
+        s.spawnVisible,
+        s.gridVisible,
+      )
+      texture.refresh()
     }
-    draw(useGameView.getState())
-    drawSelection(useGameView.getState())
+
+    const drawHover = (world: WorldState | null, tile: TilePosition | null) => {
+      const g = this.hoverGraphics
+      if (!g) return
+      g.clear()
+      if (!world || !tile || !isWithinTileBounds(tile, world)) return
+      const bounds = tileBounds(tile, world.tileSizePx)
+      g.fillStyle(0xfff8d1, 0.18).fillRect(
+        bounds.x,
+        bounds.y,
+        bounds.width,
+        bounds.height,
+      )
+      g.lineStyle(1.5, 0xfff8d1, 0.85).strokeRect(
+        bounds.x + 0.75,
+        bounds.y + 0.75,
+        bounds.width - 1.5,
+        bounds.height - 1.5,
+      )
+    }
+
+    const drawSelection = (
+      world: WorldState | null,
+      tile: TilePosition | null,
+    ) => {
+      const g = this.selectionGraphics
+      if (!g) return
+      g.clear()
+      if (!world || !tile || !isWithinTileBounds(tile, world)) return
+      const bounds = tileBounds(tile, world.tileSizePx)
+      g.lineStyle(2.5, 0xffe47a, 1).strokeRect(
+        bounds.x + 1.25,
+        bounds.y + 1.25,
+        bounds.width - 2.5,
+        bounds.height - 2.5,
+      )
+    }
+
+    if (initialState.world) {
+      drawWorld(initialState)
+      controller.setWorld(initialState.world, true)
+      this.syncCameraSnapshot(true)
+    }
+    drawHover(initialState.world, initialState.hoveredTile)
+    drawSelection(initialState.world, initialState.selection?.tile ?? null)
+
+    useGameView.getState().registerCameraActions({
+      zoomIn: () => controller.zoomIn(),
+      zoomOut: () => controller.zoomOut(),
+      resetZoom: () => controller.resetZoom(),
+      resetCamera: () => controller.resetCamera(),
+      focusStartingArea: () => controller.focusStartingArea(),
+      focusWorldPoint: (point) => controller.focusWorldPoint(point),
+    })
+
+    const onScaleResize = (gameSize: Phaser.Structs.Size) => {
+      controller.handleResize(gameSize.width, gameSize.height)
+      this.syncCameraSnapshot(true)
+    }
+    this.scale.on(Phaser.Scale.Events.RESIZE, onScaleResize)
+
     const unsubscribe = useGameView.subscribe((s, prev) => {
-      if (
-        s.world !== prev.world ||
+      if (s.world !== prev.world && s.world) {
+        drawWorld(s)
+        controller.setWorld(s.world, true)
+        this.syncCameraSnapshot(true)
+      } else if (
         s.gridVisible !== prev.gridVisible ||
         s.spawnVisible !== prev.spawnVisible ||
         s.objectsVisible !== prev.objectsVisible
-      )
-        draw(s)
-      if (s.selected !== prev.selected || s.world !== prev.world)
-        drawSelection(s)
+      ) {
+        drawWorld(s)
+      }
+      if (s.hoveredTile !== prev.hoveredTile || s.world !== prev.world) {
+        drawHover(s.world, s.hoveredTile)
+      }
+      if (s.selection !== prev.selection || s.world !== prev.world) {
+        drawSelection(s.world, s.selection?.tile ?? null)
+      }
+      if (s.cameraSpeed !== prev.cameraSpeed) {
+        controller.setMoveSpeed(s.cameraSpeed)
+      }
+      if (s.edgeScrollEnabled !== prev.edgeScrollEnabled) {
+        controller.setEdgeScrollEnabled(s.edgeScrollEnabled)
+      }
+      if (s.inputMode !== prev.inputMode) {
+        input.setMode(s.inputMode)
+      }
     })
-    const inspect = (pointer: Phaser.Input.Pointer) => {
-      const { world, selected, select } = useGameView.getState()
-      if (!world) return
-      const x = Math.floor((pointer.x * world.width) / mapPixels),
-        y = Math.floor((pointer.y * world.height) / mapPixels)
-      if (
-        x >= 0 &&
-        x < world.width &&
-        y >= 0 &&
-        y < world.height &&
-        (selected?.x !== x || selected?.y !== y)
-      )
-        select({ x, y })
-    }
-    this.input.on('pointermove', inspect)
-    this.input.on('pointerdown', inspect)
+
     const cleanup = () => {
       this.events.off(Phaser.Scenes.Events.SHUTDOWN, cleanup)
       this.events.off(Phaser.Scenes.Events.DESTROY, cleanup)
-      this.input.off('pointermove', inspect)
-      this.input.off('pointerdown', inspect)
+      this.scale.off(Phaser.Scale.Events.RESIZE, onScaleResize)
       unsubscribe()
-      if (this.textures.exists(key)) this.textures.remove(key)
-      useGameView.getState().select(null)
-      useGameView.getState().setReady(false)
+      input.destroy()
+      controller.destroy()
+      this.inputManager = null
+      this.cameraController = null
+      this.mapImage = null
+      this.hoverGraphics = null
+      this.selectionGraphics = null
+      if (this.textures.exists(TEXTURE_KEY)) this.textures.remove(TEXTURE_KEY)
+      const view = useGameView.getState()
+      view.registerCameraActions(null)
+      view.setHoveredTile(null)
+      view.clearSelection()
+      view.setReady(false)
     }
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanup)
     this.events.once(Phaser.Scenes.Events.DESTROY, cleanup)
     useGameView.getState().setReady(true)
+  }
+
+  override update(_time: number, delta: number) {
+    const controller = this.cameraController
+    const input = this.inputManager
+    if (!controller || !input) return
+    const moved = controller.update(
+      delta,
+      input.getMovementVector(),
+      input.getPointerScreen(),
+    )
+    if (moved) {
+      this.syncCameraSnapshot()
+      const pointer = input.getPointerScreen()
+      if (pointer) {
+        const world = useGameView.getState().world
+        if (world) {
+          const tile = worldToTile(
+            controller.screenToWorldPoint(pointer),
+            world.tileSizePx,
+          )
+          const next = isWithinTileBounds(tile, world) ? tile : null
+          if (!sameTile(useGameView.getState().hoveredTile, next)) {
+            useGameView.getState().setHoveredTile(next)
+          }
+        }
+      }
+    }
+  }
+
+  private syncCameraSnapshot(force = false) {
+    const controller = this.cameraController
+    if (!controller) return
+    const snapshot = controller.getSnapshot()
+    if (
+      force ||
+      Math.abs(snapshot.zoom - this.lastReportedZoom) > 0.002 ||
+      viewportChanged(this.lastReportedViewport, snapshot.viewport)
+    ) {
+      this.lastReportedZoom = snapshot.zoom
+      this.lastReportedViewport = snapshot.viewport
+      useGameView.getState().setCameraState(snapshot.zoom, snapshot.viewport)
+    }
   }
 }

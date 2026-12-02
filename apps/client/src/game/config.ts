@@ -1,20 +1,23 @@
 import Phaser from 'phaser'
-import { mapPixels } from './landscape'
 import { BootScene } from './scenes/BootScene'
 import { PreloadScene } from './scenes/PreloadScene'
 import { WorldScene } from './scenes/WorldScene'
+
 export function createGameConfig(
   parent: HTMLElement,
 ): Phaser.Types.Core.GameConfig {
   return {
     type: Phaser.CANVAS,
     parent,
-    width: mapPixels,
-    height: mapPixels,
+    width: Math.max(1, parent.clientWidth || 768),
+    height: Math.max(1, parent.clientHeight || 768),
     pixelArt: true,
-    backgroundColor: '#a8bc72',
+    backgroundColor: '#263e32',
     audio: { noAudio: true },
-    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+    scale: {
+      mode: Phaser.Scale.RESIZE,
+      autoCenter: Phaser.Scale.NO_CENTER,
+    },
     scene: [BootScene, PreloadScene, WorldScene],
   }
 }

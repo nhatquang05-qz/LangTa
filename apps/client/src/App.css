@@ -181,6 +181,86 @@ aside p {
   margin: 0;
   line-height: 1.5;
 }
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.section-head h2 {
+  margin: 0;
+}
+.zoom-badge {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e9e6d3;
+  color: #263e32;
+}
+.control-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.control-grid .full-span {
+  grid-column: 1 / -1;
+}
+.control-grid button,
+.camera-switches button,
+.ghost-btn {
+  font-size: 13px;
+  padding: 6px 10px;
+}
+.camera-switches {
+  margin-bottom: 10px;
+}
+.camera-field {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.camera-field label {
+  font-size: 13px;
+  color: #536452;
+}
+.camera-field input[type='range'] {
+  padding: 0;
+  accent-color: #344f3d;
+}
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #334b39;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+.camera-meta {
+  border-top: 1px solid #d6d9c5;
+  padding-top: 8px;
+}
+.hover-coord {
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.minimap-panel {
+  display: grid;
+  justify-items: start;
+}
+.minimap-canvas {
+  width: 160px;
+  height: 160px;
+  border: 1px solid #8a947d;
+  image-rendering: pixelated;
+  cursor: crosshair;
+  display: block;
+}
 @media (max-width: 780px) {
   .workspace {
     grid-template-columns: 1fr;

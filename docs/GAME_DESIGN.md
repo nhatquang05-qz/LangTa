@@ -12,4 +12,4 @@ Năm người lập xóm lúc 06:00 với hai nhà tranh và một kho hỗn h�
 
 MVP tập trung vào xóm nhỏ từ cấp 1–5, với các chuỗi trồng lúa, xay gạo, nấu ăn, xẻ gỗ và nung gạch. Từ cấp 6, thiết kế mở dần chăn nuôi, chợ, làng nghề, trường làng rồi điện nông thôn và khí sinh học. Các mốc và công nghệ này thuộc nội dung tương lai.
 
-Phase 1.1 đặt xóm ven sông trên bản đồ sinh theo seed. Mỗi vùng khởi đầu có đất bằng, chỗ trống cho canh tác và đường tiếp cận gỗ, tre, đá, nước. Dấu nhà, kho và dân là vị trí dự kiến. Xem [sinh bản đồ](WORLD_GENERATION.md), [danh mục](GAME_DATA.md), [cân bằng](GAME_BALANCE.md) và [chuỗi sản xuất](PRODUCTION_CHAINS.md).
+Phase 1.1 đặt xóm ven sông trên bản đồ sinh theo seed. Phase 1.2 bổ sung điều khiển camera, thu phóng, chọn ô, Tile Inspector và minimap để quan sát toàn cảnh bản đồ ở kích thước thực. Dấu nhà, kho và dân là vị trí dự kiến. Xem [camera & điều khiển](CAMERA_INPUT.md), [sinh bản đồ](WORLD_GENERATION.md), [danh mục](GAME_DATA.md), [cân bằng](GAME_BALANCE.md) và [chuỗi sản xuất](PRODUCTION_CHAINS.md).

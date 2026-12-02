@@ -1,6 +1,6 @@
 # Làng Ta
 
-Game web 2D về xây dựng làng, quản lý tài nguyên và đời sống làng nghề Việt Nam. Phase 1.1 sinh bản đồ đồng bằng theo seed và hiển thị địa hình bằng Phaser.
+Game web 2D về xây dựng làng, quản lý tài nguyên và đời sống làng nghề Việt Nam. Phase 1.2 bổ sung hệ thống Camera & Input để điều hướng, thu phóng, chọn ô và quan sát bản đồ sinh theo seed.
 
 ## Chạy dự án
 
@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Mở địa chỉ Vite in trong terminal. Nhập seed rồi nhấn **Tạo bản đồ**. Nút **Hiện lưới** bật lớp lưới. Rê chuột hoặc chạm để xem thông tin từng ô. Xem [hướng dẫn sinh bản đồ](docs/WORLD_GENERATION.md).
+Mở địa chỉ Vite in trong terminal. Dùng `WASD` hoặc phím mũi tên để di chuyển camera, kéo chuột giữa để pan, cuộn chuột để thu phóng hướng con trỏ, nhấp trái để chọn ô và chuột phải hoặc `Esc` để bỏ chọn. Xem [hướng dẫn camera & điều khiển](docs/CAMERA_INPUT.md) và [hướng dẫn sinh bản đồ](docs/WORLD_GENERATION.md).
 
 | Lệnh                                      | Tác dụng                                                |
 | ----------------------------------------- | ------------------------------------------------------- |

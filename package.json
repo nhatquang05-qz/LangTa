@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test tests/simulation/*.test.mjs tests/game-data/*.test.mjs",
+    "test": "node --test tests/simulation/*.test.mjs tests/game-data/*.test.mjs tests/integration/*.test.mjs",
     "dev": "npm run dev --workspace apps/client",
     "build": "tsc -p tsconfig.packages.json && npm run build --workspace apps/client",
     "typecheck": "tsc -p tsconfig.packages.json && tsc -b apps/client",

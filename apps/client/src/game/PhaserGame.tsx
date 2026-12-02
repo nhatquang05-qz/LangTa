@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { mountGame } from './lifecycle'
+
 export function PhaserGame() {
   const host = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -9,8 +10,7 @@ export function PhaserGame() {
     <div
       className="game-host"
       ref={host}
-      role="img"
-      aria-label="Bản đồ địa hình của làng. Chạm hoặc rê chuột để xem thông tin ô."
+      aria-label="Bản đồ tương tác của làng. Dùng WASD hoặc mũi tên để di chuyển, cuộn chuột để thu phóng và nhấp trái để chọn ô."
     />
   )
 }
