@@ -162,6 +162,13 @@ function drawVillagerGraphic(
       g.fillStyle(0xffe066, 0.9).fillCircle(toolX + 2, toolY + 1, 1.8)
     }
   }
+
+  // Carried cargo bundle placeholder when TRANSPORTING
+  if (villager.state === 'TRANSPORTING') {
+    const cargoX = facing === 'west' ? -7 : facing === 'east' ? 3 : -3
+    g.fillStyle(0xb88246, 1).fillRoundedRect(cargoX, -4 + bodyBob, 6, 5, 1)
+    g.lineStyle(1, 0x6e4720, 1).strokeRoundedRect(cargoX, -4 + bodyBob, 6, 5, 1)
+  }
 }
 
 interface VillagerSpriteEntry {

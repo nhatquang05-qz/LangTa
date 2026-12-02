@@ -1,5 +1,13 @@
 # Lịch sử thay đổi
 
+## 2026-12-02 · Milestone 2 (Phase 4.1 – 6.2)
+
+- **Phase 4.1:** Thêm hệ thống kho vật lý & sổ cái (`packages/shared/src/inventory.ts`, `packages/simulation/src/inventory/{operations,queries,gathering}.ts`), cấu hình khai thác (`packages/game-data/src/inventory.ts`), bảo vệ phá dỡ kho còn hàng, `InventoryPanel` và nút khai thác trên `TileInspector`.
+- **Phase 4.2:** Thêm hệ thống vận chuyển vật lý (`packages/shared/src/logistics.ts`, `packages/simulation/src/logistics/system.ts`) với `ResourceDrop`, `TransportRequest`, bảo toàn hàng hóa khi hủy giữa đường và hiển thị kiện hàng trên `VillagerRenderer`/`VillagerInspector`.
+- **Phase 5.1 – 5.3:** Thêm hệ thống nông nghiệp (`farming.ts`), cải tạo đất + thủy sản + chăn nuôi (`aquaculture.ts`), và chuỗi sản xuất làng nghề (`production.ts`) với kiểu dùng chung trong `packages/shared/src/economy.ts`.
+- **Phase 6.1 – 6.2:** Thêm lịch làng, lịch sinh hoạt, nhu cầu tiêu thụ lương thực/nước thực (`needs.ts`), hộ gia đình, sức hút làng và nhập cư (`population.ts`), lớp ánh sáng ngày/đêm trên `WorldScene`, cập nhật `TimeControls`, thêm `EconomyPanel` và `PopulationPanel`.
+- Bổ sung 13 bộ test mới (`inventory.test.mjs`, `logistics.test.mjs`, `milestone2.test.mjs` gồm kịch bản A–I và mô phỏng 14.400 ticks / 10 ngày game) và 13 tài liệu thiết kế hệ thống Milestone 2.
+
 ## 2026-12-02 · Phase 3.3
 
 - Thêm hợp đồng `JobDefinition`, `JobInstance`, `TaskInstance`, `WorkerAssignment`, `WorkReservation`, `WorkContribution`, `WorkerPreference`, `JobSchedulerConfig`, `JobSummary` và 21 job/task domain events trong `packages/shared/src/jobs.ts`; mở rộng `VillagerInstance` và `VillageState`.

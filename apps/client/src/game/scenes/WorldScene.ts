@@ -53,6 +53,8 @@ export class WorldScene extends Phaser.Scene {
   private mapImage: Phaser.GameObjects.Image | null = null
   private hoverGraphics: Phaser.GameObjects.Graphics | null = null
   private selectionGraphics: Phaser.GameObjects.Graphics | null = null
+  private dayNightOverlay: Phaser.GameObjects.Rectangle | null = null
+  private lastDayPhase: string | null = null
   private textureSize = { width: 0, height: 0 }
   private lastReportedZoom = -1
   private lastReportedViewport: CameraViewportRect | null = null
@@ -73,6 +75,12 @@ export class WorldScene extends Phaser.Scene {
 
     this.hoverGraphics = this.add.graphics().setDepth(10)
     this.selectionGraphics = this.add.graphics().setDepth(11)
+    this.dayNightOverlay = this.add
+      .rectangle(0, 0, this.scale.width, this.scale.height, 0x101833, 0)
+      .setOrigin(0, 0)
+      .setScrollFactor(0)
+      .setDepth(50)
+    this.lastDayPhase = null
     const renderer = new BuildingRenderer(this)
     const villagerRenderer = new VillagerRenderer(this)
     const debugOverlay = new PathfindingDebugOverlay(this)
@@ -403,6 +411,7 @@ export class WorldScene extends Phaser.Scene {
 
     const onScaleResize = (gameSize: Phaser.Structs.Size) => {
       controller.handleResize(gameSize.width, gameSize.height)
+      this.dayNightOverlay?.setSize(gameSize.width, gameSize.height)
       this.syncCameraSnapshot(true)
     }
     this.scale.on(Phaser.Scale.Events.RESIZE, onScaleResize)
@@ -507,6 +516,16 @@ export class WorldScene extends Phaser.Scene {
       if (s.inputMode !== prev.inputMode) {
         input.setMode(s.inputMode)
       }
+      const phase = s.village?.calendar?.dayPhase ?? 'day'
+      if (phase !== this.lastDayPhase && this.dayNightOverlay) {
+        this.lastDayPhase = phase
+        if (phase === 'dawn') this.dayNightOverlay.setFillStyle(0xf2b56b, 0.06)
+        else if (phase === 'dusk')
+          this.dayNightOverlay.setFillStyle(0xd97a3a, 0.1)
+        else if (phase === 'night')
+          this.dayNightOverlay.setFillStyle(0x131d3b, 0.18)
+        else this.dayNightOverlay.setFillStyle(0x000000, 0)
+      }
     })
 
     const cleanup = () => {
@@ -527,6 +546,9 @@ export class WorldScene extends Phaser.Scene {
       this.mapImage = null
       this.hoverGraphics = null
       this.selectionGraphics = null
+      this.dayNightOverlay?.destroy()
+      this.dayNightOverlay = null
+      this.lastDayPhase = null
       if (this.textures.exists(TEXTURE_KEY)) this.textures.remove(TEXTURE_KEY)
       const view = useGameView.getState()
       view.registerCameraActions(null)

@@ -10,8 +10,10 @@ import type {
   DemolitionRequest,
   DemolitionResult,
   GameCatalogs,
+  Inventory,
   PlacementRequest,
   PlacementResult,
+  ResourceLedger,
   StartingScenario,
   VillagerDataBundle,
   VillagerInstance,
@@ -24,6 +26,24 @@ import {
   instantMaterialDeliveryAdapter,
   type MaterialDeliveryAdapter,
 } from '../construction/adapters.ts'
+import { computeGameCalendar } from '../economy/needs.ts'
+import {
+  DEFAULT_POPULATION_POLICY,
+  syncHouseholds,
+} from '../economy/population.ts'
+import {
+  addLedgerResource,
+  addResourceToInventory,
+  createInventory,
+} from '../inventory/operations.ts'
+import {
+  computeGlobalResourceBalances,
+  deductVillageResources,
+  isLedgerResource,
+  isStorageBuildingEmpty,
+  storageInventoryId,
+  villagerInventoryId,
+} from '../inventory/queries.ts'
 import { syncConstructionJobs } from '../jobs/provider.ts'
 import {
   buildNavigationGrid,
@@ -130,6 +150,55 @@ export function createVillageState(
     1,
   )
 
+  // Initialize physical storage inventories and villager cargo inventories + non-physical ledger.
+  const inventories: Record<string, Inventory> = {}
+  let ledger: ResourceLedger = {}
+  const storageIds: string[] = []
+  for (const b of Object.values(buildings)) {
+    const def = catalogs.buildings.find((d) => d.id === b.definitionId)
+    if (def && def.storageCapacity > 0 && b.status === 'completed') {
+      const invId = storageInventoryId(b.id)
+      inventories[invId] = createInventory(
+        invId,
+        'storage',
+        b.id,
+        def.storageCapacity,
+      )
+      storageIds.push(invId)
+    }
+  }
+  for (const v of Object.values(villagers)) {
+    const invId = villagerInventoryId(v.id)
+    inventories[invId] = createInventory(invId, 'villager', v.id, 10)
+  }
+
+  for (const item of scenario.resources) {
+    if (item.amount <= 0) continue
+    if (isLedgerResource(item.resourceId, catalogs.resources)) {
+      ledger = addLedgerResource(ledger, item.resourceId, item.amount)
+    } else if (storageIds.length > 0) {
+      let rem = item.amount
+      for (const sId of storageIds) {
+        if (rem <= 0) break
+        const added = addResourceToInventory(
+          inventories[sId],
+          item.resourceId,
+          rem,
+          catalogs.resources,
+        )
+        if (added.ok) {
+          inventories[sId] = added.value
+          rem = 0
+        }
+      }
+    }
+  }
+
+  const authoritativeBalances =
+    storageIds.length > 0
+      ? computeGlobalResourceBalances(inventories, ledger, buildings)
+      : createResourceBalances(scenario.resources)
+
   const draft: VillageState = {
     clock: { tick: 0, elapsedMs: 0 },
     villageLevel: scenario.villageLevel,
@@ -141,7 +210,14 @@ export function createVillageState(
     world: nextWorld,
     buildings,
     occupancy,
-    resources: createResourceBalances(scenario.resources),
+    resources: authoritativeBalances,
+    inventories,
+    ledger,
+    resourceDrops: {},
+    nextInventoryReservationSeq: 1,
+    nextResourceDropSeq: 1,
+    transportRequests: {},
+    nextTransportSeq: 1,
     nextBuildingSeq: seq,
     housingCapacity: 0,
     storageCapacity: 0,
@@ -161,6 +237,17 @@ export function createVillageState(
     nextTaskSeq: 1,
     nextAssignmentSeq: 1,
     lastScheduleTick: -1,
+    farms: {},
+    ponds: {},
+    enclosures: {},
+    productions: {},
+    terraformOrders: {},
+    calendar: computeGameCalendar(0, 1, 360),
+    households: {},
+    immigrationCandidates: {},
+    populationPolicy: DEFAULT_POPULATION_POLICY,
+    lastImmigrationTick: -1,
+    nextEconomySeq: 1,
     workforcePool: scenario.population,
     gameSpeed: 1,
     paused: false,
@@ -175,13 +262,13 @@ export function createVillageState(
       ? getWorkingAgePopulation(draft, villagerData?.lifeStages)
       : scenario.population
 
-  return {
+  return syncHouseholds({
     ...draft,
     population,
     workforcePool,
     housingCapacity: getTotalHousingCapacity(draft, catalogs.buildings),
     storageCapacity: getTotalStorageCapacity(draft, catalogs.buildings),
-  }
+  })
 }
 
 export function placeBuilding(
@@ -267,7 +354,44 @@ export function placeBuilding(
     cancellationReason: null,
   }
 
-  const nextResources = deductResources(state.resources, def.constructionCost)
+  let nextResources = state.resources
+  let nextInventories = state.inventories
+  let nextLedger = state.ledger
+  if (
+    def.constructionCost.length > 0 &&
+    constructionConfig.instantMaterialDelivery
+  ) {
+    const deducted = deductVillageResources(
+      state,
+      def.constructionCost,
+      catalogs.resources,
+    )
+    if (deducted.ok) {
+      nextResources = deducted.state.resources
+      nextInventories = deducted.state.inventories
+      nextLedger = deducted.state.ledger
+    } else {
+      nextResources = deductResources(state.resources, def.constructionCost)
+    }
+  } else if (def.constructionCost.length > 0) {
+    // Physical logistics mode: deduct non-physical ledger costs immediately; physical materials
+    // remain in storage until picked up and transported by Logistics System.
+    const ledgerCosts = def.constructionCost.filter((c) =>
+      isLedgerResource(c.resourceId, catalogs.resources),
+    )
+    if (ledgerCosts.length > 0) {
+      const deducted = deductVillageResources(
+        state,
+        ledgerCosts,
+        catalogs.resources,
+      )
+      if (deducted.ok) {
+        nextResources = deducted.state.resources
+        nextInventories = deducted.state.inventories
+        nextLedger = deducted.state.ledger
+      }
+    }
+  }
   const nextOccupancy: BuildingOccupancy = { ...state.occupancy }
   const tileUpdates = new Map<number, string | undefined>()
   for (const pos of occupiedTiles) {
@@ -295,6 +419,8 @@ export function placeBuilding(
     occupancy: nextOccupancy,
     navigation: nextNavigation,
     resources: nextResources,
+    inventories: nextInventories,
+    ledger: nextLedger,
     nextBuildingSeq: state.nextBuildingSeq + 1,
     constructionSites: nextSites,
     nextSiteSeq: state.nextSiteSeq + 1,
@@ -371,6 +497,9 @@ export function validateDemolition(
     state.storageCapacity - def.storageCapacity <= 0
   ) {
     return 'PROTECTED_STARTING_STORAGE'
+  }
+  if (def.storageCapacity > 0 && !isStorageBuildingEmpty(state, building.id)) {
+    return 'STORAGE_NOT_EMPTY'
   }
   return null
 }
@@ -462,12 +591,21 @@ export function demolishBuilding(
     catalogs.terrain,
   )
 
+  const nextInventories = { ...state.inventories }
+  delete nextInventories[storageInventoryId(building.id)]
+
   const nextState: VillageState = {
     ...state,
     world: nextWorld,
     buildings: nextBuildings,
     occupancy: nextOccupancy,
     navigation: nextNavigation,
+    inventories: nextInventories,
+    resources: computeGlobalResourceBalances(
+      nextInventories,
+      state.ledger,
+      nextBuildings,
+    ),
     villagers: nextVillagers,
     housingCapacity: nextHousing,
     storageCapacity: nextStorage,

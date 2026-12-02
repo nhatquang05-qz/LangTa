@@ -1,20 +1,45 @@
 import type {
+  AnimalDefinition,
   BuildingInstance,
   ConstructionConfig,
   ConstructionSite,
+  CropDefinition,
   GameConfig,
   GameEvent,
   JobDefinition,
   JobSchedulerConfig,
   LifeStageDefinition,
   NavigationConfig,
+  RecipeDefinition,
   SkillProgressionConfig,
   TilePosition,
+  VillagerDataBundle,
   VillagerTraitDefinition,
   VillageState,
   WorkContribution,
 } from '@langta/shared'
 import type { BuildingCatalogs } from '../buildings/validation.ts'
+import {
+  stepAnimalSystem,
+  stepAquacultureSystem,
+  stepTerraformingSystem,
+} from '../economy/aquaculture.ts'
+import { stepFarmingSystem } from '../economy/farming.ts'
+import { computeGameCalendar, stepVillagerNeeds } from '../economy/needs.ts'
+import { stepPopulationSystem } from '../economy/population.ts'
+import { stepProductionSystem } from '../economy/production.ts'
+import {
+  FALLBACK_GATHERING_CONFIG,
+  stepGatheringExecution,
+  type GatheringOutputHandler,
+  instantGatheringOutputHandler,
+} from '../inventory/gathering.ts'
+import { createInventory } from '../inventory/operations.ts'
+import { storageInventoryId } from '../inventory/queries.ts'
+import {
+  stepLogisticsSystem,
+  syncConstructionLogistics,
+} from '../logistics/system.ts'
 import { releaseJobWorkers } from '../jobs/commands.ts'
 import {
   grantAcceptedWorkExperience,
@@ -46,6 +71,13 @@ export interface SimulationTickOptions {
   schedulerConfig?: JobSchedulerConfig
   lifeStages?: readonly LifeStageDefinition[]
   skillConfig?: SkillProgressionConfig
+  gatheringOutputHandler?: GatheringOutputHandler
+  enablePhysicalLogistics?: boolean
+  enableVillageLife?: boolean
+  crops?: readonly CropDefinition[]
+  animals?: readonly AnimalDefinition[]
+  recipes?: readonly RecipeDefinition[]
+  villagerData?: VillagerDataBundle
 }
 
 const DEFAULT_CONSTRUCTION_JOB_DEFS: readonly JobDefinition[] = Object.freeze([
@@ -160,6 +192,44 @@ export function stepVillageTick(
     current = executed.state
     contributionsBySite = executed.contributionsBySite
     if (executed.events.length > 0) events.push(...executed.events)
+
+    // 5b. Execute active resource gathering tasks
+    const gathered = stepGatheringExecution(
+      current,
+      jobDefs,
+      catalogs.terrain,
+      catalogs.resources,
+      traitCatalog,
+      skillConfig,
+      schedulerConfig,
+      FALLBACK_GATHERING_CONFIG,
+      tickOptions?.gatheringOutputHandler ?? instantGatheringOutputHandler,
+    )
+    current = gathered.state
+    if (gathered.events.length > 0) events.push(...gathered.events)
+
+    // 5c. Physical logistics (pickup -> cargo -> delivery)
+    if (tickOptions?.enablePhysicalLogistics) {
+      const logSync = syncConstructionLogistics(current, catalogs.resources)
+      current = logSync.state
+      if (logSync.events.length > 0) events.push(...logSync.events)
+    }
+    if (
+      tickOptions?.enablePhysicalLogistics ||
+      Object.keys(current.transportRequests).length > 0
+    ) {
+      const logStep = stepLogisticsSystem(
+        current,
+        catalogs,
+        navigationConfig,
+        traitCatalog,
+        skillConfig,
+        explicitAccessOffsets,
+        pathCache,
+      )
+      current = logStep.state
+      if (logStep.events.length > 0) events.push(...logStep.events)
+    }
   }
 
   // 6 & 7. Apply construction contributions & resolve completion
@@ -171,6 +241,7 @@ export function stepVillageTick(
   let sitesCopied = false
   let buildingsCopied = false
   const completedSiteJobIds: string[] = []
+  const newStorageBuildings: { id: string; capacity: number }[] = []
   const acceptedWorkAll: WorkContribution[] = []
   const completionBonusWork: WorkContribution[] = []
 
@@ -328,6 +399,10 @@ export function stepVillageTick(
       if (def && def.storageCapacity > 0) {
         const previous = nextStorage
         nextStorage += def.storageCapacity
+        newStorageBuildings.push({
+          id: building.id,
+          capacity: def.storageCapacity,
+        })
         events.push({
           type: 'STORAGE_CAPACITY_CHANGED',
           previous,
@@ -371,10 +446,27 @@ export function stepVillageTick(
     }
   }
 
+  let nextInventories = current.inventories
+  if (newStorageBuildings.length > 0) {
+    nextInventories = { ...current.inventories }
+    for (const sb of newStorageBuildings) {
+      const invId = storageInventoryId(sb.id)
+      if (!nextInventories[invId]) {
+        nextInventories[invId] = createInventory(
+          invId,
+          'storage',
+          sb.id,
+          sb.capacity,
+        )
+      }
+    }
+  }
+
   let finalState: VillageState = {
     ...current,
     buildings: nextBuildings,
     constructionSites: nextSites,
+    inventories: nextInventories,
     housingCapacity: nextHousing,
     storageCapacity: nextStorage,
   }
@@ -443,6 +535,78 @@ export function stepVillageTick(
     const postSync = syncConstructionJobs(finalState, catalogs, jobDefs)
     finalState = postSync.state
     if (postSync.events.length > 0) events.push(...postSync.events)
+  }
+
+  // 8. Milestone 2 Economy & Village Life systems
+  // Always keep calendar aligned with tick.
+  finalState = {
+    ...finalState,
+    calendar: computeGameCalendar(finalState.clock.tick),
+  }
+
+  if (Object.keys(finalState.terraformOrders).length > 0) {
+    const tf = stepTerraformingSystem(finalState, catalogs.terrain)
+    finalState = tf.state
+    if (tf.events.length > 0) events.push(...tf.events)
+  }
+
+  if (tickOptions?.crops && tickOptions.crops.length > 0) {
+    const farmRes = stepFarmingSystem(
+      finalState,
+      tickOptions.crops,
+      catalogs.resources,
+    )
+    finalState = farmRes.state
+    if (farmRes.events.length > 0) events.push(...farmRes.events)
+  }
+
+  if (
+    Object.keys(finalState.ponds).length > 0 ||
+    Object.values(finalState.buildings).some(
+      (b) => b.definitionId === 'fish_pond' && b.status === 'completed',
+    )
+  ) {
+    const pondRes = stepAquacultureSystem(finalState, catalogs.resources)
+    finalState = pondRes.state
+    if (pondRes.events.length > 0) events.push(...pondRes.events)
+  }
+
+  if (tickOptions?.animals && tickOptions.animals.length > 0) {
+    const animRes = stepAnimalSystem(
+      finalState,
+      tickOptions.animals,
+      catalogs.resources,
+    )
+    finalState = animRes.state
+    if (animRes.events.length > 0) events.push(...animRes.events)
+  }
+
+  if (tickOptions?.recipes && tickOptions.recipes.length > 0) {
+    const prodRes = stepProductionSystem(
+      finalState,
+      tickOptions.recipes,
+      catalogs.resources,
+    )
+    finalState = prodRes.state
+    if (prodRes.events.length > 0) events.push(...prodRes.events)
+  }
+
+  if (tickOptions?.enableVillageLife && hasVillagers) {
+    const needsRes = stepVillagerNeeds(
+      finalState,
+      catalogs.resources,
+      traitCatalog,
+    )
+    finalState = needsRes.state
+    if (needsRes.events.length > 0) events.push(...needsRes.events)
+
+    const popRes = stepPopulationSystem(
+      finalState,
+      catalogs,
+      tickOptions.villagerData,
+    )
+    finalState = popRes.state
+    if (popRes.events.length > 0) events.push(...popRes.events)
   }
 
   return { state: finalState, events }

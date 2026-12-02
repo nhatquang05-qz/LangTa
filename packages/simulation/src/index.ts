@@ -250,6 +250,100 @@ export {
   stepJobExecution,
   grantAcceptedWorkExperience,
 } from './jobs/execution.ts'
+export {
+  createInventory,
+  isValidQuantity,
+  getInventoryUsedCapacity,
+  getInventoryRemainingCapacity,
+  getInventoryCapacityInfo,
+  getInventoryTotalQuantity,
+  getInventoryReservedQuantity,
+  getInventoryAvailableQuantity,
+  canInventoryAccept,
+  addResourceToInventory,
+  removeResourceFromInventory,
+  reserveResourceInInventory,
+  releaseInventoryReservation,
+  consumeInventoryReservation,
+  transferResourceBetweenInventories,
+  addLedgerResource,
+  removeLedgerResource,
+} from './inventory/operations.ts'
+export {
+  storageInventoryId,
+  villagerInventoryId,
+  siteInventoryId,
+  getStorageInventories,
+  isLedgerResource,
+  computeGlobalResourceBalances,
+  getGlobalResourceSummary,
+  findStorageForResource,
+  getTotalStorageUsage,
+  isStorageBuildingEmpty,
+  depositToVillageStorage,
+  deductVillageResources,
+  setStorageFilter,
+  setStoragePriority,
+  findStoragesHoldingResource,
+} from './inventory/queries.ts'
+export {
+  FALLBACK_GATHERING_CONFIG,
+  requestGatherNaturalObject,
+  requestGatherDeposit,
+  instantGatheringOutputHandler,
+  stepGatheringExecution,
+} from './inventory/gathering.ts'
+export {
+  createResourceDrop,
+  createTransportRequest,
+  gatheringToLogisticsHandler,
+  syncConstructionLogistics,
+  cancelTransportRequest,
+  stepLogisticsSystem,
+  getLogisticsSummary,
+} from './logistics/system.ts'
+export {
+  farmInventoryId,
+  ensureFarmForBuilding,
+  setFarmCrop,
+  setFarmAutoReplant,
+  setFarmPaused,
+  setFarmPriority,
+  fertilizeFarm,
+  stepFarmingSystem,
+} from './economy/farming.ts'
+export {
+  requestTerraform,
+  stepTerraformingSystem,
+  ensurePondForBuilding,
+  stockPondFish,
+  stepAquacultureSystem,
+  ensureEnclosureForBuilding,
+  acquireAnimals,
+  stepAnimalSystem,
+} from './economy/aquaculture.ts'
+export {
+  ensureProductionForBuilding,
+  setProductionOrder,
+  setProductionPaused,
+  stepProductionSystem,
+} from './economy/production.ts'
+export {
+  computeGameCalendar,
+  stepVillagerNeeds,
+  getVillageNeedsForecast,
+} from './economy/needs.ts'
+export {
+  DEFAULT_POPULATION_POLICY,
+  computeVillageAttractiveness,
+  autoAssignHomelessVillagers,
+  syncHouseholds,
+  createImmigrationCandidate,
+  acceptImmigrationCandidate,
+  rejectImmigrationCandidate,
+  setPopulationPolicy,
+  stepPopulationSystem,
+} from './economy/population.ts'
 import type { GameConfig, GameState, GameTick } from '@langta/shared'
 export type {
   GameState,

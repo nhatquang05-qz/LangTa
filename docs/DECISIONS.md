@@ -1,5 +1,13 @@
 # Quyết định kỹ thuật
 
+## Milestone 2 (Phase 4.1 – 6.2)
+
+- **Một nguồn chân lý duy nhất cho tài nguyên (`computeGlobalResourceBalances`).** `VillageState.resources` luôn được tính lại từ tổng tồn kho vật lý (`inventories` loại `storage`) cộng sổ cái phi vật lý (`ledger` cho `coin`/`knowledge`), loại bỏ hoàn toàn nguy cơ lệch số giữa HUD và kho thực.
+- **Bảo toàn hàng hóa 100% khi hủy vận chuyển.** Khi `cancelTransportRequest` xảy ra lúc dân làng đang mang hàng trên người, hàng được trả về `ResourceDrop` tại vị trí hiện tại của dân thay vì biến mất hoặc cộng khống.
+- **Giữ tương thích ngược cho unit test Phase 2–4.1 qua `SimulationTickOptions`.** Các cờ `enablePhysicalLogistics` và `enableVillageLife` được bật đầy đủ ở client (`bridge.ts`) và bộ test Milestone 2, trong khi các unit test cô lập của Phase 2–4.1 giữ nguyên hành vi kiểm tra không bị nhiễu.
+- **Làm tròn 1 chữ số thập phân (`clampNeed1dp`) cho suy giảm nhu cầu.** Tránh mất mát bước suy giảm nhỏ (`< 0.5` mỗi 10 ticks) khi kết hợp hệ số đặc điểm (traits) của dân làng.
+- **Dự báo lương thực chỉ tính thực phẩm ăn được.** `getVillageNeedsForecast` tính `cooked_meal` và `rice`, loại trừ `paddy` chưa xay để phản ánh đúng an ninh lương thực thực tế.
+
 ## Phase 3.3
 
 - **Thay thế hoàn toàn Temporary Construction Workforce bằng đóng góp NPC thật.** Khi làng có dân làng (`Object.keys(state.villagers).length > 0`), `stepVillageTick` chỉ chấp nhận `WorkContribution` từ các task `IN_PROGRESS` của NPC thực tế; `temporaryWorkforceAdapter` bị vô hiệu hóa để không tồn tại hai nguồn tiến độ song song (chỉ giữ tương thích cho unit test Phase 2.2 không có dân làng).

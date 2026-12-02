@@ -26,12 +26,17 @@ import type {
   JobId,
   JobPriority,
   PathfindingStats,
+  PopulationPolicy,
+  ProductionMode,
   SelectionTarget,
+  TerraformAction,
   VillagerId,
   VillageState,
   WorldPosition,
 } from '@langta/shared'
 import {
+  acceptImmigrationCandidate,
+  acquireAnimals,
   advanceSimulationTime,
   assignVillagerHome,
   assignVillagerToJob,
@@ -40,23 +45,36 @@ import {
   changeVillagerOccupation,
   createVillageState,
   demolishBuilding,
+  gatheringToLogisticsHandler,
   generateWorld,
   getBuildingAtTile,
   nextRotation,
   PathCache,
   pauseConstruction,
   placeBuilding,
+  rejectImmigrationCandidate,
+  requestGatherDeposit,
+  requestGatherNaturalObject,
   requestMoveToBuilding,
   requestMoveToNaturalObject,
   requestMoveToTile,
+  requestTerraform,
   resumeConstruction,
   setAutomaticAssignment,
   setConstructionPriority,
+  setFarmAutoReplant,
+  setFarmCrop,
+  setFarmPaused,
   setGamePaused,
   setGameSpeed,
   setJobPriority,
   setJobWorkerLimit,
+  setPopulationPolicy,
+  setProductionOrder,
+  setProductionPaused,
+  setStoragePriority,
   setWorkerPreference,
+  stockPondFish,
   tileAt,
   unassignVillagerFromJob,
   unassignVillagerHome,
@@ -98,6 +116,9 @@ interface ViewState {
   buildMenuOpen: boolean
   villagerPanelOpen: boolean
   jobPanelOpen: boolean
+  inventoryPanelOpen: boolean
+  economyPanelOpen: boolean
+  populationPanelOpen: boolean
   world: WorldState | null
   village: VillageState | null
   stats: WorldStatistics | null
@@ -129,6 +150,31 @@ interface ViewState {
   toggleBuildMenu: () => void
   toggleVillagerPanel: () => void
   toggleJobPanel: () => void
+  toggleInventoryPanel: () => void
+  toggleEconomyPanel: () => void
+  togglePopulationPanel: () => void
+  updateStoragePriority: (
+    buildingId: BuildingInstanceId,
+    priority: number,
+  ) => void
+  gatherNaturalObject: (objectId: string) => void
+  gatherDeposit: (depositId: string) => void
+  setFarmCropAction: (farmId: string, cropId: string) => void
+  setFarmAutoReplantAction: (farmId: string, enabled: boolean) => void
+  setFarmPausedAction: (farmId: string, paused: boolean) => void
+  setProductionOrderAction: (
+    prodId: string,
+    recipeId: string,
+    mode: ProductionMode,
+    targetQuantity: number,
+  ) => void
+  setProductionPausedAction: (prodId: string, paused: boolean) => void
+  terraformTileAction: (action: TerraformAction, tile: TilePosition) => void
+  stockPondAction: (pondId: string, count: number) => void
+  acquireAnimalAction: (enclosureId: string, count: number) => void
+  acceptImmigrationAction: (candidateId: string) => void
+  rejectImmigrationAction: (candidateId: string) => void
+  setPopulationPolicyAction: (patch: Partial<PopulationPolicy>) => void
   setHoveredTile: (tile: TilePosition | null) => void
   setHoveredVillager: (villagerId: VillagerId | null) => void
   selectTile: (tile: TilePosition | null) => void
@@ -244,6 +290,9 @@ export const useGameView = create<ViewState>((set, get) => ({
   buildMenuOpen: false,
   villagerPanelOpen: false,
   jobPanelOpen: false,
+  inventoryPanelOpen: false,
+  economyPanelOpen: false,
+  populationPanelOpen: false,
   zoom: DEFAULT_CAMERA_CONFIG.defaultZoom,
   cameraSpeed: DEFAULT_CAMERA_CONFIG.moveSpeed,
   edgeScrollEnabled: DEFAULT_CAMERA_CONFIG.edgeScrollEnabled,
@@ -270,6 +319,155 @@ export const useGameView = create<ViewState>((set, get) => ({
   toggleVillagerPanel: () =>
     set((s) => ({ villagerPanelOpen: !s.villagerPanelOpen })),
   toggleJobPanel: () => set((s) => ({ jobPanelOpen: !s.jobPanelOpen })),
+  toggleInventoryPanel: () =>
+    set((s) => ({ inventoryPanelOpen: !s.inventoryPanelOpen })),
+  toggleEconomyPanel: () =>
+    set((s) => ({ economyPanelOpen: !s.economyPanelOpen })),
+  togglePopulationPanel: () =>
+    set((s) => ({ populationPanelOpen: !s.populationPanelOpen })),
+  setFarmCropAction: (farmId, cropId) => {
+    const { village } = get()
+    if (!village) return
+    set({ village: setFarmCrop(village, farmId, cropId) })
+  },
+  setFarmAutoReplantAction: (farmId, enabled) => {
+    const { village } = get()
+    if (!village) return
+    set({ village: setFarmAutoReplant(village, farmId, enabled) })
+  },
+  setFarmPausedAction: (farmId, paused) => {
+    const { village } = get()
+    if (!village) return
+    set({ village: setFarmPaused(village, farmId, paused) })
+  },
+  setProductionOrderAction: (buildingId, recipeId, mode, targetQuantity) => {
+    const { village } = get()
+    if (!village) return
+    const res = setProductionOrder(
+      village,
+      buildingId,
+      recipeId,
+      mode,
+      targetQuantity,
+      catalogs.recipes,
+    )
+    if (!res.ok) {
+      set({ actionFeedback: res.error ?? 'Không thể đặt lệnh sản xuất.' })
+      return
+    }
+    set({ village: res.state, actionFeedback: 'Đã cập nhật lệnh sản xuất.' })
+  },
+  setProductionPausedAction: (prodId, paused) => {
+    const { village } = get()
+    if (!village) return
+    set({ village: setProductionPaused(village, prodId, paused) })
+  },
+  terraformTileAction: (action, tile) => {
+    const { village } = get()
+    if (!village) return
+    const res = requestTerraform(village, action, tile)
+    if (!res.ok) {
+      set({ actionFeedback: res.error })
+      return
+    }
+    set({
+      village: res.state,
+      actionFeedback: `Đã tạo lệnh cải tạo đất tại (${tile.x}, ${tile.y}).`,
+    })
+  },
+  stockPondAction: (pondId, count) => {
+    const { village } = get()
+    if (!village) return
+    const res = stockPondFish(village, pondId, count, 2, catalogs.resources)
+    if (!res.ok) {
+      set({ actionFeedback: res.error ?? 'Không thể thả cá.' })
+      return
+    }
+    set({ village: res.state, actionFeedback: `Đã thả ${count} cá giống.` })
+  },
+  acquireAnimalAction: (enclosureId, count) => {
+    const { village } = get()
+    if (!village) return
+    const res = acquireAnimals(
+      village,
+      enclosureId,
+      count,
+      5,
+      catalogs.resources,
+    )
+    if (!res.ok) {
+      set({ actionFeedback: res.error ?? 'Không thể mua vật nuôi.' })
+      return
+    }
+    set({
+      village: res.state,
+      actionFeedback: `Đã mua thêm ${count} vật nuôi.`,
+    })
+  },
+  acceptImmigrationAction: (candidateId) => {
+    const { village } = get()
+    if (!village) return
+    const res = acceptImmigrationCandidate(
+      village,
+      candidateId,
+      catalogs,
+      villagerDataBundle,
+    )
+    if (!res.ok) {
+      set({ actionFeedback: res.error })
+      return
+    }
+    set({
+      village: res.state,
+      actionFeedback: `Đã đón dân nhập cư mới vào làng!`,
+    })
+  },
+  rejectImmigrationAction: (candidateId) => {
+    const { village } = get()
+    if (!village) return
+    const res = rejectImmigrationCandidate(village, candidateId)
+    set({ village: res.state, actionFeedback: 'Đã từ chối đơn nhập cư.' })
+  },
+  setPopulationPolicyAction: (patch) => {
+    const { village } = get()
+    if (!village) return
+    set({ village: setPopulationPolicy(village, patch) })
+  },
+  updateStoragePriority: (buildingId, priority) => {
+    const { village } = get()
+    if (!village) return
+    set({ village: setStoragePriority(village, buildingId, priority) })
+  },
+  gatherNaturalObject: (objectId) => {
+    const { village } = get()
+    if (!village) return
+    const res = requestGatherNaturalObject(
+      village,
+      objectId,
+      catalogs.resources,
+    )
+    if (!res.ok) {
+      set({ actionFeedback: res.error })
+      return
+    }
+    set({
+      village: res.state,
+      actionFeedback: `Đã tạo lệnh khai thác: ${res.job.title}.`,
+    })
+  },
+  gatherDeposit: (depositId) => {
+    const { village } = get()
+    if (!village) return
+    const res = requestGatherDeposit(village, depositId, catalogs.resources)
+    if (!res.ok) {
+      set({ actionFeedback: res.error })
+      return
+    }
+    set({
+      village: res.state,
+      actionFeedback: `Đã tạo lệnh khai thác: ${res.job.title}.`,
+    })
+  },
   setHoveredTile: (hoveredTile) => set({ hoveredTile }),
   setHoveredVillager: (hoveredVillagerId) => set({ hoveredVillagerId }),
   selectTile: (tile) =>
@@ -723,6 +921,13 @@ export const useGameView = create<ViewState>((set, get) => ({
         schedulerConfig: jobSchedulerConfig,
         lifeStages,
         skillConfig: skillProgressionConfig,
+        gatheringOutputHandler: gatheringToLogisticsHandler,
+        enablePhysicalLogistics: true,
+        enableVillageLife: true,
+        crops: catalogs.crops,
+        animals: catalogs.animals,
+        recipes: catalogs.recipes,
+        villagerData: villagerDataBundle,
       },
     )
     if (result.ticksExecuted > 0) {

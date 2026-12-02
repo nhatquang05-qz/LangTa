@@ -1,3 +1,4 @@
+export { gatheringConfig } from './inventory.ts'
 export {
   defaultWorkerPreference,
   jobDefinitions,

@@ -3,7 +3,26 @@ import type {
   ConstructionSite,
   ConstructionSiteId,
 } from './construction.ts'
+import type {
+  AnimalEnclosureInstance,
+  FarmInstance,
+  GameCalendar,
+  Household,
+  HouseholdId,
+  ImmigrationCandidate,
+  PondInstance,
+  PopulationPolicy,
+  ProductionBuildingState,
+  TerraformOrder,
+} from './economy.ts'
 import type { Entity, GameClock } from './index.ts'
+import type {
+  Inventory,
+  InventoryId,
+  ResourceDrop,
+  ResourceLedger,
+} from './inventory.ts'
+import type { TransportRequest, TransportRequestId } from './logistics.ts'
 import type {
   AssignmentId,
   JobId,
@@ -71,6 +90,24 @@ export interface VillageState {
   buildings: Record<BuildingInstanceId, BuildingInstance>
   occupancy: BuildingOccupancy
   resources: ResourceBalances
+  inventories: Record<InventoryId, Inventory>
+  ledger: ResourceLedger
+  resourceDrops: Record<string, ResourceDrop>
+  nextInventoryReservationSeq: number
+  nextResourceDropSeq: number
+  transportRequests: Record<TransportRequestId, TransportRequest>
+  nextTransportSeq: number
+  farms: Record<string, FarmInstance>
+  ponds: Record<string, PondInstance>
+  enclosures: Record<string, AnimalEnclosureInstance>
+  productions: Record<string, ProductionBuildingState>
+  terraformOrders: Record<string, TerraformOrder>
+  calendar: GameCalendar
+  households: Record<HouseholdId, Household>
+  immigrationCandidates: Record<string, ImmigrationCandidate>
+  populationPolicy: PopulationPolicy
+  lastImmigrationTick: number
+  nextEconomySeq: number
   nextBuildingSeq: number
   housingCapacity: number
   storageCapacity: number
@@ -193,6 +230,7 @@ export type DemolitionErrorCode =
   | 'ALREADY_DEMOLISHED'
   | 'PROTECTED_STARTING_HOUSING'
   | 'PROTECTED_STARTING_STORAGE'
+  | 'STORAGE_NOT_EMPTY'
 
 export interface DemolitionRequest {
   instanceId: BuildingInstanceId

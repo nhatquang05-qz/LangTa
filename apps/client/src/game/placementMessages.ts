@@ -80,6 +80,8 @@ export function formatDemolitionError(code: DemolitionErrorCode): string {
       return 'Không thể phá dỡ: tổng chỗ ở không được thấp hơn dân số hiện tại của làng.'
     case 'PROTECTED_STARTING_STORAGE':
       return 'Không thể phá dỡ kho chứa cuối cùng của làng.'
+    case 'STORAGE_NOT_EMPTY':
+      return 'Không thể phá dỡ kho đang còn chứa tài nguyên hoặc hàng đã đặt chỗ.'
   }
 }
 

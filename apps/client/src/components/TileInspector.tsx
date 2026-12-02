@@ -11,6 +11,8 @@ export function TileInspector() {
   const selection = useGameView((s) => s.selection)
   const hoveredTile = useGameView((s) => s.hoveredTile)
   const clearSelection = useGameView((s) => s.clearSelection)
+  const gatherNaturalObject = useGameView((s) => s.gatherNaturalObject)
+  const gatherDeposit = useGameView((s) => s.gatherDeposit)
 
   const selectedTile =
     world && selection?.kind === 'tile'
@@ -108,6 +110,23 @@ export function TileInspector() {
           Nhấp chuột trái vào một ô trên bản đồ để xem chi tiết. Chuột phải hoặc
           phím Esc để bỏ chọn.
         </p>
+      )}
+      {(naturalObject || deposit) && (
+        <div className="inspector-actions">
+          {naturalObject && naturalObject.remaining > 0 && (
+            <button
+              type="button"
+              onClick={() => gatherNaturalObject(naturalObject.id)}
+            >
+              Khai thác vật thể ({naturalObject.remaining})
+            </button>
+          )}
+          {deposit && deposit.remaining > 0 && (
+            <button type="button" onClick={() => gatherDeposit(deposit.id)}>
+              Khai thác mỏ ({deposit.remaining})
+            </button>
+          )}
+        </div>
       )}
     </section>
   )

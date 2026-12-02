@@ -216,7 +216,25 @@ export function VillagerInspector() {
       </div>
 
       <div className="inspector-block">
-        <strong>Nhu cầu cá nhân (khởi tạo · chưa tự suy giảm)</strong>
+        <strong>Nhu cầu cá nhân (cập nhật theo nhịp ngày)</strong>
+        {(() => {
+          const inv = village.inventories[`inv_villager_${villager.id}`]
+          const carried = inv
+            ? Object.entries(inv.items).filter(([, qty]) => qty > 0)
+            : []
+          if (carried.length === 0) return null
+          return (
+            <div className="hint" style={{ marginBottom: '0.25rem' }}>
+              Đang khuân:{' '}
+              {carried
+                .map(
+                  ([resId, qty]) =>
+                    `${registry.resources.get(resId)?.name ?? resId} ×${qty}`,
+                )
+                .join(', ')}
+            </div>
+          )
+        })()}
         <div className="needs-grid">
           {NEED_LABELS.map(({ key, label }) => {
             const val = villager.needs[key]

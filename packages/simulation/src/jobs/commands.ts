@@ -25,6 +25,8 @@ import type { PathCache } from '../navigation/astar.ts'
 import {
   cancelMovement,
   requestMoveToBuilding,
+  requestMoveToNaturalObject,
+  requestMoveToTile,
 } from '../navigation/commands.ts'
 import { FALLBACK_NAVIGATION_CONFIG } from '../navigation/grid.ts'
 import { resolveFacingDirection } from '../navigation/speed.ts'
@@ -385,29 +387,54 @@ export function assignVillagerToJob(
     }
   }
 
-  // Validate reachability BEFORE releasing any previous assignment so invalid manual commands don't destroy existing work.
-  if (
-    job.target.kind !== 'construction_site' &&
-    job.target.kind !== 'building'
-  ) {
-    return {
-      ok: false,
-      error: { code: 'JOB_UNIMPLEMENTED', detail: job.target.kind },
-      events: [],
+  const requestMoveForTarget = (s: VillageState) => {
+    const prio = job.priority === 'DISABLED' ? 'NORMAL' : job.priority
+    if (
+      job.target.kind === 'construction_site' ||
+      job.target.kind === 'building'
+    ) {
+      return requestMoveToBuilding(
+        s,
+        villagerId,
+        job.target.buildingId,
+        catalogs,
+        prio,
+        navConfig,
+        traitCatalog,
+        explicitOffsets,
+        cache,
+      )
     }
+    if (job.target.kind === 'natural_object') {
+      return requestMoveToNaturalObject(
+        s,
+        villagerId,
+        job.target.objectId,
+        catalogs,
+        prio,
+        navConfig,
+        traitCatalog,
+        cache,
+      )
+    }
+    return requestMoveToTile(
+      s,
+      villagerId,
+      job.target.tile,
+      catalogs,
+      prio,
+      navConfig,
+      traitCatalog,
+      cache,
+    )
   }
-  const targetBuildingId = job.target.buildingId
-  const moveAttempt = requestMoveToBuilding(
-    state,
-    villagerId,
-    targetBuildingId,
-    catalogs,
-    job.priority === 'DISABLED' ? 'NORMAL' : job.priority,
-    navConfig,
-    traitCatalog,
-    explicitOffsets,
-    cache,
-  )
+
+  const targetBuildingId =
+    job.target.kind === 'construction_site' || job.target.kind === 'building'
+      ? job.target.buildingId
+      : null
+
+  const moveAttempt = requestMoveForTarget(state)
   if (!moveAttempt.result.ok) {
     return {
       ok: false,
@@ -435,17 +462,7 @@ export function assignVillagerToJob(
     }
   }
 
-  const moveExec = requestMoveToBuilding(
-    workingState,
-    villagerId,
-    targetBuildingId,
-    catalogs,
-    job.priority === 'DISABLED' ? 'NORMAL' : job.priority,
-    navConfig,
-    traitCatalog,
-    explicitOffsets,
-    cache,
-  )
+  const moveExec = requestMoveForTarget(workingState)
   if (!moveExec.result.ok) {
     return {
       ok: false,
@@ -501,7 +518,9 @@ export function assignVillagerToJob(
   }
 
   const curVillager = workingState.villagers[villagerId]
-  const targetBuilding = workingState.buildings[targetBuildingId]
+  const targetBuilding = targetBuildingId
+    ? workingState.buildings[targetBuildingId]
+    : null
   let facing = curVillager.movement.facing
   if (arrivedNow && targetBuilding) {
     facing = resolveFacingDirection(
@@ -511,13 +530,19 @@ export function assignVillagerToJob(
     )
   }
 
+  const nextVillagerState = arrivedNow
+    ? job.category === 'gathering'
+      ? 'GATHERING'
+      : 'BUILDING'
+    : 'MOVING'
+
   const updatedVillager: VillagerInstance = {
     ...curVillager,
     currentJobId: jobId,
     currentTaskId: openTask.id,
     currentAssignmentId: assignmentId,
     workplaceBuildingId: targetBuildingId,
-    state: arrivedNow ? 'BUILDING' : 'MOVING',
+    state: nextVillagerState,
     facing: facingToVillagerFacing(facing),
     movement: {
       ...curVillager.movement,

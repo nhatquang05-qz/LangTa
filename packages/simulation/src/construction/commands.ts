@@ -11,6 +11,7 @@ import type {
   VillageState,
   WorldState,
 } from '@langta/shared'
+import { depositToVillageStorage } from '../inventory/queries.ts'
 import { releaseJobWorkers } from '../jobs/commands.ts'
 import { getJobByConstructionSiteId } from '../jobs/registry.ts'
 import {
@@ -343,10 +344,12 @@ export function cancelConstruction(
   }
 
   const { refunded, consumed } = calculateCancellationRefund(site, config)
-  const nextResources = { ...state.resources }
+  let refundedState = state
   for (const [resourceId, amount] of Object.entries(refunded)) {
-    nextResources[resourceId] = (nextResources[resourceId] ?? 0) + amount
+    const dep = depositToVillageStorage(refundedState, resourceId, amount)
+    refundedState = dep.state
   }
+  const nextResources = refundedState.resources
 
   const building = state.buildings[site.buildingId]
   const nextBuildings = { ...state.buildings }
@@ -406,6 +409,8 @@ export function cancelConstruction(
     buildings: nextBuildings,
     occupancy: nextOccupancy,
     navigation: nextNavigation,
+    inventories: refundedState.inventories,
+    ledger: refundedState.ledger,
     resources: nextResources,
     constructionSites: { ...state.constructionSites, [siteId]: nextSite },
   }

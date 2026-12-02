@@ -1,13 +1,18 @@
-import { constructionConfig, startingScenario } from '@langta/game-data'
+import { constructionConfig } from '@langta/game-data'
+import type { GameCalendar } from '@langta/shared'
 import { useGameView } from '../game/bridge'
 
-function formatGameClock(tick: number): string {
-  const totalMinutes = startingScenario.startMinute + tick
-  const day = startingScenario.startDay + Math.floor(totalMinutes / 1440)
-  const minuteOfDay = totalMinutes % 1440
-  const hh = String(Math.floor(minuteOfDay / 60)).padStart(2, '0')
-  const mm = String(minuteOfDay % 60).padStart(2, '0')
-  return `Ngày ${day} · ${hh}:${mm}`
+const PHASE_LABELS: Record<GameCalendar['dayPhase'], string> = {
+  dawn: 'Sáng sớm',
+  day: 'Ban ngày',
+  dusk: 'Chiều tà',
+  night: 'Đêm',
+}
+
+function formatGameClock(cal: GameCalendar): string {
+  const hh = String(cal.hour).padStart(2, '0')
+  const mm = String(cal.minute).padStart(2, '0')
+  return `Ngày ${cal.day}/${cal.month} N${cal.year} · ${hh}:${mm} (${PHASE_LABELS[cal.dayPhase]})`
 }
 
 export function TimeControls() {
@@ -21,7 +26,7 @@ export function TimeControls() {
   return (
     <div className="time-controls" aria-label="Điều khiển thời gian">
       <span className="time-readout" data-testid="game-clock">
-        {formatGameClock(village.clock.tick)} ·{' '}
+        {formatGameClock(village.calendar)} ·{' '}
         <strong>{paused ? 'Tạm dừng' : `${village.gameSpeed}×`}</strong>
       </span>
       <div className="switches">

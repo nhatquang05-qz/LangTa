@@ -81,6 +81,12 @@ export type JobTarget =
       objectId: string
       tile: TilePosition
     }
+  | {
+      kind: 'deposit'
+      depositId: string
+      resourceId: string
+      tile: TilePosition
+    }
 
 export interface JobRequirement {
   readonly preferredOccupations: readonly string[]
