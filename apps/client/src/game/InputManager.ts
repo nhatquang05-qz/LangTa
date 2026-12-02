@@ -10,7 +10,12 @@ import {
 export interface InputCallbacks {
   onHoverScreen: (point: ScreenPosition | null) => void
   onSelectScreen: (point: ScreenPosition) => void
-  onClearSelection: () => void
+  onPlaceScreen: (point: ScreenPosition) => void
+  onDemolishScreen: (point: ScreenPosition) => void
+  onCancelAction: () => void
+  onToggleBuildMenu: () => void
+  onRotatePreview: () => void
+  onToggleDemolish: () => void
   onDragDelta: (dx: number, dy: number) => void
   onWheelZoom: (deltaY: number, point: ScreenPosition) => void
   onBlur: () => void
@@ -85,7 +90,6 @@ export class InputManager {
   setMode(next: InputMode): InputMode {
     const result = transitionInputMode(this.mode, next)
     this.mode = result.mode
-    if (result.clearSelection) this.callbacks.onClearSelection()
     return this.mode
   }
 
@@ -143,8 +147,22 @@ export class InputManager {
     )
       return
     if (event.code === 'Escape') {
-      this.callbacks.onClearSelection()
+      this.callbacks.onCancelAction()
       return
+    }
+    if (!event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (event.code === 'KeyB') {
+        this.callbacks.onToggleBuildMenu()
+        return
+      }
+      if (event.code === 'KeyR' && this.mode === 'build') {
+        this.callbacks.onRotatePreview()
+        return
+      }
+      if (event.code === 'KeyX') {
+        this.callbacks.onToggleDemolish()
+        return
+      }
     }
     if (MOVEMENT_KEYS.has(event.code)) {
       if (event.code.startsWith('Arrow')) event.preventDefault()
@@ -163,7 +181,6 @@ export class InputManager {
   }
 
   private handleMouseDown = (event: MouseEvent) => {
-    // Prevent browser auto-scroll icon on middle-click inside canvas.
     if (event.button === 1) event.preventDefault()
   }
 
@@ -200,7 +217,7 @@ export class InputManager {
       return
     }
     if (pointer.rightButtonDown()) {
-      this.callbacks.onClearSelection()
+      this.callbacks.onCancelAction()
       return
     }
     if (pointer.leftButtonDown()) {
@@ -254,7 +271,12 @@ export class InputManager {
       const wasDrag = this.leftDragged
       this.leftDownStart = null
       this.leftDragged = false
-      if (!wasDrag && (this.mode === 'default' || this.mode === 'inspect')) {
+      if (wasDrag) return
+      if (this.mode === 'build') {
+        this.callbacks.onPlaceScreen(point)
+      } else if (this.mode === 'demolish') {
+        this.callbacks.onDemolishScreen(point)
+      } else if (this.mode === 'default' || this.mode === 'inspect') {
         this.callbacks.onSelectScreen(point)
       }
     }

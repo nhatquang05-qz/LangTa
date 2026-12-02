@@ -19,7 +19,8 @@ export function CameraControls() {
   const setInputMode = useGameView((s) => s.setInputMode)
 
   const disabled = !ready || !cameraActions
-  const coord = hoveredTile ?? selection?.tile ?? null
+  const coord =
+    hoveredTile ?? (selection?.kind === 'tile' ? selection.tile : null)
 
   return (
     <section aria-label="Điều khiển camera">
@@ -97,7 +98,7 @@ export function CameraControls() {
         <label htmlFor="input-mode">Chế độ tương tác</label>
         <select
           id="input-mode"
-          value={inputMode}
+          value={inputMode === 'inspect' ? 'inspect' : 'default'}
           onChange={(e) =>
             setInputMode(e.target.value as 'default' | 'inspect')
           }

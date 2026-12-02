@@ -1,0 +1,357 @@
+import type Phaser from 'phaser'
+import { registry } from '@langta/game-data'
+import type {
+  BuildingDefinition,
+  BuildingInstance,
+  BuildingInstanceId,
+  BuildingRotation,
+  TilePosition,
+} from '@langta/shared'
+import { rotateFootprint } from '@langta/simulation'
+
+function drawEntranceNotch(
+  g: Phaser.GameObjects.Graphics,
+  px: number,
+  py: number,
+  pw: number,
+  ph: number,
+  rotation: BuildingRotation,
+  color: number,
+) {
+  g.fillStyle(color, 1)
+  const notch = Math.max(4, Math.min(pw, ph) * 0.22)
+  const thick = 4
+  if (rotation === 0) {
+    g.fillRect(px + (pw - notch) / 2, py + ph - thick - 2, notch, thick)
+  } else if (rotation === 90) {
+    g.fillRect(px + 2, py + (ph - notch) / 2, thick, notch)
+  } else if (rotation === 180) {
+    g.fillRect(px + (pw - notch) / 2, py + 2, notch, thick)
+  } else {
+    g.fillRect(px + pw - thick - 2, py + (ph - notch) / 2, thick, notch)
+  }
+}
+
+function drawBuildingVisual(
+  g: Phaser.GameObjects.Graphics,
+  building: BuildingInstance,
+  def: BuildingDefinition,
+  tileSizePx: number,
+) {
+  const fp = rotateFootprint(def.footprint, building.rotation)
+  const x = building.x * tileSizePx
+  const y = building.y * tileSizePx
+  const w = fp.width * tileSizePx
+  const h = fp.height * tileSizePx
+  const pad = 3
+
+  // Ground shadow
+  g.fillStyle(0x223225, 0.25)
+  g.fillRect(x + pad + 2, y + pad + 3, w - pad * 2, h - pad * 2)
+
+  if (def.id === 'well') {
+    const cx = x + w / 2
+    const cy = y + h / 2
+    const r = Math.min(w, h) * 0.34
+    g.fillStyle(0x8b9286, 1).fillCircle(cx, cy, r)
+    g.fillStyle(0x4f9090, 1).fillCircle(cx, cy, r * 0.65)
+    g.lineStyle(2, 0x6b583d, 1)
+    g.lineBetween(cx - r, cy - 2, cx + r, cy - 2)
+    return
+  }
+
+  if (def.id === 'fish_pond') {
+    g.fillStyle(0x8e7952, 1).fillRect(
+      x + pad,
+      y + pad,
+      w - pad * 2,
+      h - pad * 2,
+    )
+    g.fillStyle(0x5da09a, 1).fillRect(
+      x + pad + 3,
+      y + pad + 3,
+      w - pad * 2 - 6,
+      h - pad * 2 - 6,
+    )
+    return
+  }
+
+  if (def.category === 'agriculture') {
+    const baseColor = def.id === 'rice_field' ? 0x6f9e48 : 0x5c8b47
+    const stripeColor = def.id === 'rice_field' ? 0x99bd5f : 0x7ea859
+    g.fillStyle(0x6e7b49, 1).fillRect(x + 2, y + 2, w - 4, h - 4)
+    g.fillStyle(baseColor, 1).fillRect(x + 4, y + 4, w - 8, h - 8)
+    g.fillStyle(stripeColor, 1)
+    for (let row = y + 8; row < y + h - 6; row += 8) {
+      g.fillRect(x + 7, row, w - 14, 3)
+    }
+    drawEntranceNotch(
+      g,
+      x + 2,
+      y + 2,
+      w - 4,
+      h - 4,
+      building.rotation,
+      0xd8c98a,
+    )
+    return
+  }
+
+  if (def.id === 'banyan_tree') {
+    const cx = x + w / 2
+    const cy = y + h / 2
+    g.fillStyle(0x6e5638, 1).fillRect(cx - 4, cy, 8, h * 0.35)
+    g.fillStyle(0x3f6e44, 1).fillCircle(cx, cy - 2, Math.min(w, h) * 0.36)
+    g.fillStyle(0x5b8f50, 1).fillCircle(cx - 4, cy - 6, Math.min(w, h) * 0.24)
+    return
+  }
+
+  if (def.category === 'housing') {
+    const roof = def.id === 'straw_house' ? 0xc29356 : 0xa95a42
+    const ridge = def.id === 'straw_house' ? 0xdfc085 : 0xd07c59
+    g.fillStyle(0xdec99d, 1).fillRect(
+      x + pad,
+      y + pad,
+      w - pad * 2,
+      h - pad * 2,
+    )
+    g.fillStyle(roof, 1).fillRect(x + 2, y + 2, w - 4, h * 0.62)
+    g.fillStyle(ridge, 1).fillRect(x + 6, y + 7, w - 12, 4)
+    drawEntranceNotch(
+      g,
+      x + pad,
+      y + pad,
+      w - pad * 2,
+      h - pad * 2,
+      building.rotation,
+      0x5c4733,
+    )
+    return
+  }
+
+  if (def.category === 'logistics') {
+    g.fillStyle(0x8e724e, 1).fillRect(
+      x + pad,
+      y + pad,
+      w - pad * 2,
+      h - pad * 2,
+    )
+    g.fillStyle(0x6f573b, 1).fillRect(x + 2, y + 2, w - 4, h * 0.55)
+    g.fillStyle(0xc5a87a, 1).fillRect(x + 6, y + 6, w - 12, 3)
+    drawEntranceNotch(
+      g,
+      x + pad,
+      y + pad,
+      w - pad * 2,
+      h - pad * 2,
+      building.rotation,
+      0x433524,
+    )
+    return
+  }
+
+  if (def.category === 'production' || def.category === 'extraction') {
+    g.fillStyle(0xb99a74, 1).fillRect(
+      x + pad,
+      y + pad,
+      w - pad * 2,
+      h - pad * 2,
+    )
+    g.fillStyle(0x7d4c3b, 1).fillRect(x + 2, y + 2, w - 4, h * 0.58)
+    // Chimney / workshop stack
+    g.fillStyle(0x564d47, 1).fillRect(x + w - 14, y + 4, 7, 12)
+    g.fillStyle(0xd8d6ce, 0.7).fillCircle(x + w - 10, y + 2, 4)
+    drawEntranceNotch(
+      g,
+      x + pad,
+      y + pad,
+      w - pad * 2,
+      h - pad * 2,
+      building.rotation,
+      0x3f3229,
+    )
+    return
+  }
+
+  // Services / Culture / Technology fallback
+  const roofColor =
+    def.category === 'culture'
+      ? 0x9c4636
+      : def.category === 'services'
+        ? 0x8b6c46
+        : 0x55737d
+  g.fillStyle(0xe1cfa6, 1).fillRect(x + pad, y + pad, w - pad * 2, h - pad * 2)
+  g.fillStyle(roofColor, 1).fillRect(x + 2, y + 2, w - 4, h * 0.58)
+  drawEntranceNotch(
+    g,
+    x + pad,
+    y + pad,
+    w - pad * 2,
+    h - pad * 2,
+    building.rotation,
+    0x4f3e2d,
+  )
+}
+
+export class BuildingRenderer {
+  private readonly scene: Phaser.Scene
+  private readonly visuals = new Map<
+    BuildingInstanceId,
+    { g: Phaser.GameObjects.Graphics; signature: string }
+  >()
+  private readonly highlightGraphics: Phaser.GameObjects.Graphics
+  private readonly previewGraphics: Phaser.GameObjects.Graphics
+
+  constructor(scene: Phaser.Scene) {
+    this.scene = scene
+    this.highlightGraphics = scene.add.graphics().setDepth(12)
+    this.previewGraphics = scene.add.graphics().setDepth(15)
+  }
+
+  syncBuildings(
+    buildings: Record<BuildingInstanceId, BuildingInstance>,
+    tileSizePx: number,
+  ) {
+    const activeIds = new Set(Object.keys(buildings))
+    for (const [id, entry] of this.visuals.entries()) {
+      if (!activeIds.has(id)) {
+        entry.g.destroy()
+        this.visuals.delete(id)
+      }
+    }
+
+    for (const building of Object.values(buildings)) {
+      const def = registry.buildings.get(building.definitionId)
+      if (!def) continue
+      const signature = `${building.definitionId}:${building.x}:${building.y}:${building.rotation}:${building.status}:${tileSizePx}`
+      const existing = this.visuals.get(building.id)
+      if (existing && existing.signature === signature) continue
+
+      const g = existing ? existing.g : this.scene.add.graphics()
+      g.clear()
+      const fp = rotateFootprint(def.footprint, building.rotation)
+      g.setDepth(2 + (building.y + fp.height) * 0.01)
+      drawBuildingVisual(g, building, def, tileSizePx)
+      this.visuals.set(building.id, { g, signature })
+    }
+  }
+
+  drawHighlights(
+    tileSizePx: number,
+    selected: BuildingInstance | null,
+    hovered: BuildingInstance | null,
+    demolishMode: boolean,
+    demolishTarget: BuildingInstance | null,
+  ) {
+    this.highlightGraphics.clear()
+
+    const drawOutline = (
+      b: BuildingInstance,
+      strokeColor: number,
+      fillColor: number,
+      fillAlpha: number,
+      lineWidth: number,
+    ) => {
+      const def = registry.buildings.get(b.definitionId)
+      if (!def) return
+      const fp = rotateFootprint(def.footprint, b.rotation)
+      const x = b.x * tileSizePx
+      const y = b.y * tileSizePx
+      const w = fp.width * tileSizePx
+      const h = fp.height * tileSizePx
+      if (fillAlpha > 0) {
+        this.highlightGraphics
+          .fillStyle(fillColor, fillAlpha)
+          .fillRect(x, y, w, h)
+      }
+      this.highlightGraphics
+        .lineStyle(lineWidth, strokeColor, 1)
+        .strokeRect(x + 1, y + 1, w - 2, h - 2)
+    }
+
+    if (
+      hovered &&
+      hovered.id !== selected?.id &&
+      hovered.id !== demolishTarget?.id
+    ) {
+      drawOutline(
+        hovered,
+        demolishMode ? 0xe64a4a : 0xfff8d1,
+        demolishMode ? 0xe64a4a : 0xfff8d1,
+        demolishMode ? 0.25 : 0.14,
+        2,
+      )
+    }
+    if (selected && selected.id !== demolishTarget?.id) {
+      drawOutline(selected, 0xffe47a, 0xffe47a, 0.12, 2.5)
+    }
+    if (demolishTarget) {
+      drawOutline(demolishTarget, 0xff4d4d, 0xff4d4d, 0.32, 3)
+    }
+  }
+
+  drawPreview(
+    tileSizePx: number,
+    anchor: TilePosition | null,
+    definitionId: string | null,
+    rotation: BuildingRotation,
+    valid: boolean,
+  ) {
+    this.previewGraphics.clear()
+    if (!anchor || !definitionId) return
+    const def = registry.buildings.get(definitionId)
+    if (!def) return
+    const fp = rotateFootprint(def.footprint, rotation)
+    const x = anchor.x * tileSizePx
+    const y = anchor.y * tileSizePx
+    const w = fp.width * tileSizePx
+    const h = fp.height * tileSizePx
+    const fill = valid ? 0x3fb950 : 0xe5484d
+    const stroke = valid ? 0x8ef09a : 0xff8a8e
+
+    this.previewGraphics.fillStyle(fill, 0.34).fillRect(x, y, w, h)
+    this.previewGraphics
+      .lineStyle(2, stroke, 0.95)
+      .strokeRect(x + 1, y + 1, w - 2, h - 2)
+
+    // Internal footprint grid lines
+    this.previewGraphics.lineStyle(1, stroke, 0.45)
+    for (let dx = 1; dx < fp.width; dx++) {
+      this.previewGraphics.lineBetween(
+        x + dx * tileSizePx,
+        y,
+        x + dx * tileSizePx,
+        y + h,
+      )
+    }
+    for (let dy = 1; dy < fp.height; dy++) {
+      this.previewGraphics.lineBetween(
+        x,
+        y + dy * tileSizePx,
+        x + w,
+        y + dy * tileSizePx,
+      )
+    }
+
+    drawEntranceNotch(
+      this.previewGraphics,
+      x + 2,
+      y + 2,
+      w - 4,
+      h - 4,
+      rotation,
+      stroke,
+    )
+  }
+
+  clearPreview() {
+    this.previewGraphics.clear()
+  }
+
+  destroy() {
+    for (const entry of this.visuals.values()) entry.g.destroy()
+    this.visuals.clear()
+    this.highlightGraphics.destroy()
+    this.previewGraphics.destroy()
+  }
+}

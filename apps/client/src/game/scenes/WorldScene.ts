@@ -1,13 +1,19 @@
 import Phaser from 'phaser'
+import { catalogs } from '@langta/game-data'
 import type {
   CameraViewportRect,
   ScreenPosition,
   TilePosition,
   WorldState,
 } from '@langta/shared'
+import {
+  getBuildingAtTile,
+  validateBuildingPlacement,
+} from '@langta/simulation'
 import { DEFAULT_CAMERA_CONFIG } from '../cameraConfig.ts'
 import { CameraController } from '../CameraController.ts'
 import { InputManager } from '../InputManager.ts'
+import { BuildingRenderer } from '../BuildingRenderer.ts'
 import {
   isWithinTileBounds,
   tileBounds,
@@ -47,6 +53,7 @@ export class WorldScene extends Phaser.Scene {
   private textureSize = { width: 0, height: 0 }
   private lastReportedZoom = -1
   private lastReportedViewport: CameraViewportRect | null = null
+  private lastWorldRef: WorldState | null = null
 
   constructor() {
     super('world')
@@ -57,9 +64,11 @@ export class WorldScene extends Phaser.Scene {
     this.textureSize = { width: 0, height: 0 }
     this.lastReportedZoom = -1
     this.lastReportedViewport = null
+    this.lastWorldRef = null
 
     this.hoverGraphics = this.add.graphics().setDepth(10)
     this.selectionGraphics = this.add.graphics().setDepth(11)
+    const renderer = new BuildingRenderer(this)
 
     const initialState = useGameView.getState()
     const controller = new CameraController(this.cameras.main, {
@@ -91,10 +100,44 @@ export class WorldScene extends Phaser.Scene {
       onHoverScreen: updateHoverFromScreen,
       onSelectScreen: (point) => {
         const tile = resolveTileAtScreen(point)
-        if (tile) useGameView.getState().selectTile(tile)
+        if (!tile) return
+        const state = useGameView.getState()
+        const building = state.village
+          ? getBuildingAtTile(state.village, tile.x, tile.y)
+          : undefined
+        if (building) {
+          state.selectBuilding(building.id)
+        } else {
+          state.selectTile(tile)
+        }
       },
-      onClearSelection: () => {
-        useGameView.getState().clearSelection()
+      onPlaceScreen: (point) => {
+        const tile = resolveTileAtScreen(point)
+        if (!tile) return
+        useGameView.getState().placeActiveBuilding(tile.x, tile.y)
+      },
+      onDemolishScreen: (point) => {
+        const tile = resolveTileAtScreen(point)
+        if (!tile) return
+        const state = useGameView.getState()
+        const building = state.village
+          ? getBuildingAtTile(state.village, tile.x, tile.y)
+          : undefined
+        if (building) {
+          state.requestDemolish(building.id)
+        }
+      },
+      onCancelAction: () => {
+        useGameView.getState().cancelAction()
+      },
+      onToggleBuildMenu: () => {
+        useGameView.getState().toggleBuildMenu()
+      },
+      onRotatePreview: () => {
+        useGameView.getState().rotatePreview()
+      },
+      onToggleDemolish: () => {
+        useGameView.getState().toggleDemolishMode()
       },
       onDragDelta: (dx, dy) => {
         controller.panByScreenDelta(dx, dy)
@@ -111,7 +154,7 @@ export class WorldScene extends Phaser.Scene {
     input.setMode(initialState.inputMode)
     this.inputManager = input
 
-    const drawWorld = (s: ReturnType<typeof useGameView.getState>) => {
+    const drawTerrain = (s: ReturnType<typeof useGameView.getState>) => {
       if (!s.world) return
       const size = worldPixelSize(s.world)
       const needsNewTexture =
@@ -152,13 +195,19 @@ export class WorldScene extends Phaser.Scene {
       texture.refresh()
     }
 
-    const drawHover = (world: WorldState | null, tile: TilePosition | null) => {
+    const drawTileHover = (s: ReturnType<typeof useGameView.getState>) => {
       const g = this.hoverGraphics
       if (!g) return
       g.clear()
-      if (!world || !tile || !isWithinTileBounds(tile, world)) return
-      const bounds = tileBounds(tile, world.tileSizePx)
-      g.fillStyle(0xfff8d1, 0.18).fillRect(
+      if (
+        !s.world ||
+        !s.hoveredTile ||
+        s.inputMode === 'build' ||
+        !isWithinTileBounds(s.hoveredTile, s.world)
+      )
+        return
+      const bounds = tileBounds(s.hoveredTile, s.world.tileSizePx)
+      g.fillStyle(0xfff8d1, 0.16).fillRect(
         bounds.x,
         bounds.y,
         bounds.width,
@@ -172,15 +221,17 @@ export class WorldScene extends Phaser.Scene {
       )
     }
 
-    const drawSelection = (
-      world: WorldState | null,
-      tile: TilePosition | null,
-    ) => {
+    const drawTileSelection = (s: ReturnType<typeof useGameView.getState>) => {
       const g = this.selectionGraphics
       if (!g) return
       g.clear()
-      if (!world || !tile || !isWithinTileBounds(tile, world)) return
-      const bounds = tileBounds(tile, world.tileSizePx)
+      if (
+        !s.world ||
+        s.selection?.kind !== 'tile' ||
+        !isWithinTileBounds(s.selection.tile, s.world)
+      )
+        return
+      const bounds = tileBounds(s.selection.tile, s.world.tileSizePx)
       g.lineStyle(2.5, 0xffe47a, 1).strokeRect(
         bounds.x + 1.25,
         bounds.y + 1.25,
@@ -189,13 +240,70 @@ export class WorldScene extends Phaser.Scene {
       )
     }
 
-    if (initialState.world) {
-      drawWorld(initialState)
+    const drawBuildingOverlays = (
+      s: ReturnType<typeof useGameView.getState>,
+    ) => {
+      if (!s.village) {
+        renderer.clearPreview()
+        return
+      }
+      const tileSizePx = s.village.world.tileSizePx
+      const selectedBuilding =
+        s.selection?.kind === 'building'
+          ? (s.village.buildings[s.selection.instanceId] ?? null)
+          : null
+      const hoveredBuilding = s.hoveredTile
+        ? (getBuildingAtTile(s.village, s.hoveredTile.x, s.hoveredTile.y) ??
+          null)
+        : null
+      const demolishTarget = s.demolishConfirmId
+        ? (s.village.buildings[s.demolishConfirmId] ?? null)
+        : null
+
+      renderer.drawHighlights(
+        tileSizePx,
+        selectedBuilding,
+        s.inputMode === 'build' ? null : hoveredBuilding,
+        s.inputMode === 'demolish',
+        demolishTarget,
+      )
+
+      if (s.inputMode === 'build' && s.activeBuildId && s.hoveredTile) {
+        const errors = validateBuildingPlacement(
+          s.village,
+          {
+            definitionId: s.activeBuildId,
+            x: s.hoveredTile.x,
+            y: s.hoveredTile.y,
+            rotation: s.previewRotation,
+          },
+          catalogs,
+        )
+        renderer.drawPreview(
+          tileSizePx,
+          s.hoveredTile,
+          s.activeBuildId,
+          s.previewRotation,
+          errors.length === 0,
+        )
+      } else {
+        renderer.clearPreview()
+      }
+    }
+
+    if (initialState.world && initialState.village) {
+      this.lastWorldRef = initialState.world
+      drawTerrain(initialState)
+      renderer.syncBuildings(
+        initialState.village.buildings,
+        initialState.world.tileSizePx,
+      )
       controller.setWorld(initialState.world, true)
       this.syncCameraSnapshot(true)
     }
-    drawHover(initialState.world, initialState.hoveredTile)
-    drawSelection(initialState.world, initialState.selection?.tile ?? null)
+    drawTileHover(initialState)
+    drawTileSelection(initialState)
+    drawBuildingOverlays(initialState)
 
     useGameView.getState().registerCameraActions({
       zoomIn: () => controller.zoomIn(),
@@ -213,8 +321,18 @@ export class WorldScene extends Phaser.Scene {
     this.scale.on(Phaser.Scale.Events.RESIZE, onScaleResize)
 
     const unsubscribe = useGameView.subscribe((s, prev) => {
-      if (s.world !== prev.world && s.world) {
-        drawWorld(s)
+      const worldSeedOrSizeChanged =
+        s.world &&
+        (!this.lastWorldRef ||
+          s.world.seed !== this.lastWorldRef.seed ||
+          s.world.width !== this.lastWorldRef.width ||
+          s.world.height !== this.lastWorldRef.height ||
+          s.world.attempt !== this.lastWorldRef.attempt ||
+          s.world.spawn !== this.lastWorldRef.spawn)
+
+      if (worldSeedOrSizeChanged && s.world) {
+        this.lastWorldRef = s.world
+        drawTerrain(s)
         controller.setWorld(s.world, true)
         this.syncCameraSnapshot(true)
       } else if (
@@ -222,14 +340,41 @@ export class WorldScene extends Phaser.Scene {
         s.spawnVisible !== prev.spawnVisible ||
         s.objectsVisible !== prev.objectsVisible
       ) {
-        drawWorld(s)
+        drawTerrain(s)
       }
-      if (s.hoveredTile !== prev.hoveredTile || s.world !== prev.world) {
-        drawHover(s.world, s.hoveredTile)
+
+      if (
+        s.village &&
+        (s.village.buildings !== prev.village?.buildings ||
+          worldSeedOrSizeChanged)
+      ) {
+        renderer.syncBuildings(s.village.buildings, s.village.world.tileSizePx)
       }
+
+      if (
+        s.hoveredTile !== prev.hoveredTile ||
+        s.inputMode !== prev.inputMode ||
+        s.world !== prev.world
+      ) {
+        drawTileHover(s)
+      }
+
       if (s.selection !== prev.selection || s.world !== prev.world) {
-        drawSelection(s.world, s.selection?.tile ?? null)
+        drawTileSelection(s)
       }
+
+      if (
+        s.hoveredTile !== prev.hoveredTile ||
+        s.selection !== prev.selection ||
+        s.inputMode !== prev.inputMode ||
+        s.activeBuildId !== prev.activeBuildId ||
+        s.previewRotation !== prev.previewRotation ||
+        s.demolishConfirmId !== prev.demolishConfirmId ||
+        s.village !== prev.village
+      ) {
+        drawBuildingOverlays(s)
+      }
+
       if (s.cameraSpeed !== prev.cameraSpeed) {
         controller.setMoveSpeed(s.cameraSpeed)
       }
@@ -248,6 +393,7 @@ export class WorldScene extends Phaser.Scene {
       unsubscribe()
       input.destroy()
       controller.destroy()
+      renderer.destroy()
       this.inputManager = null
       this.cameraController = null
       this.mapImage = null

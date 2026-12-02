@@ -1,0 +1,170 @@
+import type { Entity, GameClock } from './index.ts'
+import type { TilePosition, WorldState } from './world.ts'
+
+export type BuildingId = string
+export type BuildingInstanceId = string
+export type BuildingPosition = TilePosition
+export type BuildingRotation = 0 | 90 | 180 | 270
+
+export interface BuildingFootprint {
+  width: number
+  height: number
+}
+
+export type BuildingCategory =
+  | 'housing'
+  | 'services'
+  | 'agriculture'
+  | 'extraction'
+  | 'production'
+  | 'logistics'
+  | 'culture'
+  | 'technology'
+
+export type BuildingStatus =
+  'planned' | 'under_construction' | 'completed' | 'disabled' | 'demolished'
+
+export interface BuildingInstance extends Entity {
+  kind: 'building'
+  id: BuildingInstanceId
+  definitionId: BuildingId
+  x: number
+  y: number
+  rotation: BuildingRotation
+  level: number
+  occupiedTiles: TilePosition[]
+  status: BuildingStatus
+  constructionProgress: number
+  createdAtTick: number
+  isStarting?: boolean
+}
+
+export type BuildingOccupancy = Record<string, BuildingInstanceId>
+export type ResourceBalances = Record<string, number>
+
+export interface VillageState {
+  clock: GameClock
+  villageLevel: number
+  unlockedTechnologies: string[]
+  population: number
+  world: WorldState
+  buildings: Record<BuildingInstanceId, BuildingInstance>
+  occupancy: BuildingOccupancy
+  resources: ResourceBalances
+  nextBuildingSeq: number
+  housingCapacity: number
+  storageCapacity: number
+}
+
+export type PlacementErrorCode =
+  | 'UNKNOWN_BUILDING'
+  | 'UNSUPPORTED_BUILDING'
+  | 'OUT_OF_BOUNDS'
+  | 'OCCUPIED_TILE'
+  | 'INVALID_TERRAIN'
+  | 'BLOCKED_BY_NATURAL_OBJECT'
+  | 'PROTECTED_RESOURCE'
+  | 'INSUFFICIENT_RESOURCES'
+  | 'BUILDING_LOCKED'
+  | 'TECHNOLOGY_REQUIRED'
+
+export interface PlacementError {
+  code: PlacementErrorCode
+  tile?: TilePosition
+  resourceId?: string
+  required?: number
+  available?: number
+  detail?: string
+}
+
+export interface PlacementRequest {
+  definitionId: BuildingId
+  x: number
+  y: number
+  rotation?: BuildingRotation
+}
+
+export interface BuildingPlacedEvent {
+  type: 'BUILDING_PLACED'
+  buildingId: BuildingInstanceId
+  definitionId: BuildingId
+  x: number
+  y: number
+  rotation: BuildingRotation
+}
+
+export interface BuildingPlacementFailedEvent {
+  type: 'BUILDING_PLACEMENT_FAILED'
+  definitionId: BuildingId
+  x: number
+  y: number
+  errors: PlacementError[]
+}
+
+export interface BuildingDemolishedEvent {
+  type: 'BUILDING_DEMOLISHED'
+  buildingId: BuildingInstanceId
+  definitionId: BuildingId
+  x: number
+  y: number
+}
+
+export interface ResourceBalanceChangedEvent {
+  type: 'RESOURCE_BALANCE_CHANGED'
+  changes: Record<string, number>
+}
+
+export interface HousingCapacityChangedEvent {
+  type: 'HOUSING_CAPACITY_CHANGED'
+  previous: number
+  current: number
+}
+
+export interface StorageCapacityChangedEvent {
+  type: 'STORAGE_CAPACITY_CHANGED'
+  previous: number
+  current: number
+}
+
+export type BuildingDomainEvent =
+  | BuildingPlacedEvent
+  | BuildingPlacementFailedEvent
+  | BuildingDemolishedEvent
+  | ResourceBalanceChangedEvent
+  | HousingCapacityChangedEvent
+  | StorageCapacityChangedEvent
+
+export type PlacementResult =
+  | {
+      ok: true
+      state: VillageState
+      building: BuildingInstance
+      events: BuildingDomainEvent[]
+    }
+  | {
+      ok: false
+      errors: PlacementError[]
+      events: BuildingDomainEvent[]
+    }
+
+export type DemolitionErrorCode =
+  | 'BUILDING_NOT_FOUND'
+  | 'ALREADY_DEMOLISHED'
+  | 'PROTECTED_STARTING_HOUSING'
+  | 'PROTECTED_STARTING_STORAGE'
+
+export interface DemolitionRequest {
+  instanceId: BuildingInstanceId
+}
+
+export type DemolitionResult =
+  | {
+      ok: true
+      state: VillageState
+      demolished: BuildingInstance
+      events: BuildingDomainEvent[]
+    }
+  | {
+      ok: false
+      error: DemolitionErrorCode
+    }

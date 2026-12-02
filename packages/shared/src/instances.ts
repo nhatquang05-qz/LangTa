@@ -1,11 +1,6 @@
 import type { Entity } from './index.ts'
 import type { Skill, VillagerNeeds } from './definitions.ts'
-export interface BuildingInstance extends Entity {
-  kind: 'building'
-  definitionId: string
-  tileX: number
-  tileY: number
-}
+export type { BuildingInstance } from './buildings.ts'
 export interface VillagerInstance extends Entity {
   kind: 'resident'
   definitionId: string

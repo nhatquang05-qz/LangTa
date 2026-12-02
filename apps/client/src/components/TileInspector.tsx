@@ -13,7 +13,7 @@ export function TileInspector() {
   const clearSelection = useGameView((s) => s.clearSelection)
 
   const selectedTile =
-    world && selection
+    world && selection?.kind === 'tile'
       ? tileAt(world, selection.tile.x, selection.tile.y)
       : undefined
   const terrain = selectedTile

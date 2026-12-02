@@ -25,3 +25,9 @@ Một ngày game có 1.440 phút game và dài 24 phút thực ở tốc độ 1
 - Mỗi mốc 6, 11, 21, 31 và 41 tăng thêm 8 ô theo cả chiều rộng và chiều cao. Các mốc sau cấp 5, công nghệ, ngưỡng thăng cấp và mọi con số năng suất cần được kiểm chứng bằng chơi thử khi có runtime.
 
 Validation kiểm tra sự tồn tại của đường cung cấp theo cấp và tier. Kiểm tra định tính này chưa dự báo dòng tiền, tốc độ tiêu hao, năng suất dài hạn hoặc thời gian thực tế để đạt cấp 50.
+
+## Quy ước xây dựng & phá dỡ (Phase 2.1)
+
+- Công trình khởi đầu từ scenario (`2 straw_house`, `1 storehouse`) được tạo sẵn miễn phí, không trừ vào tồn kho ban đầu.
+- Công trình đặt hợp lệ chuyển trực tiếp sang trạng thái `completed` và trừ chi phí xây dựng một lần từ số dư tài nguyên tạm thời (`ResourceBalances`).
+- **Phá dỡ không hoàn trả tài nguyên** trong Phase 2.1. Hệ thống chặn phá nhà ở khi tổng chỗ ở sẽ thấp hơn dân số scenario, và chặn phá kho chứa cuối cùng của làng.

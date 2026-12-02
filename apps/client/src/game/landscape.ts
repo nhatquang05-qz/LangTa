@@ -114,22 +114,6 @@ export function paintLandscape(
       s.width * 12 - 1,
       s.height * 12 - 1,
     )
-    for (const b of s.buildings) {
-      const x = b.x * 12 + 2,
-        y = b.y * 12 + 2,
-        wide = b.width * 12 - 4,
-        high = b.height * 12 - 4
-      rect(
-        g,
-        b.definitionId === 'storehouse' ? '#756751' : '#b07651',
-        x,
-        y,
-        wide,
-        high,
-      )
-      rect(g, '#ead8a1', x + 2, y + 3, wide - 4, 2)
-      rect(g, '#e5ce97', x + wide / 2 - 2, y + high - 6, 4, 6)
-    }
     for (const p of s.villagers) {
       rect(g, '#695d44', p.x * 12 + 4, p.y * 12 + 5, 4, 4)
       rect(g, '#f6dfa2', p.x * 12 + 5, p.y * 12 + 3, 2, 3)

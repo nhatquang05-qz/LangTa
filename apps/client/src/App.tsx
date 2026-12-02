@@ -1,6 +1,12 @@
 import { useState } from 'react'
+import { catalogs, registry } from '@langta/game-data'
+import { validateBuildingPlacement } from '@langta/simulation'
 import { PhaserGame } from './game/PhaserGame'
 import { useGameView, testSizes, defaultSeed, defaultSize } from './game/bridge'
+import { formatPlacementErrors } from './game/placementMessages'
+import { ResourceHud } from './components/ResourceHud'
+import { BuildMenu } from './components/BuildMenu'
+import { BuildingInspector } from './components/BuildingInspector'
 import { CameraControls } from './components/CameraControls'
 import { Minimap } from './components/Minimap'
 import { TileInspector } from './components/TileInspector'
@@ -9,6 +15,7 @@ import './App.css'
 export default function App() {
   const ready = useGameView((s) => s.ready)
   const world = useGameView((s) => s.world)
+  const village = useGameView((s) => s.village)
   const stats = useGameView((s) => s.stats)
   const durationMs = useGameView((s) => s.durationMs)
   const error = useGameView((s) => s.error)
@@ -16,9 +23,24 @@ export default function App() {
   const spawnVisible = useGameView((s) => s.spawnVisible)
   const objectsVisible = useGameView((s) => s.objectsVisible)
   const minimapVisible = useGameView((s) => s.minimapVisible)
+  const buildMenuOpen = useGameView((s) => s.buildMenuOpen)
+  const inputMode = useGameView((s) => s.inputMode)
+  const activeBuildId = useGameView((s) => s.activeBuildId)
+  const previewRotation = useGameView((s) => s.previewRotation)
+  const hoveredTile = useGameView((s) => s.hoveredTile)
+  const selection = useGameView((s) => s.selection)
+  const demolishConfirmId = useGameView((s) => s.demolishConfirmId)
+  const actionFeedback = useGameView((s) => s.actionFeedback)
+
   const toggleGrid = useGameView((s) => s.toggleGrid)
   const toggleSpawn = useGameView((s) => s.toggleSpawn)
   const toggleObjects = useGameView((s) => s.toggleObjects)
+  const toggleBuildMenu = useGameView((s) => s.toggleBuildMenu)
+  const toggleDemolishMode = useGameView((s) => s.toggleDemolishMode)
+  const rotatePreview = useGameView((s) => s.rotatePreview)
+  const cancelAction = useGameView((s) => s.cancelAction)
+  const requestDemolish = useGameView((s) => s.requestDemolish)
+  const confirmDemolish = useGameView((s) => s.confirmDemolish)
   const generate = useGameView((s) => s.generate)
 
   const [seed, setSeed] = useState(defaultSeed)
@@ -27,14 +49,37 @@ export default function App() {
   const percentage = (n: number) =>
     ((n / (stats?.tiles || 1)) * 100).toFixed(1) + '%'
 
+  const livePreviewError =
+    inputMode === 'build' && activeBuildId && hoveredTile && village
+      ? formatPlacementErrors(
+          validateBuildingPlacement(
+            village,
+            {
+              definitionId: activeBuildId,
+              x: hoveredTile.x,
+              y: hoveredTile.y,
+              rotation: previewRotation,
+            },
+            catalogs,
+          ),
+        )
+      : ''
+
+  const demolishTarget =
+    village && demolishConfirmId ? village.buildings[demolishConfirmId] : null
+  const demolishDef = demolishTarget
+    ? registry.buildings.get(demolishTarget.definitionId)
+    : null
+
   return (
     <>
       <header>
         <div className="brand">
           <span aria-hidden="true">❖</span> Làng Ta
         </div>
-        <small>PHASE 1.2</small>
+        <small>PHASE 2.1</small>
       </header>
+      <ResourceHud />
       <main>
         <div className="title-row">
           <h1>Bản đồ làng</h1>
@@ -46,8 +91,89 @@ export default function App() {
         <div className="workspace">
           <section className="map">
             <PhaserGame />
+            {(inputMode === 'build' ||
+              inputMode === 'demolish' ||
+              actionFeedback ||
+              demolishTarget) && (
+              <div className="mode-banner" role="status">
+                {inputMode === 'build' && activeBuildId && (
+                  <div className="mode-row">
+                    <span>
+                      <strong>Chế độ xây:</strong>{' '}
+                      {registry.buildings.get(activeBuildId)?.name} (xoay{' '}
+                      {previewRotation}°)
+                    </span>
+                    <div className="switches">
+                      <button type="button" onClick={rotatePreview}>
+                        Xoay (R)
+                      </button>
+                      <button type="button" onClick={cancelAction}>
+                        Hủy (Esc)
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {inputMode === 'demolish' && (
+                  <div className="mode-row">
+                    <span>
+                      <strong>Chế độ phá dỡ:</strong> Chọn công trình cần phá
+                      trên bản đồ.
+                    </span>
+                    <button type="button" onClick={cancelAction}>
+                      Thoát (Esc)
+                    </button>
+                  </div>
+                )}
+                {demolishTarget && demolishDef && (
+                  <div className="mode-row confirm-inline">
+                    <span>
+                      Phá dỡ <strong>{demolishDef.name}</strong> tại (
+                      {demolishTarget.x}, {demolishTarget.y})? (Không hoàn tài
+                      nguyên)
+                    </span>
+                    <div className="switches">
+                      <button
+                        type="button"
+                        className="danger-btn"
+                        onClick={confirmDemolish}
+                      >
+                        Xác nhận phá
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => requestDemolish(null)}
+                      >
+                        Hủy
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {livePreviewError && (
+                  <p className="mode-error">{livePreviewError}</p>
+                )}
+                {!livePreviewError && actionFeedback && (
+                  <p className="mode-feedback">{actionFeedback}</p>
+                )}
+              </div>
+            )}
             <footer>
-              <span>Lớp bản đồ</span>
+              <div className="switches">
+                <button
+                  type="button"
+                  aria-pressed={buildMenuOpen}
+                  onClick={toggleBuildMenu}
+                >
+                  Xây dựng (B)
+                </button>
+                <button
+                  type="button"
+                  className={inputMode === 'demolish' ? 'danger-active' : ''}
+                  aria-pressed={inputMode === 'demolish'}
+                  onClick={toggleDemolishMode}
+                >
+                  Phá dỡ (X)
+                </button>
+              </div>
               <div className="switches">
                 <button
                   type="button"
@@ -74,9 +200,14 @@ export default function App() {
             </footer>
           </section>
           <aside>
+            <BuildMenu />
+            {selection?.kind === 'building' ? (
+              <BuildingInspector />
+            ) : (
+              <TileInspector />
+            )}
             <CameraControls />
             {minimapVisible && <Minimap />}
-            <TileInspector />
             <section>
               <h2>Tạo thế giới</h2>
               <form
@@ -140,6 +271,8 @@ export default function App() {
                   <dd>{stats.farmable} ô</dd>
                   <dt>Đất xây dựng</dt>
                   <dd>{stats.buildable} ô</dd>
+                  <dt>Công trình đang có</dt>
+                  <dd>{village ? Object.keys(village.buildings).length : 0}</dd>
                   <dt>Vật thể / nguồn tài nguyên</dt>
                   <dd>
                     {stats.objects} / {stats.deposits}

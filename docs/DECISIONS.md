@@ -1,5 +1,11 @@
 # Quyết định kỹ thuật
 
+## Phase 2.1
+
+- **Simulation sở hữu toàn bộ logic công trình và số dư tài nguyên.** `VillageState` là nguồn chân lý duy nhất cho `buildings`, `occupancy` (O(1)), `resources`, `housingCapacity` và `storageCapacity`; React và Phaser chỉ đọc và gửi lệnh.
+- **Công trình đặt hợp lệ chuyển ngay sang `completed` và phá dỡ không hoàn tài nguyên.** `BuildingStatus` (`planned`, `under_construction`) và `constructionProgress` đã sẵn sàng cho Phase 2.2; phá dỡ chặn làm giảm chỗ ở dưới dân số hoặc xóa kho cuối cùng.
+- **Công trình khai thác được phép đặt trên ô deposit tương ứng.** `PROTECTED_RESOURCE` bảo vệ tài nguyên khỏi công trình dân dụng, trong khi `extraction` và `fish_pond` vẫn đặt được trên địa hình deposit/nước cho phép.
+
 ## Phase 1.2
 
 - **Camera là trạng thái hiển thị của client.** Toàn bộ logic pan, zoom, bounds, input và selection đặt trong `apps/client/src/game`; `packages/shared` chỉ giữ kiểu hợp đồng, `packages/simulation` không biết đến camera.

@@ -1,5 +1,12 @@
 # Lịch sử thay đổi
 
+## 2026-12-02 · Phase 2.1
+
+- Thêm mô hình `BuildingInstance`, `VillageState`, `PlacementRequest`/`Result`/`Error`, `DemolitionRequest`/`Result` và domain events trong `packages/shared/src/buildings.ts`.
+- Triển khai Building Registry (occupancy O(1)), tính footprint/xoay 4 hướng, placement validation đa lỗi, placement/demolition commands và nền tảng số dư tài nguyên tạm thời trong `packages/simulation/src/buildings/`.
+- Triển khai `BuildingRenderer`, ghost placement preview xanh/đỏ, phím tắt `B`/`R`/`X`/`Esc` và ưu tiên chọn công trình trong `apps/client/src/game/`.
+- Bổ sung `ResourceHud`, `BuildMenu`, `BuildingInspector`, unit test tại `tests/simulation/buildings.test.mjs` và tài liệu [BUILDING_SYSTEM.md](BUILDING_SYSTEM.md).
+
 ## 2026-12-02 · Phase 1.2
 
 - Thêm hợp đồng tọa độ, camera và selection trong `packages/shared/src/camera.ts`.

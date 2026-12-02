@@ -1,3 +1,4 @@
+import type { BuildingInstanceId } from './buildings.ts'
 import type { TilePosition } from './world.ts'
 
 export interface ScreenPosition {
@@ -46,4 +47,9 @@ export interface TileSelection {
   tile: TilePosition
 }
 
-export type SelectionTarget = TileSelection
+export interface BuildingSelection {
+  kind: 'building'
+  instanceId: BuildingInstanceId
+}
+
+export type SelectionTarget = TileSelection | BuildingSelection

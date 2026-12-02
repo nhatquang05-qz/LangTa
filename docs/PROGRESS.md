@@ -1,5 +1,16 @@
 # Tiến độ · 2026-12-02
 
+## Phase 2.1 · Hoàn thành
+
+TypeScript strict, ESLint, Prettier, build và toàn bộ 37 test Node.js đều đạt (14 `game-data`, 6 `camera-input`, 6 `buildings`, 2 `clock`, 9 `world`). Vite vẫn cảnh báo kích thước chunk client chứa Phaser (~419 kB gzip).
+
+- Bổ sung hợp đồng công trình và domain events trong `packages/shared/src/buildings.ts`; triển khai `footprint.ts`, `resources.ts`, `registry.ts`, `validation.ts` và `commands.ts` hoàn toàn thuần trong `packages/simulation/src/buildings/`.
+- Khởi tạo miễn phí 2 Nhà tranh và 1 Kho vật liệu từ `startingScenario` và `world.spawn.buildings`; kiểm chứng hợp lệ trên 25 seed khác nhau.
+- Triển khai `BuildingRenderer` (hình học placeholder theo nhóm, depth sorting 3/4, ghost preview xanh/đỏ, xoay 90°), cập nhật `InputManager` (`B`, `R`, `X`, `Esc`, ưu tiên chọn công trình) và `WorldScene`.
+- Xây dựng các panel React: `ResourceHud`, `BuildMenu` (10 nhóm, tìm kiếm tiếng Việt, khóa Coming Soon / cấp độ / thiếu tài nguyên), `BuildingInspector` và xác nhận phá dỡ (không hoàn tài nguyên, bảo vệ chỗ ở tối thiểu và kho cuối cùng).
+- Browser smoke tests trên `http://localhost:5173/` đạt 5/5 nhóm (Resource HUD, Build Menu, preview & xoay `R`, đặt nhiều công trình, chặn đặt sai không trừ tài nguyên, Building Inspector, phá dỡ & bảo vệ kho cuối, regenerate world, responsive 375 px và 4 lần StrictMode remount `PASS`).
+- Chi tiết tại [BUILDING_SYSTEM.md](BUILDING_SYSTEM.md).
+
 ## Phase 1.2 · Hoàn thành
 
 TypeScript strict, ESLint, Prettier, build và toàn bộ 31 test Node.js đều đạt (14 `game-data`, 6 `camera-input`, 2 `clock`, 9 `world`). Vite vẫn cảnh báo kích thước chunk client chứa Phaser (~411 kB gzip).

@@ -6,6 +6,8 @@
 | 0.2 (hoàn thành)  | Mô hình tĩnh, 10 danh mục dữ liệu, scenario, registry, validation và unit test           |
 | 1.1 (hoàn thành)  | Sinh bản đồ theo seed, kiểm tra đường tiếp cận tài nguyên, vẽ địa hình và panel kiểm thử |
 | 1.2 (hoàn thành)  | Điều khiển camera, thu phóng hướng con trỏ, hệ tọa độ, chọn ô, Tile Inspector và minimap |
+| 2.1 (hoàn thành)  | Hệ thống đặt, xoay, kiểm tra, phá dỡ công trình, Resource HUD, Build Menu và Inspector   |
+| 2.2 (dự kiến)     | Hệ thống thi công theo thời gian và tiến độ xây dựng                                     |
 | Dài hạn (dự kiến) | Xây dựng, nông nghiệp, làng nghề, chuỗi sản xuất và kinh tế                              |
 
 Phạm vi và thứ tự các phase sau cần được xác nhận trước khi triển khai.
