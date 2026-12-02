@@ -33,3 +33,10 @@ Validation kiểm tra sự tồn tại của đường cung cấp theo cấp và
 - **Thông số thi công tạm thời (`packages/game-data/src/construction.ts`):** `1 công = 1 constructionMinute`, `1 nhân công mô phỏng = 1 công/tick` (tức 1 phút game/tick ở `1×`), tối thiểu `2` và tối đa `4` nhân công mỗi công trường, tổng pool nhân công mô phỏng giới hạn bằng `startingScenario.population` (`5`).
 - **Chính sách hủy công trường (tạm thời):** nguyên liệu đã tiêu hao tính theo `floor(required * completedWork / requiredWork)`; phần còn lại (`reserved - consumed`) được hoàn trả 100% (ví dụ `40` gỗ ở `25%` → tiêu hao `10`, hoàn trả `30`).
 - **Phá dỡ công trình hoàn chỉnh không hoàn trả tài nguyên** trong Phase 2.1–2.2. Hệ thống chặn phá nhà ở khi tổng chỗ ở sẽ thấp hơn dân số scenario, và chặn phá kho chứa cuối cùng của làng.
+
+## Quy ước dân làng (Phase 3.1)
+
+- **Dân số khởi đầu:** 5 thực thể `VillagerInstance` trưởng thành (`18–50` tuổi, cân bằng giới tính, nghề khởi đầu theo cấu hình `startingOccupations`: `farmer`, `builder`, `woodcutter`, `cook`, `farmer`), sinh tất định từ `['villagers', world.version, world.seed]` và gán tuần tự vào 2 Nhà tranh (`3 + 2 = 5`, còn `1` chỗ trống).
+- **Giai đoạn sống:** `child` (0–12), `teenager` (13–17), `adult` (18–59, `canWork = true`), `elder` (60+). `workforcePool` của nhân công thi công tạm thời đồng bộ trực tiếp với số dân trong độ tuổi lao động (`workingAge`, mặc định 5).
+- **Tính cách & kỹ năng:** mỗi dân có `1–3` tính cách từ bảng 14 tính cách (8 tích cực, 6 tiêu cực, tôn trọng xung khắc đối xứng); 12 kỹ năng (`0..10`, khởi đầu cấp 1, `baseExpPerLevel = 50`, `expGrowthFactor = 1.5`, hiệu suất `+8%` mỗi cấp).
+- **Nhu cầu:** 7 chỉ số `0–100` (cao là tốt), ngưỡng `critical ≤ 20`, `low ≤ 40`, `normal ≤ 70`, `high > 70`. Phase 3.1 chưa giảm nhu cầu tự động hay tiêu thụ lương thực/nước theo tick.

@@ -1,5 +1,13 @@
 # Lịch sử thay đổi
 
+## 2026-12-02 · Phase 3.1
+
+- Thêm hợp đồng `VillagerInstance`, `VillagerSkillId`, `VillagerTraitDefinition`, `LifeStageDefinition`, `NeedThresholds`, `VillagerAppearance`, lệnh và 10 villager domain events trong `packages/shared/src/villagers.ts`; bổ sung `villagers`, `nextVillagerSeq` vào `VillageState` và `VillagerSelection` vào `SelectionTarget`.
+- Thêm `villagerDataBundle` (`vietnameseNames`, 4 `lifeStages`, 14 `villagerTraits`, 12 `villagerSkills`, `skillProgressionConfig`, `needThresholds`, `villagerAppearanceCatalog`, `villagerGenerationConfig`) trong `packages/game-data/src/villagers.ts`.
+- Triển khai `rules.ts`, `spawn.ts` (BFS fallback), `generator.ts` (PRNG độc lập `['villagers', world.version, world.seed]`), `registry.ts` và `commands.ts` trong `packages/simulation/src/villagers/`; tích hợp đồng bộ `population`/`workforcePool` và chuyển/gỡ nhà ở khi phá dỡ trong `packages/simulation/src/buildings/commands.ts`.
+- Triển khai `VillagerRenderer`, ưu tiên chọn `Villager > Building > Tile` trong `WorldScene`, cập nhật `ResourceHud` dùng dân số thật, thêm `VillagerInspector` và `VillagerPanel` (Danh sách dân cư & Nghề nghiệp).
+- Bổ sung 6 bộ test dân làng (gồm benchmark 5/50/100/500 dân) tại `tests/simulation/villagers.test.mjs` và tài liệu [VILLAGER_SYSTEM.md](VILLAGER_SYSTEM.md).
+
 ## 2026-12-02 · Phase 2.2
 
 - Thêm hợp đồng `ConstructionSite`, `ConstructionStatus`, `ConstructionPriority`, `ConstructionConfig`, `ConstructionSummary`, `ConstructionTask` và 12 construction domain events trong `packages/shared/src/construction.ts`.

@@ -578,6 +578,113 @@ aside p {
   justify-content: space-between;
   font-variant-numeric: tabular-nums;
 }
+.villager-panel,
+.villager-inspector {
+  display: grid;
+  gap: 10px;
+}
+.villager-portrait {
+  flex-shrink: 0;
+  border: 1px solid #c5c8b3;
+  border-radius: 6px;
+}
+.villager-hero {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.villager-hero-meta {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: #334b39;
+}
+.trait-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.trait-badge {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+.trait-badge.positive {
+  background: #dff0df;
+  color: #21592c;
+}
+.trait-badge.negative {
+  background: #f7e1df;
+  color: #8f2424;
+}
+.inspector-block {
+  border-top: 1px solid #d6d9c5;
+  padding-top: 8px;
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+}
+.needs-grid {
+  display: grid;
+  gap: 5px;
+}
+.need-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 6px;
+}
+.need-row .progress-track {
+  margin-bottom: 0;
+}
+.need-val {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.progress-fill.warn-critical {
+  background: #c93b3b;
+}
+.progress-fill.warn-low {
+  background: #d9822b;
+}
+.progress-fill.warn-normal {
+  background: #5b8e55;
+}
+.progress-fill.warn-good {
+  background: #2f7d44;
+}
+.skills-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 10px;
+}
+.skill-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 11px;
+}
+.skill-exp {
+  color: #6b6859;
+  font-variant-numeric: tabular-nums;
+}
+.villager-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.villager-filters select {
+  font-size: 12px;
+  padding: 5px 6px;
+}
+.villager-list-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.villager-list-head .site-badge {
+  margin-left: auto;
+}
 @media (max-width: 780px) {
   .workspace {
     grid-template-columns: 1fr;

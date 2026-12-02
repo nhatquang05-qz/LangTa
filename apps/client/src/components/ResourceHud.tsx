@@ -1,5 +1,5 @@
-import { registry } from '@langta/game-data'
-import { getResourceBalance } from '@langta/simulation'
+import { lifeStages, registry } from '@langta/game-data'
+import { getPopulationSummary, getResourceBalance } from '@langta/simulation'
 import { useGameView } from '../game/bridge'
 
 const HUD_RESOURCES = [
@@ -14,6 +14,8 @@ const HUD_RESOURCES = [
 export function ResourceHud() {
   const village = useGameView((s) => s.village)
   if (!village) return null
+
+  const pop = getPopulationSummary(village, lifeStages)
 
   return (
     <section className="resource-hud" aria-label="Tài nguyên làng">
@@ -30,16 +32,23 @@ export function ResourceHud() {
         })}
       </div>
       <div className="hud-items hud-village">
-        <div
-          className="hud-chip"
-          title="Dân số khởi đầu theo scenario (chưa có NPC runtime)"
-        >
-          <span>Dân số (scenario)</span>
-          <strong>{village.population}</strong>
+        <div className="hud-chip" data-stat="population">
+          <span>Dân số</span>
+          <strong>
+            {pop.total}/{pop.housingCapacity}
+          </strong>
         </div>
-        <div className="hud-chip" data-stat="housing">
-          <span>Chỗ ở</span>
-          <strong>{village.housingCapacity}</strong>
+        <div className="hud-chip" data-stat="housing-free">
+          <span>Chỗ trống</span>
+          <strong>{pop.availableHousing}</strong>
+        </div>
+        <div className="hud-chip" data-stat="working-age">
+          <span>Lao động</span>
+          <strong>{pop.workingAge}</strong>
+        </div>
+        <div className="hud-chip" data-stat="happiness">
+          <span>Hạnh phúc TB</span>
+          <strong>{pop.averageHappiness}</strong>
         </div>
         <div className="hud-chip" data-stat="storage">
           <span>Kho</span>

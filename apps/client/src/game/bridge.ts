@@ -3,7 +3,9 @@ import {
   catalogs,
   constructionConfig,
   gameConfig,
+  lifeStages,
   startingScenario,
+  villagerDataBundle,
   worldGenerationConfig,
 } from '@langta/game-data'
 import type {
@@ -15,14 +17,17 @@ import type {
   ConstructionSiteId,
   InputMode,
   SelectionTarget,
+  VillagerId,
   VillageState,
   WorldPosition,
 } from '@langta/shared'
 import {
   advanceSimulationTime,
   assignConstructionWorkers,
+  assignVillagerHome,
   autoAssignConstructionWorkforce,
   cancelConstruction,
+  changeVillagerOccupation,
   createVillageState,
   demolishBuilding,
   generateWorld,
@@ -33,6 +38,7 @@ import {
   setConstructionPriority,
   setGamePaused,
   setGameSpeed,
+  unassignVillagerHome,
   type TilePosition,
   type WorldState,
   type WorldStatistics,
@@ -43,6 +49,7 @@ import {
   formatConstructionError,
   formatDemolitionError,
   formatPlacementErrors,
+  formatVillagerError,
 } from './placementMessages.ts'
 
 export const testSizes = [32, 48, 64]
@@ -65,12 +72,14 @@ interface ViewState {
   objectsVisible: boolean
   minimapVisible: boolean
   buildMenuOpen: boolean
+  villagerPanelOpen: boolean
   world: WorldState | null
   village: VillageState | null
   stats: WorldStatistics | null
   durationMs: number
   error: string
   hoveredTile: TilePosition | null
+  hoveredVillagerId: VillagerId | null
   selection: SelectionTarget | null
   inputMode: InputMode
   activeBuildId: BuildingId | null
@@ -88,9 +97,17 @@ interface ViewState {
   toggleObjects: () => void
   toggleMinimap: () => void
   toggleBuildMenu: () => void
+  toggleVillagerPanel: () => void
   setHoveredTile: (tile: TilePosition | null) => void
+  setHoveredVillager: (villagerId: VillagerId | null) => void
   selectTile: (tile: TilePosition | null) => void
   selectBuilding: (instanceId: BuildingInstanceId) => void
+  selectVillager: (villagerId: VillagerId) => void
+  changeOccupation: (villagerId: VillagerId, occupationId: string) => void
+  assignHome: (
+    villagerId: VillagerId,
+    buildingId: BuildingInstanceId | null,
+  ) => void
   clearSelection: () => void
   setInputMode: (mode: InputMode) => void
   startBuild: (definitionId: BuildingId) => void
@@ -130,7 +147,12 @@ function generate(seed: string, size: number) {
   if (!result.ok) {
     return { durationMs, error: result.errors.join(' · ') }
   }
-  const village = createVillageState(result.world, catalogs, startingScenario)
+  const village = createVillageState(
+    result.world,
+    catalogs,
+    startingScenario,
+    villagerDataBundle,
+  )
   return {
     world: village.world,
     village,
@@ -138,6 +160,7 @@ function generate(seed: string, size: number) {
     durationMs,
     error: '',
     hoveredTile: null,
+    hoveredVillagerId: null,
     selection: resetSelection(),
     inputMode: 'default' as InputMode,
     activeBuildId: null,
@@ -152,6 +175,7 @@ export const useGameView = create<ViewState>((set, get) => ({
   village: null,
   stats: null,
   hoveredTile: null,
+  hoveredVillagerId: null,
   selection: null,
   inputMode: 'default',
   activeBuildId: null,
@@ -165,6 +189,7 @@ export const useGameView = create<ViewState>((set, get) => ({
   objectsVisible: true,
   minimapVisible: true,
   buildMenuOpen: false,
+  villagerPanelOpen: false,
   zoom: DEFAULT_CAMERA_CONFIG.defaultZoom,
   cameraSpeed: DEFAULT_CAMERA_CONFIG.moveSpeed,
   edgeScrollEnabled: DEFAULT_CAMERA_CONFIG.edgeScrollEnabled,
@@ -188,7 +213,10 @@ export const useGameView = create<ViewState>((set, get) => ({
       }
       return { buildMenuOpen: nextOpen }
     }),
+  toggleVillagerPanel: () =>
+    set((s) => ({ villagerPanelOpen: !s.villagerPanelOpen })),
   setHoveredTile: (hoveredTile) => set({ hoveredTile }),
+  setHoveredVillager: (hoveredVillagerId) => set({ hoveredVillagerId }),
   selectTile: (tile) =>
     set({
       selection: tile ? { kind: 'tile', tile } : null,
@@ -201,6 +229,41 @@ export const useGameView = create<ViewState>((set, get) => ({
       demolishConfirmId: null,
       actionFeedback: '',
     }),
+  selectVillager: (villagerId) =>
+    set({
+      selection: { kind: 'villager', villagerId },
+      demolishConfirmId: null,
+      actionFeedback: '',
+    }),
+  changeOccupation: (villagerId, occupationId) => {
+    const { village } = get()
+    if (!village) return
+    const result = changeVillagerOccupation(
+      village,
+      villagerId,
+      occupationId,
+      catalogs,
+      lifeStages,
+    )
+    if (!result.ok) {
+      set({ actionFeedback: formatVillagerError(result.error) })
+      return
+    }
+    set({ village: result.state, actionFeedback: '' })
+  },
+  assignHome: (villagerId, buildingId) => {
+    const { village } = get()
+    if (!village) return
+    const result =
+      buildingId === null
+        ? unassignVillagerHome(village, villagerId)
+        : assignVillagerHome(village, villagerId, buildingId, catalogs)
+    if (!result.ok) {
+      set({ actionFeedback: formatVillagerError(result.error) })
+      return
+    }
+    set({ village: result.state, actionFeedback: '' })
+  },
   clearSelection: () =>
     set({
       selection: resetSelection(),

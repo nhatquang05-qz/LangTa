@@ -1,3 +1,14 @@
+export {
+  vietnameseNames,
+  lifeStages,
+  villagerTraits,
+  skillProgressionConfig,
+  villagerSkills,
+  needThresholds,
+  villagerAppearanceCatalog,
+  villagerGenerationConfig,
+  villagerDataBundle,
+} from './villagers.ts'
 export { constructionConfig } from './construction.ts'
 export { worldGenerationConfig } from './world.ts'
 import type { GameCatalogs, GameConfig } from '@langta/shared'

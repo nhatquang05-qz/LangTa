@@ -1,5 +1,12 @@
 # Quyết định kỹ thuật
 
+## Phase 3.1
+
+- **Luồng PRNG sinh dân tách biệt hoàn toàn với world generation.** `generateStartingVillagers` dùng seed tổng hợp `['villagers', world.version, world.seed]` để giữ bản đồ sinh ở Phase 1.1 bất biến 100%, đồng thời đảm bảo danh tính và ngoại hình dân làng tất định theo seed.
+- **Giữ nguyên 10 `Skill` của Phase 0.2 và mở rộng `VillagerSkillId` thành 12 kỹ năng.** Bổ sung `woodworking` và `healthcare` qua union type `VillagerSkillId` để không phá vỡ validator/test danh mục cũ.
+- **Thống nhất mô hình 7 nhu cầu (`VillagerNeeds`, 0–100 cao là tốt).** Tái sử dụng trực tiếp contract từ Phase 0.2, hiển thị `hunger` là _"Độ no"_ và `thirst` là _"Độ đủ nước"_ để tránh hai hệ thang điểm mâu thuẫn.
+- **Tích hợp `workforcePool` với `getWorkingAgePopulation` và dọn nhà ở khi phá dỡ.** `VillageState.population` và `workforcePool` phản ánh thực thể dân làng thật; phá dỡ nhà ở tự động chuyển dân sang nhà hoàn chỉnh còn trống và không bao giờ để lại `homeBuildingId` treo.
+
 ## Phase 2.2
 
 - **Thống nhất occupancy giữa `BuildingInstance` và `ConstructionSite`.** Mỗi công trường liên kết 1-1 qua `buildingId` và dùng chung một bảng `occupancy`; sức chứa nhà ở/kho chỉ cộng khi `status === 'completed'`.

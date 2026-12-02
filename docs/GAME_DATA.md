@@ -15,6 +15,8 @@ Phase 0.2 cung cấp 10 danh mục trong `@langta/game-data`. ID tiếng Anh dù
 | villageLevels |       50 | Sáu giai đoạn, chỉ tiêu thăng cấp và phần tăng chiều dài cạnh bản đồ                    |
 | villagers     |        1 | Mẫu người trưởng thành, tên, tính cách, tuổi, 7 nhu cầu, 10 kỹ năng và lịch trong ngày  |
 
+Từ Phase 3.1, `packages/game-data/src/villagers.ts` bổ sung gói dữ liệu cấu hình dân làng (`villagerDataBundle`): `vietnameseNames` (16 họ, tên đệm & tên gọi theo giới tính/trung tính), `lifeStages` (4 giai đoạn), `villagerTraits` (14 tính cách có xung khắc đối xứng và modifier), `villagerSkills` (12 kỹ năng, mở rộng `woodworking` và `healthcare` trên 10 `Skill` của Phase 0.2), `skillProgressionConfig`, `needThresholds`, `villagerAppearanceCatalog` và `villagerGenerationConfig`.
+
 ## Tra cứu và kiểm tra
 
 ```ts

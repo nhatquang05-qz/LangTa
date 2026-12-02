@@ -114,10 +114,6 @@ export function paintLandscape(
       s.width * 12 - 1,
       s.height * 12 - 1,
     )
-    for (const p of s.villagers) {
-      rect(g, '#695d44', p.x * 12 + 4, p.y * 12 + 5, 4, 4)
-      rect(g, '#f6dfa2', p.x * 12 + 5, p.y * 12 + 3, 2, 3)
-    }
   }
   if (gridVisible) {
     g.beginPath()

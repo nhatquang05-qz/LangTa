@@ -9,9 +9,12 @@ import type {
   DemolitionErrorCode,
   DemolitionRequest,
   DemolitionResult,
+  GameCatalogs,
   PlacementRequest,
   PlacementResult,
   StartingScenario,
+  VillagerDataBundle,
+  VillagerInstance,
   VillageState,
   WorldState,
 } from '@langta/shared'
@@ -21,6 +24,11 @@ import {
   instantMaterialDeliveryAdapter,
   type MaterialDeliveryAdapter,
 } from '../construction/adapters.ts'
+import { generateStartingVillagers } from '../villagers/generator.ts'
+import {
+  getTotalPopulation,
+  getWorkingAgePopulation,
+} from '../villagers/registry.ts'
 import { getOccupiedTiles, tileKey } from './footprint.ts'
 import { getTotalHousingCapacity, getTotalStorageCapacity } from './registry.ts'
 import { createResourceBalances, deductResources } from './resources.ts'
@@ -45,8 +53,10 @@ function cloneWorldWithTileBuildings(
 
 export function createVillageState(
   world: WorldState,
-  catalogs: BuildingCatalogs,
+  catalogs: BuildingCatalogs &
+    Partial<Pick<GameCatalogs, 'occupations' | 'villagers'>>,
   scenario: StartingScenario,
+  villagerData?: VillagerDataBundle,
 ): VillageState {
   const buildings: Record<string, BuildingInstance> = {}
   const occupancy: BuildingOccupancy = {}
@@ -86,11 +96,34 @@ export function createVillageState(
   }
 
   const nextWorld = cloneWorldWithTileBuildings(world, tileUpdates)
+  let villagers: Record<string, VillagerInstance> = {}
+  let nextVillagerSeq = 1
+  if (villagerData && catalogs.occupations && catalogs.villagers) {
+    const generated = generateStartingVillagers(
+      nextWorld,
+      buildings,
+      occupancy,
+      {
+        buildings: catalogs.buildings,
+        terrain: catalogs.terrain,
+        occupations: catalogs.occupations,
+        villagers: catalogs.villagers,
+      },
+      scenario,
+      villagerData,
+    )
+    villagers = generated.villagers
+    nextVillagerSeq = generated.nextVillagerSeq
+  }
+
   const draft: VillageState = {
     clock: { tick: 0, elapsedMs: 0 },
     villageLevel: scenario.villageLevel,
     unlockedTechnologies: [],
-    population: scenario.population,
+    population:
+      Object.keys(villagers).length > 0
+        ? Object.keys(villagers).length
+        : scenario.population,
     world: nextWorld,
     buildings,
     occupancy,
@@ -100,13 +133,26 @@ export function createVillageState(
     storageCapacity: 0,
     constructionSites: {},
     nextSiteSeq: 1,
+    villagers,
+    nextVillagerSeq,
     workforcePool: scenario.population,
     gameSpeed: 1,
     paused: false,
   }
 
+  const population =
+    getTotalPopulation(draft) > 0
+      ? getTotalPopulation(draft)
+      : scenario.population
+  const workforcePool =
+    getTotalPopulation(draft) > 0
+      ? getWorkingAgePopulation(draft, villagerData?.lifeStages)
+      : scenario.population
+
   return {
     ...draft,
+    population,
+    workforcePool,
     housingCapacity: getTotalHousingCapacity(draft, catalogs.buildings),
     storageCapacity: getTotalStorageCapacity(draft, catalogs.buildings),
   }
@@ -316,6 +362,48 @@ export function demolishBuilding(
     state.storageCapacity - (def?.storageCapacity ?? 0),
   )
 
+  // Clean up any villager home references pointing to the demolished building.
+  let nextVillagers = state.villagers
+  const displaced = Object.values(state.villagers).filter(
+    (v) => v.homeBuildingId === building.id,
+  )
+  if (displaced.length > 0) {
+    nextVillagers = { ...state.villagers }
+    const defMap = new Map(catalogs.buildings.map((b) => [b.id, b]))
+    const remainingHomes = Object.values(nextBuildings)
+      .filter(
+        (b) =>
+          b.status === 'completed' &&
+          (defMap.get(b.definitionId)?.housingCapacity ?? 0) > 0,
+      )
+      .sort((a, b) => a.id.localeCompare(b.id))
+    const occupiedCount = new Map<string, number>()
+    for (const v of Object.values(nextVillagers)) {
+      if (v.homeBuildingId && v.homeBuildingId !== building.id) {
+        occupiedCount.set(
+          v.homeBuildingId,
+          (occupiedCount.get(v.homeBuildingId) ?? 0) + 1,
+        )
+      }
+    }
+    for (const resident of displaced) {
+      let replacement: string | null = null
+      for (const h of remainingHomes) {
+        const cap = defMap.get(h.definitionId)?.housingCapacity ?? 0
+        const used = occupiedCount.get(h.id) ?? 0
+        if (used < cap) {
+          replacement = h.id
+          occupiedCount.set(h.id, used + 1)
+          break
+        }
+      }
+      nextVillagers[resident.id] = {
+        ...resident,
+        homeBuildingId: replacement,
+      }
+    }
+  }
+
   const demolished: BuildingInstance = {
     ...building,
     status: 'demolished',
@@ -326,6 +414,7 @@ export function demolishBuilding(
     world: nextWorld,
     buildings: nextBuildings,
     occupancy: nextOccupancy,
+    villagers: nextVillagers,
     housingCapacity: nextHousing,
     storageCapacity: nextStorage,
   }

@@ -4,6 +4,7 @@ import type {
   ConstructionSiteId,
 } from './construction.ts'
 import type { Entity, GameClock } from './index.ts'
+import type { VillagerId, VillagerInstance } from './villagers.ts'
 import type { TilePosition, WorldState } from './world.ts'
 
 export type BuildingId = string
@@ -61,6 +62,8 @@ export interface VillageState {
   storageCapacity: number
   constructionSites: Record<ConstructionSiteId, ConstructionSite>
   nextSiteSeq: number
+  villagers: Record<VillagerId, VillagerInstance>
+  nextVillagerSeq: number
   workforcePool: number
   gameSpeed: number
   paused: boolean

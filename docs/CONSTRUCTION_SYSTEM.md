@@ -38,7 +38,7 @@ Các trạng thái của `ConstructionSite`:
 
 ## 6. Temporary Construction Workforce (`commands.ts`, `queue.ts`)
 
-- `workforcePool` khởi tạo bằng `startingScenario.population` (`5`), giới hạn tổng `assignedWorkers` trên mọi công trường không vượt quá `workforcePool` và mỗi công trường không vượt `workerCapacity` (`max(def.workerCapacity, defaultWorkerCapacity)`, tối đa `4`).
+- `workforcePool` khởi tạo và đồng bộ từ số dân trong độ tuổi lao động của Villager Registry (`getWorkingAgePopulation`, mặc định `5` ở scenario khởi đầu — fallback về `startingScenario.population` khi không nạp `villagerData`), giới hạn tổng `assignedWorkers` trên mọi công trường không vượt quá `workforcePool` và mỗi công trường không vượt `workerCapacity` (`max(def.workerCapacity, defaultWorkerCapacity)`, tối đa `4`).
 - Không tạo NPC giả hay sprite di chuyển. Giao diện ghi rõ _"Nhân công mô phỏng tạm thời"_.
 - `autoAssignConstructionWorkforce` phân bổ nhân công rảnh theo thứ tự `priority` (`URGENT > HIGH > NORMAL > LOW`), sau đó theo `createdAtTick` và `id`.
 - `WorkforceContributionAdapter` là contract độc lập để Phase 3.3 (Job System) cung cấp đóng góp công xây dựng từ NPC thực tế.

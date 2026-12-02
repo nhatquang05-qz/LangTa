@@ -1,5 +1,7 @@
 import type { BuildingDomainEvent } from './buildings.ts'
 import type { ConstructionDomainEvent } from './construction.ts'
+import type { VillagerDomainEvent } from './villagers.ts'
+export type * from './villagers.ts'
 export type * from './construction.ts'
 export type * from './buildings.ts'
 export type * from './camera.ts'
@@ -27,4 +29,5 @@ export interface GameTick {
   type: 'clock.tick'
   clock: GameClock
 }
-export type GameEvent = GameTick | BuildingDomainEvent | ConstructionDomainEvent
+export type GameEvent =
+  GameTick | BuildingDomainEvent | ConstructionDomainEvent | VillagerDomainEvent

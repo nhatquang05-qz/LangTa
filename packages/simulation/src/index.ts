@@ -99,6 +99,64 @@ export {
   setGamePaused,
 } from './construction/commands.ts'
 export { stepVillageTick, advanceSimulationTime } from './construction/tick.ts'
+export {
+  ALL_VILLAGER_SKILL_IDS,
+  DEFAULT_NEED_THRESHOLDS,
+  DEFAULT_SKILL_PROGRESSION,
+  ACTIVE_VILLAGER_STATES,
+  ALLOWED_VILLAGER_TRANSITIONS,
+  getLifeStageDefinition,
+  getLifeStageFromAge,
+  isWorkingEligible,
+  isOccupationEligible,
+  validateTraitCatalog,
+  areTraitsCompatible,
+  computeEffectiveTraitModifiers,
+  clampSkillLevel,
+  calculateExpThreshold,
+  calculateSkillEfficiency,
+  getSkillProgress,
+  addSkillExperienceToRecord,
+  clampNeedValue,
+  getNeedValue,
+  setNeedValue,
+  modifyNeedValue,
+  getNeedWarningLevel,
+  canTransitionVillagerState,
+} from './villagers/rules.ts'
+export {
+  isValidVillagerSpawnTile,
+  findValidVillagerSpawnPositions,
+} from './villagers/spawn.ts'
+export { generateStartingVillagers } from './villagers/generator.ts'
+export {
+  getAllVillagers,
+  getVillagerById,
+  getVillagersByOccupation,
+  getVillagersByLifeStage,
+  getVillagersByState,
+  getVillagersByTrait,
+  getVillagersByHome,
+  getHomeResidents,
+  getVillagersByWorkplace,
+  getTotalPopulation,
+  getWorkingAgePopulation,
+  getHousedPopulation,
+  getHomelessPopulation,
+  getOccupationDistribution,
+  getAverageHappiness,
+  getAvailableHousingCapacity,
+  getHousingSummary,
+  getPopulationSummary,
+} from './villagers/registry.ts'
+export {
+  changeVillagerOccupation,
+  assignVillagerHome,
+  unassignVillagerHome,
+  grantVillagerSkillExperience,
+  updateVillagerNeed,
+  setVillagerState,
+} from './villagers/commands.ts'
 import type { GameConfig, GameState, GameTick } from '@langta/shared'
 export type {
   GameState,

@@ -5,6 +5,8 @@ import type {
   ConstructionStatus,
   DemolitionErrorCode,
   PlacementError,
+  VillagerErrorCode,
+  VillagerState,
 } from '@langta/shared'
 
 export function formatPlacementError(error: PlacementError): string {
@@ -115,4 +117,50 @@ export const CONSTRUCTION_PRIORITY_LABELS: Record<
   NORMAL: 'Bình thường',
   HIGH: 'Cao',
   URGENT: 'Khẩn cấp',
+}
+
+export const VILLAGER_STATE_LABELS: Record<VillagerState, string> = {
+  IDLE: 'Đang nghỉ',
+  MOVING: 'Đang di chuyển',
+  WAITING: 'Đang chờ',
+  WORKING: 'Đang làm việc',
+  GATHERING: 'Đang khai thác',
+  BUILDING: 'Đang xây dựng',
+  TRANSPORTING: 'Đang vận chuyển',
+  EATING: 'Đang ăn',
+  DRINKING: 'Đang uống nước',
+  RESTING: 'Đang nghỉ ngơi',
+  SLEEPING: 'Đang ngủ',
+  SOCIALIZING: 'Đang giao lưu',
+  SICK: 'Đang ốm',
+  UNAVAILABLE: 'Không sẵn sàng',
+}
+
+export function formatVillagerError(code: VillagerErrorCode): string {
+  switch (code) {
+    case 'VILLAGER_NOT_FOUND':
+      return 'Không tìm thấy dân làng.'
+    case 'UNKNOWN_OCCUPATION':
+      return 'Nghề nghiệp không tồn tại.'
+    case 'OCCUPATION_LOCKED':
+      return 'Nghề nghiệp này chưa được mở khóa.'
+    case 'OCCUPATION_UNSUPPORTED':
+      return 'Nghề nghiệp thuộc nội dung tương lai (Coming Soon).'
+    case 'INELIGIBLE_FOR_OCCUPATION':
+      return 'Dân làng không trong độ tuổi đảm nhận nghề nghiệp.'
+    case 'HOME_NOT_FOUND':
+      return 'Không tìm thấy công trình nhà ở.'
+    case 'HOME_NOT_COMPLETED':
+      return 'Nhà ở chưa hoàn thành thi công.'
+    case 'HOME_NO_CAPACITY':
+      return 'Công trình này không phải nhà ở.'
+    case 'HOME_FULL':
+      return 'Nhà ở này đã đủ số người.'
+    case 'INVALID_STATE_TRANSITION':
+      return 'Không thể chuyển trạng thái dân làng.'
+    case 'INVALID_SKILL':
+      return 'Kỹ năng không hợp lệ.'
+    case 'INVALID_EXPERIENCE':
+      return 'Kinh nghiệm không hợp lệ.'
+  }
 }

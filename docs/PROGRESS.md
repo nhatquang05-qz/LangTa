@@ -1,5 +1,17 @@
 # Tiến độ · 2026-12-02
 
+## Phase 3.1 · Hoàn thành
+
+TypeScript strict, ESLint, Prettier, build và toàn bộ 50 test Node.js đều đạt (14 `game-data`, 6 `camera-input`, 6 `buildings`, 7 `construction`, 6 `villagers`, 2 `clock`, 9 `world`). Vite vẫn cảnh báo kích thước chunk client chứa Phaser (~435 kB gzip).
+
+- Bổ sung hợp đồng dân làng (`VillagerInstance`, `VillagerSkillId`, traits, life stages, needs thresholds, appearance, commands và 10 domain events) trong `packages/shared/src/villagers.ts`; tích hợp `villagers`, `nextVillagerSeq` vào `VillageState` và `VillagerSelection` vào `SelectionTarget`.
+- Thêm `villagerDataBundle` trong `packages/game-data/src/villagers.ts`: kho tên tiếng Việt (16 họ + tên đệm/tên gọi theo giới tính/trung tính), 4 giai đoạn sống, 14 tính cách (8 tích cực, 6 tiêu cực có xung khắc đối xứng & modifier), 12 kỹ năng (`woodworking`, `healthcare` mở rộng trên 10 `Skill` Phase 0.2), ngưỡng nhu cầu và bảng ngoại hình nông thôn Việt Nam.
+- Triển khai `rules.ts`, `spawn.ts` (BFS fallback không chồng/không đặt trên nước/vật cản), `generator.ts` (PRNG độc lập `['villagers', world.version, world.seed]`), `registry.ts` và `commands.ts` trong `packages/simulation/src/villagers/`; đồng bộ `population` & `workforcePool` với Villager Registry và tự động chuyển/gỡ nhà ở khi `demolishBuilding`.
+- Triển khai `VillagerRenderer` (nhân vật thủ tục nón lá/khăn rằn/áo bà ba, hover & selection ring, nhãn nổi), ưu tiên chọn `Villager > Building > Tile` trong `WorldScene`, cập nhật `ResourceHud` dùng dân số thật, thêm `VillagerInspector` và `VillagerPanel` (2 tab: Danh sách dân cư & Nghề nghiệp).
+- Kiểm thử mở rộng tại `tests/simulation/villagers.test.mjs` xác minh tính tất định trên 25 seed, quy tắc trait/skill/need/occupation/housing/demolition và khả năng chịu tải 5/50/100/500 dân.
+- Browser smoke tests trên `http://localhost:5173/` đạt 4/4 nhóm (HUD `Dân số 5/6 · Chỗ trống 1 · Lao động 5 · Hạnh phúc TB 65`, Villager Panel tìm kiếm/lọc/tab Nghề nghiệp 16 nghề, Villager Inspector chân dung/7 nhu cầu/12 kỹ năng/đổi nghề/bỏ & gán lại nhà ở/tập trung camera, regression đặt Giếng làng + regenerate seed mới + responsive 375 px + 4 lần StrictMode remount `PASS`, 0 lỗi console).
+- Chi tiết tại [VILLAGER_SYSTEM.md](VILLAGER_SYSTEM.md).
+
 ## Phase 2.2 · Hoàn thành
 
 TypeScript strict, ESLint, Prettier, build và toàn bộ 44 test Node.js đều đạt (14 `game-data`, 6 `camera-input`, 6 `buildings`, 7 `construction`, 2 `clock`, 9 `world`). Vite vẫn cảnh báo kích thước chunk client chứa Phaser (~425 kB gzip).

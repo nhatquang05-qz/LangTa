@@ -8,6 +8,7 @@
 | 1.2 (hoàn thành)  | Điều khiển camera, thu phóng hướng con trỏ, hệ tọa độ, chọn ô, Tile Inspector và minimap |
 | 2.1 (hoàn thành)  | Hệ thống đặt, xoay, kiểm tra, phá dỡ công trình, Resource HUD, Build Menu và Inspector   |
 | 2.2 (hoàn thành)  | Hệ thống thi công công trường, hàng đợi ưu tiên, tốc độ game, nhân công mô phỏng tạm     |
-| Dài hạn (dự kiến) | NPC, Job System, Inventory/Logistics, nông nghiệp, làng nghề, chuỗi sản xuất và kinh tế  |
+| 3.1 (hoàn thành)  | Hệ thống dân làng độc lập, danh tính tiếng Việt, tính cách, kỹ năng, nhu cầu, nhà ở, UI  |
+| Dài hạn (dự kiến) | Pathfinding, Job System, Inventory/Logistics, nông nghiệp, làng nghề và kinh tế          |
 
 Phạm vi và thứ tự các phase sau cần được xác nhận trước khi triển khai.

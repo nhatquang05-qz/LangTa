@@ -1,4 +1,5 @@
 import type { BuildingInstanceId } from './buildings.ts'
+import type { VillagerId } from './villagers.ts'
 import type { TilePosition } from './world.ts'
 
 export interface ScreenPosition {
@@ -52,4 +53,10 @@ export interface BuildingSelection {
   instanceId: BuildingInstanceId
 }
 
-export type SelectionTarget = TileSelection | BuildingSelection
+export interface VillagerSelection {
+  kind: 'villager'
+  villagerId: VillagerId
+}
+
+export type SelectionTarget =
+  TileSelection | BuildingSelection | VillagerSelection

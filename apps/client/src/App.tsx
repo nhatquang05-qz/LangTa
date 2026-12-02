@@ -8,6 +8,8 @@ import { ResourceHud } from './components/ResourceHud'
 import { TimeControls } from './components/TimeControls'
 import { BuildMenu } from './components/BuildMenu'
 import { BuildingInspector } from './components/BuildingInspector'
+import { VillagerInspector } from './components/VillagerInspector'
+import { VillagerPanel } from './components/VillagerPanel'
 import { ConstructionPanel } from './components/ConstructionPanel'
 import { CameraControls } from './components/CameraControls'
 import { Minimap } from './components/Minimap'
@@ -26,6 +28,7 @@ export default function App() {
   const objectsVisible = useGameView((s) => s.objectsVisible)
   const minimapVisible = useGameView((s) => s.minimapVisible)
   const buildMenuOpen = useGameView((s) => s.buildMenuOpen)
+  const villagerPanelOpen = useGameView((s) => s.villagerPanelOpen)
   const inputMode = useGameView((s) => s.inputMode)
   const activeBuildId = useGameView((s) => s.activeBuildId)
   const previewRotation = useGameView((s) => s.previewRotation)
@@ -38,6 +41,7 @@ export default function App() {
   const toggleSpawn = useGameView((s) => s.toggleSpawn)
   const toggleObjects = useGameView((s) => s.toggleObjects)
   const toggleBuildMenu = useGameView((s) => s.toggleBuildMenu)
+  const toggleVillagerPanel = useGameView((s) => s.toggleVillagerPanel)
   const toggleDemolishMode = useGameView((s) => s.toggleDemolishMode)
   const rotatePreview = useGameView((s) => s.rotatePreview)
   const cancelAction = useGameView((s) => s.cancelAction)
@@ -79,7 +83,7 @@ export default function App() {
         <div className="brand">
           <span aria-hidden="true">❖</span> Làng Ta
         </div>
-        <small>PHASE 2.2</small>
+        <small>PHASE 3.1</small>
       </header>
       <ResourceHud />
       <main>
@@ -170,6 +174,14 @@ export default function App() {
                 </button>
                 <button
                   type="button"
+                  aria-pressed={villagerPanelOpen}
+                  onClick={toggleVillagerPanel}
+                >
+                  Dân làng (
+                  {village ? Object.keys(village.villagers).length : 0})
+                </button>
+                <button
+                  type="button"
                   className={inputMode === 'demolish' ? 'danger-active' : ''}
                   aria-pressed={inputMode === 'demolish'}
                   onClick={toggleDemolishMode}
@@ -204,7 +216,10 @@ export default function App() {
           </section>
           <aside>
             <BuildMenu />
-            {selection?.kind === 'building' ? (
+            <VillagerPanel />
+            {selection?.kind === 'villager' ? (
+              <VillagerInspector />
+            ) : selection?.kind === 'building' ? (
               <BuildingInspector />
             ) : (
               <TileInspector />
