@@ -1,3 +1,4 @@
+export { worldGenerationConfig } from './world.ts'
 import type { GameCatalogs, GameConfig } from '@langta/shared'
 import { resources } from './resources.ts'
 import { createBuildings } from './buildings.ts'

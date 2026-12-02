@@ -14,7 +14,7 @@ Simulation và game-data chỉ tham chiếu kiểu từ shared. Bên gọi truy�
 
 ## Hợp đồng dữ liệu Phase 0.2
 
-`shared/definitions.ts` mô tả mẫu nội dung, cấu hình và scenario. `shared/instances.ts` mô tả từng công trình và cư dân cụ thể bằng ID instance và ID definition. Simulation tiếp tục nhận cấu hình từ bên gọi, chỉ phụ thuộc kiểu trong shared. Các bảng thiết kế và validator nằm trong game-data. Client minh họa chưa tiêu thụ scenario.
+`shared/definitions.ts` mô tả mẫu nội dung, cấu hình và scenario. `shared/instances.ts` mô tả từng công trình và cư dân cụ thể bằng ID instance và ID definition. Simulation tiếp tục nhận cấu hình từ bên gọi, chỉ phụ thuộc kiểu trong shared. Các bảng thiết kế và validator nằm trong game-data. Bộ sinh bản đồ dùng scenario để lập danh sách vị trí khởi đầu.
 
 Registry lập chỉ mục theo ID trong từng danh mục và nhóm theo category. Validator kiểm tra cấu trúc, tham chiếu, giới hạn số và tính đối xứng của liên kết. Hai đồ thị riêng phát hiện vòng nâng cấp và vòng phụ thuộc giữa cấp làng, công trình, nghề, công thức và công nghệ. Sau đó phép kiểm tra nguồn cung bắt đầu từ scenario và thêm nội dung có thể tiếp cận theo từng cấp cho đến khi tập hợp ổn định. Điều kiện công trình để thăng cấp được xét trước khi mở nội dung ở cấp đích.
 
@@ -22,4 +22,4 @@ Registry lập chỉ mục theo ID trong từng danh mục và nhóm theo catego
 
 React gắn PhaserGame vào một phần tử chứa. Bộ quản lý vòng đời xếp lượt khởi tạo sau khi Phaser hoàn tất hủy instance trước. Nếu StrictMode đã dọn effect trước lượt khởi tạo, lượt đó được bỏ qua.
 
-BootScene chuyển sang PreloadScene, sau đó WorldScene vẽ cảnh bằng hình học pixel. WorldScene báo sẵn sàng qua Zustand và lắng nghe lựa chọn lưới của React. Khi cảnh đóng, nó gỡ đăng ký. Phaser Scale.FIT duy trì tỷ lệ 2:1.
+BootScene chuyển sang PreloadScene rồi WorldScene. Lớp kết nối Zustand gọi simulation với cấu hình, catalog và scenario được truyền vào. Simulation trả dữ liệu thuần hoặc lỗi có giới hạn lượt thử. WorldScene vẽ bản đồ vào một CanvasTexture và dùng một lớp Graphics để đánh dấu ô đang xem. Khi đổi seed, kích thước hoặc lớp hiển thị, scene vẽ lại cùng texture. Khi đóng, scene gỡ listener, hủy đăng ký và giải phóng texture. Phaser Scale.FIT giữ bản đồ vuông và co theo khung nhìn.

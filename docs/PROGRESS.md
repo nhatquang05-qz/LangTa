@@ -1,5 +1,15 @@
 # Tiến độ · 2026-12-02
 
+## Phase 1.1 · Hoàn thành và đã qua review
+
+TypeScript strict, ESLint, Prettier, build và toàn bộ 25 test Node.js đều đạt. Vite tiếp tục cảnh báo kích thước chunk client chứa Phaser, khoảng 405 kB gzip.
+
+- Sinh bản đồ 32, 48 và 64 ô mỗi cạnh từ seed, catalog và scenario. Có sông, ao, cụm rừng, bảy nguồn tài nguyên và vùng khởi đầu đủ vị trí dự kiến.
+- Batch mặc định `delta-0` đến `delta-99` đạt 100/100 ngay lần đầu; kiểm tra mở rộng thêm 220 seed (120 bản đồ 32×32, 50 bản đồ 48×48, 50 bản đồ 64×64) đạt 100%, trung bình 1,9–5,5 ms mỗi bản đồ.
+- Review Phase 1.1 đã khắc phục: kiểm tra cấu hình lồng nhau bị thiếu/sai kiểu trong `validateWorldInputs` thay vì ném `TypeError`, bỏ tiền tố `Error: ` lặp lại khi báo lỗi seed trong `generateWorld`, bảo vệ khóa texture trước khi tạo/xóa ở `WorldScene`, bổ sung `type="button"` và truy cập an toàn ở `App.tsx`, cùng unit test cho seed biên, cấu hình lỗi và vùng khởi đầu bị cô lập.
+- Trình duyệt đã kiểm tra đổi seed, seed khoảng trắng, đổi kích thước 32/48/64, regenerate liên tục, ba lớp hiển thị, chọn ô, responsive 375 px, reload và bốn lần remount StrictMode (`PASS`).
+- Chi tiết cấu hình, pipeline và giới hạn trong [WORLD_GENERATION.md](WORLD_GENERATION.md).
+
 ## Phase 0.2 · Hoàn thành và đã qua review
 
 Đã khai báo 201 definition trong 10 danh mục, một scenario MVP và cấu hình thời gian. Registry hỗ trợ tra ID, category và lọc tier. Validator kiểm tra cấu trúc, khóa tham chiếu, vòng phụ thuộc, đường cung cấp và sức chứa khởi đầu. Chi tiết tại [danh mục dữ liệu](GAME_DATA.md), [cân bằng](GAME_BALANCE.md) và [chuỗi sản xuất](PRODUCTION_CHAINS.md).

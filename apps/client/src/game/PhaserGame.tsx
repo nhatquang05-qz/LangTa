@@ -10,7 +10,7 @@ export function PhaserGame() {
       className="game-host"
       ref={host}
       role="img"
-      aria-label="Toàn cảnh làng với mái ngói, ruộng lúa và dòng sông"
+      aria-label="Bản đồ địa hình của làng. Chạm hoặc rê chuột để xem thông tin ô."
     />
   )
 }

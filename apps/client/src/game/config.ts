@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { mapPixels } from './landscape'
 import { BootScene } from './scenes/BootScene'
 import { PreloadScene } from './scenes/PreloadScene'
 import { WorldScene } from './scenes/WorldScene'
@@ -8,8 +9,8 @@ export function createGameConfig(
   return {
     type: Phaser.CANVAS,
     parent,
-    width: 480,
-    height: 240,
+    width: mapPixels,
+    height: mapPixels,
     pixelArt: true,
     backgroundColor: '#a8bc72',
     audio: { noAudio: true },

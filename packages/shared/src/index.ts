@@ -1,3 +1,4 @@
+export type * from './world.ts'
 export type * from './definitions.ts'
 export type * from './instances.ts'
 export type EntityId = string

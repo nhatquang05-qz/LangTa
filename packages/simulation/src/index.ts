@@ -1,3 +1,13 @@
+export type {
+  WorldState,
+  WorldStatistics,
+  TilePosition,
+  TerrainType,
+} from '@langta/shared'
+export { generateWorld } from './world/generate.ts'
+export { normalizeSeed, seededRandom } from './world/random.ts'
+export { validateWorld, validateWorldInputs } from './world/validation.ts'
+export { tileAt, worldStats, reachableResources } from './world/queries.ts'
 import type { GameConfig, GameState, GameTick } from '@langta/shared'
 export type {
   GameState,

@@ -1,5 +1,12 @@
 # Lịch sử thay đổi
 
+## 2026-12-02 · Phase 1.1
+
+- Thêm bộ sinh bản đồ phiên bản 1, RNG theo seed, dữ liệu vật thể, nguồn tài nguyên và vị trí khởi đầu theo scenario.
+- Bổ sung validator không gian, BFS, batch 100 seed và test tái hiện bản đồ theo phiên bản.
+- Thay bản vẽ làng tĩnh bằng bản đồ sinh từ simulation. Thêm điều khiển seed, kích thước, lớp hiển thị, thống kê và thông tin ô.
+- Review Phase 1.1: gia cố `validateWorldInputs` trước cấu hình thiếu/sai kiểu lồng nhau, làm gọn thông báo lỗi seed trong `generateWorld`, bảo vệ khóa texture trong `WorldScene`, thêm `type="button"` ở `App.tsx` và mở rộng test cho seed biên, cấu hình lỗi và vùng khởi đầu bị cô lập.
+
 ## 2026-12-02 · Phase 0.2
 
 - Bổ sung 10 danh mục, scenario 5 dân, cấu hình thời gian và 50 cấp làng. Bổ sung đồ đan lát cho đầu ra của xưởng tre.

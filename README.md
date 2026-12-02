@@ -1,6 +1,6 @@
 # Làng Ta
 
-Game web 2D về xây dựng làng, quản lý tài nguyên và đời sống làng nghề Việt Nam. Phase 0.1 dựng nền tảng kỹ thuật và hiển thị bản đồ pixel art minh họa bằng Phaser.
+Game web 2D về xây dựng làng, quản lý tài nguyên và đời sống làng nghề Việt Nam. Phase 1.1 sinh bản đồ đồng bằng theo seed và hiển thị địa hình bằng Phaser.
 
 ## Chạy dự án
 
@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Mở địa chỉ Vite in trong terminal. Nút **Hiện lưới** bật lớp lưới trên bản đồ. Canvas tự co giãn theo khung nhìn.
+Mở địa chỉ Vite in trong terminal. Nhập seed rồi nhấn **Tạo bản đồ**. Nút **Hiện lưới** bật lớp lưới. Rê chuột hoặc chạm để xem thông tin từng ô. Xem [hướng dẫn sinh bản đồ](docs/WORLD_GENERATION.md).
 
 | Lệnh                                      | Tác dụng                                                |
 | ----------------------------------------- | ------------------------------------------------------- |

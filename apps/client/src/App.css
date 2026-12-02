@@ -61,12 +61,13 @@ h1 {
   background: #507b51;
 }
 .map {
+  min-width: 0;
   border: 1px solid #bcc1a8;
   background: #faf8ef;
 }
 .game-host {
   width: 100%;
-  aspect-ratio: 2;
+  aspect-ratio: 1;
   overflow: hidden;
 }
 .game-host canvas {
@@ -91,4 +92,103 @@ button {
 button[aria-pressed='true'] {
   background: #334b39;
   color: white;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 32%);
+  gap: 20px;
+  align-items: start;
+}
+aside {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+aside section {
+  background: #faf8ef;
+  border: 1px solid #bcc1a8;
+  padding: 16px;
+}
+h2 {
+  font:
+    600 21px Georgia,
+    serif;
+  margin: 0 0 12px;
+}
+form {
+  display: grid;
+  gap: 7px;
+}
+form label,
+dt,
+aside p {
+  font-size: 13px;
+  color: #536452;
+}
+form label:not(:first-child) {
+  margin-top: 5px;
+}
+.seed-row,
+.switches {
+  display: flex;
+  gap: 6px;
+}
+.seed-row input {
+  min-width: 0;
+  flex: 1;
+}
+select,
+input {
+  border: 1px solid #b1b9a1;
+  background: #fffdf5;
+  padding: 8px;
+  color: inherit;
+  font: inherit;
+  border-radius: 4px;
+}
+.primary {
+  background: #344f3d;
+  color: #fffbec;
+  margin-top: 6px;
+}
+dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 10px;
+  align-items: baseline;
+  margin: 0;
+}
+dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+code {
+  display: block;
+  font-size: 11px;
+}
+footer,
+.switches {
+  flex-wrap: wrap;
+}
+footer button,
+.seed-row button {
+  font-size: 13px;
+}
+aside p {
+  margin: 0;
+  line-height: 1.5;
+}
+@media (max-width: 780px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  main {
+    padding-top: 24px;
+  }
+  aside {
+    grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+  }
 }

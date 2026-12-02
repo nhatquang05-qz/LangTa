@@ -1,5 +1,12 @@
 # Quyết định kỹ thuật
 
+## Phase 1.1
+
+- Simulation sở hữu thuật toán và BFS. Catalog, scenario và thông số sinh được truyền qua tham số. Đồng hồ đo thời gian thuộc client để giữ kết quả có thể tái hiện.
+- Mỗi ô lưu ID địa hình. Khi cần xét di chuyển hoặc xây dựng, bên đọc kết hợp definition nền với vật thể hiện diện.
+- Phiên bản 1 dùng nhiễu nội suy, sông nối hai biên và vùng khởi đầu được san bằng trong bước cuối. Dấu vị trí tương lai tách khỏi danh sách entity.
+- Một texture chứa bản đồ tĩnh. Chọn ô chỉ cập nhật lớp viền. Cách này giới hạn số GameObject khi đổi sang bản đồ 64 × 64.
+
 ## Phase 0.2
 
 - **ID theo từng danh mục.** Mỗi liên kết chỉ rõ danh mục đích. Kho vật lý và sổ cái là hai chế độ lưu trữ trong định nghĩa tài nguyên.
