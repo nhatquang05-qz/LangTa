@@ -345,6 +345,17 @@ export {
   stepPopulationSystem,
 } from './economy/population.ts'
 export {
+  getLocalMerchantOffers,
+  buyFromLocalMerchant,
+  sellToLocalMerchant,
+} from './economy/merchant.ts'
+export {
+  LOCAL_QUESTS_CATALOG,
+  evaluateLocalQuests,
+  claimLocalQuestReward,
+  evaluateTutorialSteps,
+} from './progression/quests.ts'
+export {
   resolveUnlockCondition,
   isBuildingUnlocked,
   isTechnologyUnlocked,

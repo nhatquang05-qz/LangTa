@@ -28,7 +28,9 @@ import type {
   CameraViewportRect,
   ConstructionPriority,
   ConstructionSiteId,
+  DifficultyPreset,
   DisasterDifficulty,
+  GraphicsQuality,
   InputMode,
   JobCategory,
   JobId,
@@ -49,12 +51,14 @@ import {
   advanceSimulationTime,
   assignVillagerHome,
   assignVillagerToJob,
+  buyFromLocalMerchant,
   cancelConstruction,
   cancelFestival,
   cancelMovement,
   cancelResearch,
   changeVillagerOccupation,
   claimAchievementReward,
+  claimLocalQuestReward,
   createSaveSnapshot,
   createVillageState,
   demolishBuilding,
@@ -79,6 +83,7 @@ import {
   requestTerraform,
   restoreVillageFromSnapshot,
   resumeConstruction,
+  sellToLocalMerchant,
   setAutomaticAssignment,
   setConstructionPriority,
   setDisasterDifficulty,
@@ -148,6 +153,12 @@ interface ViewState {
   progressionPanelOpen: boolean
   cultureWeatherPanelOpen: boolean
   saveAccountPanelOpen: boolean
+  communityPanelOpen: boolean
+  guidePanelOpen: boolean
+  mainMenuOpen: boolean
+  devMode: boolean
+  graphicsQuality: GraphicsQuality
+  difficulty: DifficultyPreset
   currentWorldId: string
   currentWorldName: string
   saveRevision: number
@@ -190,6 +201,16 @@ interface ViewState {
   toggleProgressionPanel: () => void
   toggleCultureWeatherPanel: () => void
   toggleSaveAccountPanel: () => void
+  toggleCommunityPanel: () => void
+  toggleGuidePanel: () => void
+  openMainMenu: () => void
+  closeMainMenu: () => void
+  setDevMode: (enabled: boolean) => void
+  setGraphicsQuality: (quality: GraphicsQuality) => void
+  setDifficulty: (diff: DifficultyPreset) => void
+  buyMerchantAction: (resourceId: string, quantity: number) => void
+  sellMerchantAction: (resourceId: string, quantity: number) => void
+  claimLocalQuestAction: (questId: string) => void
   levelUpAction: () => void
   claimAchievementAction: (achievementId: string) => void
   upgradeBuildingAction: (
@@ -281,7 +302,12 @@ interface ViewState {
   setCameraSpeed: (speed: number) => void
   setEdgeScrollEnabled: (enabled: boolean) => void
   registerCameraActions: (actions: CameraActions | null) => void
-  generate: (seed: string, size: number, regionId?: RegionId) => void
+  generate: (
+    seed: string,
+    size: number,
+    regionId?: RegionId,
+    villageName?: string,
+  ) => void
 }
 
 function generate(seed: string, size: number, regionId: RegionId = 'bac_bo') {
@@ -361,6 +387,12 @@ export const useGameView = create<ViewState>((set, get) => ({
   progressionPanelOpen: false,
   cultureWeatherPanelOpen: false,
   saveAccountPanelOpen: false,
+  communityPanelOpen: false,
+  guidePanelOpen: false,
+  mainMenuOpen: false,
+  devMode: false,
+  graphicsQuality: 'high',
+  difficulty: 'normal',
   currentWorldId: 'local_default_world',
   currentWorldName: 'Làng Sông Hồng',
   saveRevision: 0,
@@ -404,6 +436,69 @@ export const useGameView = create<ViewState>((set, get) => ({
     set((s) => ({ cultureWeatherPanelOpen: !s.cultureWeatherPanelOpen })),
   toggleSaveAccountPanel: () =>
     set((s) => ({ saveAccountPanelOpen: !s.saveAccountPanelOpen })),
+  toggleCommunityPanel: () =>
+    set((s) => ({ communityPanelOpen: !s.communityPanelOpen })),
+  toggleGuidePanel: () => set((s) => ({ guidePanelOpen: !s.guidePanelOpen })),
+  openMainMenu: () => set({ mainMenuOpen: true }),
+  closeMainMenu: () => set({ mainMenuOpen: false }),
+  setDevMode: (devMode) => set({ devMode }),
+  setGraphicsQuality: (graphicsQuality) => {
+    const { village } = get()
+    const reduced = graphicsQuality === 'low'
+    set({
+      graphicsQuality,
+      village: village ? setReducedWeatherEffects(village, reduced) : village,
+    })
+  },
+  setDifficulty: (difficulty) => {
+    const { village } = get()
+    const mapped: DisasterDifficulty =
+      difficulty === 'relaxed'
+        ? 'off'
+        : difficulty === 'challenging'
+          ? 'harsh'
+          : 'normal'
+    set({
+      difficulty,
+      village: village ? setDisasterDifficulty(village, mapped) : village,
+    })
+  },
+  buyMerchantAction: (resourceId, quantity) => {
+    const { village } = get()
+    if (!village) return
+    const res = buyFromLocalMerchant(village, resourceId, quantity, catalogs)
+    if (!res.ok) {
+      set({ actionFeedback: res.error ?? 'Không thể mua hàng.' })
+      return
+    }
+    set({
+      village: res.state,
+      actionFeedback: 'Đã mua hàng từ thương nhân NPC.',
+    })
+  },
+  sellMerchantAction: (resourceId, quantity) => {
+    const { village } = get()
+    if (!village) return
+    const res = sellToLocalMerchant(village, resourceId, quantity, catalogs)
+    if (!res.ok) {
+      set({ actionFeedback: res.error ?? 'Không thể bán hàng.' })
+      return
+    }
+    set({
+      village: res.state,
+      actionFeedback: 'Đã bán hàng cho thương nhân NPC.',
+    })
+  },
+  claimLocalQuestAction: (questId) => {
+    const { village } = get()
+    if (!village) return
+    const res = claimLocalQuestReward(village, questId)
+    if (!res.ok) {
+      set({ actionFeedback: res.error ?? 'Không thể nhận thưởng nhiệm vụ.' })
+      return
+    }
+    set({ village: res.state, actionFeedback: 'Đã nhận thưởng nhiệm vụ!' })
+  },
   levelUpAction: () => {
     const { village } = get()
     if (!village) return
@@ -1226,5 +1321,12 @@ export const useGameView = create<ViewState>((set, get) => ({
   setCameraSpeed: (cameraSpeed) => set({ cameraSpeed }),
   setEdgeScrollEnabled: (edgeScrollEnabled) => set({ edgeScrollEnabled }),
   registerCameraActions: (cameraActions) => set({ cameraActions }),
-  generate: (seed, size, regionId) => set(generate(seed, size, regionId)),
+  generate: (seed, size, regionId, villageName) => {
+    const generated = generate(seed, size, regionId)
+    set(
+      villageName?.trim()
+        ? { ...generated, currentWorldName: villageName.trim() }
+        : generated,
+    )
+  },
 }))

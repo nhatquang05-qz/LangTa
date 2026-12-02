@@ -1,4 +1,12 @@
-# Tiến độ · 2026-12-02
+# Tiến độ · 2026-12-03
+
+## Final Milestone — Phase 10 & Phase 11 (`v0.1.0-beta.1`) · Hoàn thành
+
+TypeScript strict (packages + client + server), ESLint, Prettier, production build và **83/83 tests** (gồm **100-day / 144.000-tick simulation** và Phase 10 concurrent marketplace/social/cooperative/security HTTP tests) đều đạt. Browser E2E Smoke Tests đạt **5/5 nhóm** với 0 lỗi console/page (đã sửa thêm wrap header ở màn hình 375px).
+
+- **Phase 10 (10.1–10.5):** Triển khai `packages/shared/src/online.ts`, `packages/simulation/src/economy/merchant.ts` (Thương nhân NPC cục bộ chống arbitrage), `apps/server/src/database/migrations/002_online_social.sql` và `apps/server/src/modules/online.ts` (Hồ sơ công khai, Bạn bè, Tham quan làng chỉ đọc, Kinh tế Online tách biệt, Chợ giao thương nguyên tử chống mua trùng hàng cuối, Quà tặng bạn bè, Hợp tác xã, Sự kiện UTC, Bảng xếp hạng xác minh, Thông báo, Góp ý Beta).
+- **Phase 11 (11.1–11.8):** Thiết kế lại giao diện Cozy Vietnamese với CSS Design Tokens (`App.css`), `MainMenuModal` (Độ khó thực sự tác động simulation, Âm thanh Web Audio ngũ cung `audioManager.ts`, Đồ họa `low`/`medium`/`high`, Developer Mode), `CommunityPanel`, `GuidePanel` (Tutorial thực tế, 5 chương Local Quests, Sổ tay Làng Ta), `assetManifest.ts`, GitHub Actions CI (`.github/workflows/ci.yml`) và toàn bộ tài liệu phát hành Beta.
+- **Trạng thái phát hành:** `BETA_CANDIDATE_WITH_BLOCKERS` (chưa chạy live MySQL migration vì máy local chưa cài MySQL server; đồ họa/nhạc đang dùng procedural/synthesized nguyên bản).
 
 ## Mega Milestone (Phase 7.1 – 9.2) · Hoàn thành
 

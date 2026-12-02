@@ -1,5 +1,10 @@
 # Lịch sử thay đổi
 
+## 2026-12-03 · v0.1.0-beta.1 (Phase 10 & Phase 11)
+
+- **Phase 10.1–10.5:** Thêm hệ thống Social & Friends, Tham quan làng chỉ đọc (`PublicVillageSnapshot`), Server-Authoritative Online Economy & Marketplace nguyên tử (escrow, chống race condition mua trùng hàng cuối, hoàn trả khi hủy), Thương nhân NPC cục bộ chống arbitrage, Hợp tác xã, Sự kiện UTC, Bảng xếp hạng xác minh, Thông báo, Góp ý Beta và SQL migration `002_online_social.sql`.
+- **Phase 11.1–11.8:** Bổ sung CSS Design Tokens Cozy Vietnamese, `MainMenuModal` (Độ khó, Đồ họa, Developer Mode), `AudioManager` Web Audio ngũ cung, `AssetManifest`, Tutorial thực tế, 5 chương Local Quests, Sổ tay Làng Ta, `tests/server/online.test.mjs`, `tests/simulation/final-qa.test.mjs` (100-day / 144.000-tick simulation), `.github/workflows/ci.yml` và bộ tài liệu phát hành Beta.
+
 ## 2026-12-02 · Mega Milestone (Phase 7.1 – 9.2)
 
 - **Phase 7.1 – 7.2:** Thêm hệ thống phát triển làng 50 cấp, chống trùng EXP, bộ giải mở khóa tập trung, nâng cấp công trình giữ nguyên ID/cư dân/kho, 14 thành tựu, thống kê, cây công nghệ DAG, hàng đợi nghiên cứu, modifier engine, giáo dục (`knowledge`), y tế (`clinic`) và mạng điện toàn làng.

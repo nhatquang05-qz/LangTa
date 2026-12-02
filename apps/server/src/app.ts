@@ -6,6 +6,7 @@ import express, {
 import type { AuthUser, RegionId, SaveType } from '@langta/shared'
 import { validateSaveSnapshot } from '@langta/simulation'
 import type { ServerConfig } from './config/env.ts'
+import { registerOnlineRoutes } from './modules/online.ts'
 import type { ServerRepository, StoredUser } from './repositories/store.ts'
 import {
   generateSessionToken,
@@ -656,6 +657,9 @@ export function createApp(repo: ServerRepository, config: ServerConfig) {
       }
     },
   )
+
+  // Mount Phase 10 Online, Social, Marketplace, Cooperative, Events & Beta Feedback routes
+  registerOnlineRoutes(app, repo, requireAuth)
 
   // Centralized error handler (payload too large, malformed JSON, internal error without leaking stack in prod)
   app.use(

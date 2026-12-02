@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { catalogs, regionsCatalog, registry } from '@langta/game-data'
-import type { RegionId } from '@langta/shared'
+import { GAME_VERSION, type RegionId } from '@langta/shared'
 import { validateBuildingPlacement } from '@langta/simulation'
 import { PhaserGame } from './game/PhaserGame'
 import { useGameView, testSizes, defaultSeed, defaultSize } from './game/bridge'
@@ -18,6 +18,9 @@ import { PopulationPanel } from './components/PopulationPanel'
 import { ProgressionPanel } from './components/ProgressionPanel'
 import { CultureWeatherPanel } from './components/CultureWeatherPanel'
 import { SaveAccountPanel } from './components/SaveAccountPanel'
+import { CommunityPanel } from './components/CommunityPanel'
+import { GuidePanel } from './components/GuidePanel'
+import { MainMenuModal } from './components/MainMenuModal'
 import { ConstructionPanel } from './components/ConstructionPanel'
 import { CameraControls } from './components/CameraControls'
 import { Minimap } from './components/Minimap'
@@ -44,6 +47,9 @@ export default function App() {
   const progressionPanelOpen = useGameView((s) => s.progressionPanelOpen)
   const cultureWeatherPanelOpen = useGameView((s) => s.cultureWeatherPanelOpen)
   const saveAccountPanelOpen = useGameView((s) => s.saveAccountPanelOpen)
+  const communityPanelOpen = useGameView((s) => s.communityPanelOpen)
+  const guidePanelOpen = useGameView((s) => s.guidePanelOpen)
+  const currentWorldName = useGameView((s) => s.currentWorldName)
   const inputMode = useGameView((s) => s.inputMode)
   const activeBuildId = useGameView((s) => s.activeBuildId)
   const previewRotation = useGameView((s) => s.previewRotation)
@@ -74,6 +80,9 @@ export default function App() {
     (s) => s.toggleCultureWeatherPanel,
   )
   const toggleSaveAccountPanel = useGameView((s) => s.toggleSaveAccountPanel)
+  const toggleCommunityPanel = useGameView((s) => s.toggleCommunityPanel)
+  const toggleGuidePanel = useGameView((s) => s.toggleGuidePanel)
+  const openMainMenu = useGameView((s) => s.openMainMenu)
   const toggleDemolishMode = useGameView((s) => s.toggleDemolishMode)
   const rotatePreview = useGameView((s) => s.rotatePreview)
   const cancelAction = useGameView((s) => s.cancelAction)
@@ -114,10 +123,16 @@ export default function App() {
     <>
       <header>
         <div className="brand">
-          <span aria-hidden="true">❖</span> Làng Ta
+          <span aria-hidden="true">❖</span> Làng Ta · {currentWorldName}
         </div>
-        <small>MEGA MILESTONE · 7.1–9.2</small>
+        <div className="switches">
+          <button type="button" className="header-btn" onClick={openMainMenu}>
+            Menu chính
+          </button>
+          <small>{GAME_VERSION}</small>
+        </div>
       </header>
+      <MainMenuModal />
       <ResourceHud />
       <main>
         <div className="title-row">
@@ -288,6 +303,20 @@ export default function App() {
                 </button>
                 <button
                   type="button"
+                  aria-pressed={communityPanelOpen}
+                  onClick={toggleCommunityPanel}
+                >
+                  Giao thương & Cộng đồng
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={guidePanelOpen}
+                  onClick={toggleGuidePanel}
+                >
+                  Hướng dẫn & Sổ tay
+                </button>
+                <button
+                  type="button"
                   className={inputMode === 'demolish' ? 'danger-active' : ''}
                   aria-pressed={inputMode === 'demolish'}
                   onClick={toggleDemolishMode}
@@ -373,6 +402,8 @@ export default function App() {
             <ProgressionPanel />
             <CultureWeatherPanel />
             <SaveAccountPanel />
+            <CommunityPanel />
+            <GuidePanel />
             {selection?.kind === 'villager' ? (
               <VillagerInspector />
             ) : selection?.kind === 'building' ? (
