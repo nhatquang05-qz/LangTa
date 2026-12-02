@@ -6,6 +6,7 @@ import type {
   VillagerInstance,
   WorldPosition,
 } from '@langta/shared'
+import { VillagerAnimationController } from './VillagerAnimationController'
 
 export type VillagerAnimationKey =
   | 'idle_north'
@@ -174,7 +175,7 @@ function drawVillagerGraphic(
 interface VillagerSpriteEntry {
   container: Phaser.GameObjects.Container
   g: Phaser.GameObjects.Graphics
-  hdSprite?: Phaser.GameObjects.Image
+  hdSprite?: Phaser.GameObjects.Sprite
   villager: VillagerInstance
   prevWorldX: number
   prevWorldY: number
@@ -188,19 +189,36 @@ interface VillagerSpriteEntry {
   walkFrame: number
   walkTimerSec: number
   visualSignature: string
+  lastHammerSparkFrame: number
+}
+
+interface DustParticle {
+  x: number
+  y: number
+  vx: number
+  vy: number
+  age: number
+  maxAge: number
+  size: number
+  color: number
 }
 
 export class VillagerRenderer {
   private readonly scene: Phaser.Scene
+  private readonly animController: VillagerAnimationController
   private readonly sprites = new Map<VillagerId, VillagerSpriteEntry>()
   private readonly ringGraphics: Phaser.GameObjects.Graphics
+  private readonly effectGraphics: Phaser.GameObjects.Graphics
   private readonly nameLabel: Phaser.GameObjects.Text
+  private readonly particles: DustParticle[] = []
   private elapsedSec = 0
   private lastTileSizePx = 32
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene
+    this.animController = new VillagerAnimationController(scene)
     this.ringGraphics = scene.add.graphics().setDepth(13)
+    this.effectGraphics = scene.add.graphics().setDepth(14)
     this.nameLabel = scene.add
       .text(0, 0, '', {
         fontFamily: 'Segoe UI, sans-serif',
@@ -212,6 +230,71 @@ export class VillagerRenderer {
       .setOrigin(0.5, 1)
       .setDepth(20)
       .setVisible(false)
+  }
+
+  private spawnHammerChips(x: number, y: number) {
+    if (this.particles.length > 60) return
+    for (let i = 0; i < 4; i++) {
+      const angle = -Math.PI * 0.85 + Math.random() * Math.PI * 0.7
+      const speed = 14 + Math.random() * 22
+      this.particles.push({
+        x: x + (Math.random() - 0.5) * 6,
+        y: y - 4 + (Math.random() - 0.5) * 4,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 8,
+        age: 0,
+        maxAge: 0.35 + Math.random() * 0.2,
+        size: 1.8 + Math.random() * 1.4,
+        color: i % 2 === 0 ? 0xe7d2a8 : 0xc4955c,
+      })
+    }
+  }
+
+  private applyHDSpritePlayback(entry: VillagerSpriteEntry, paused: boolean) {
+    const sprite = entry.hdSprite
+    if (!sprite) return
+    const dx = entry.targetWorldX - entry.prevWorldX
+    const dy = entry.targetWorldY - entry.prevWorldY
+    const plan = this.animController.resolvePlayback(entry.villager, dx, dy)
+
+    sprite
+      .setOrigin(0.5, plan.originY)
+      .setDisplaySize(plan.displayWidth, plan.displayHeight)
+      .setFlipX(false)
+
+    if (plan.animKey) {
+      if (sprite.anims.currentAnim?.key !== plan.animKey) {
+        sprite.play(plan.animKey, true)
+      }
+      if (paused) {
+        sprite.anims.pause()
+      } else if (sprite.anims.isPaused) {
+        sprite.anims.resume()
+      }
+
+      // Emit subtle wood/dust chips on hammer impact frame (index 2 of 4-frame build cycle)
+      if (!paused && plan.action === 'BUILDING' && sprite.anims.currentFrame) {
+        const frameIdx = sprite.anims.currentFrame.index
+        if (frameIdx === 3 && entry.lastHammerSparkFrame !== 3) {
+          this.spawnHammerChips(entry.renderX, entry.renderY)
+        }
+        entry.lastHammerSparkFrame = frameIdx
+      } else {
+        entry.lastHammerSparkFrame = -1
+      }
+    } else {
+      if (sprite.anims.isPlaying) {
+        sprite.stop()
+      }
+      if (
+        sprite.texture.key !== plan.textureKey ||
+        (plan.staticFrame !== undefined &&
+          Number(sprite.frame.name) !== plan.staticFrame)
+      ) {
+        sprite.setTexture(plan.textureKey, plan.staticFrame)
+      }
+      entry.lastHammerSparkFrame = -1
+    }
   }
 
   syncVillagers(
@@ -258,7 +341,7 @@ export class VillagerRenderer {
           existing.visualSignature = visualSignature
           if (!isMoving && !isWorking) existing.walkFrame = 0
           if (existing.hdSprite) {
-            existing.hdSprite.setFlipX(villager.facing === 'west')
+            this.applyHDSpritePlayback(existing, false)
           } else {
             drawVillagerGraphic(
               existing.g,
@@ -271,19 +354,25 @@ export class VillagerRenderer {
         }
       } else {
         const g = this.scene.add.graphics()
-        const hasHD =
+        const hasWalkSheet =
+          this.scene.textures.exists('villager_farmer_walk') &&
+          this.scene.textures.get('villager_farmer_walk').key !== '__MISSING'
+        const hasBaseHD =
           this.scene.textures.exists('villager_farmer_base') &&
           this.scene.textures.get('villager_farmer_base').key !== '__MISSING'
-        let hdSprite: Phaser.GameObjects.Image | undefined
+        let hdSprite: Phaser.GameObjects.Sprite | undefined
         const children: Phaser.GameObjects.GameObject[] = [g]
-        if (hasHD) {
-          // Soft ground shadow underneath prototype HD villager sprite
+        if (hasWalkSheet || hasBaseHD) {
           g.fillStyle(0x182b1c, 0.3).fillEllipse(0, 8, 18, 7)
           hdSprite = this.scene.add
-            .image(0, 8, 'villager_farmer_base')
-            .setOrigin(0.5, 0.94)
-            .setDisplaySize(28, 42)
-            .setFlipX(villager.facing === 'west')
+            .sprite(
+              0,
+              8,
+              hasWalkSheet ? 'villager_farmer_walk' : 'villager_farmer_base',
+              hasWalkSheet ? 0 : undefined,
+            )
+            .setOrigin(0.5, hasWalkSheet ? 0.9 : 0.94)
+            .setDisplaySize(hasWalkSheet ? 30 : 28, hasWalkSheet ? 45 : 42)
           children.push(hdSprite)
         } else {
           drawVillagerGraphic(g, villager, 0, isMoving, isWorking)
@@ -294,7 +383,7 @@ export class VillagerRenderer {
           children,
         )
         container.setDepth(2 + (ly + 0.85) * 0.01)
-        this.sprites.set(villager.id, {
+        const newEntry: VillagerSpriteEntry = {
           container,
           g,
           hdSprite,
@@ -311,7 +400,12 @@ export class VillagerRenderer {
           walkFrame: 0,
           walkTimerSec: 0,
           visualSignature,
-        })
+          lastHammerSparkFrame: -1,
+        }
+        if (hdSprite) {
+          this.applyHDSpritePlayback(newEntry, false)
+        }
+        this.sprites.set(villager.id, newEntry)
       }
       index++
     }
@@ -353,7 +447,9 @@ export class VillagerRenderer {
         entry.renderY = entry.targetWorldY
       }
 
-      if (!entry.hdSprite) {
+      if (entry.hdSprite) {
+        this.applyHDSpritePlayback(entry, paused)
+      } else {
         if ((isMoving || isWorking) && !paused) {
           entry.walkTimerSec += dtSec
           if (entry.walkTimerSec >= frameIntervalSec) {
@@ -382,6 +478,26 @@ export class VillagerRenderer {
       entry.container.setDepth(
         2 + (entry.renderY / this.lastTileSizePx + 0.35) * 0.01,
       )
+    }
+
+    // Step and draw subtle hammering dust/wood chips
+    this.effectGraphics.clear()
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i]
+      if (!paused) {
+        p.age += dtSec
+        p.x += p.vx * dtSec
+        p.y += p.vy * dtSec
+        p.vy += 48 * dtSec
+      }
+      if (p.age >= p.maxAge) {
+        this.particles.splice(i, 1)
+        continue
+      }
+      const alpha = Math.max(0, 1 - p.age / p.maxAge)
+      this.effectGraphics
+        .fillStyle(p.color, alpha * 0.85)
+        .fillCircle(p.x, p.y, p.size)
     }
   }
 
@@ -462,7 +578,9 @@ export class VillagerRenderer {
   destroy() {
     for (const entry of this.sprites.values()) entry.container.destroy(true)
     this.sprites.clear()
+    this.particles.length = 0
     this.ringGraphics.destroy()
+    this.effectGraphics.destroy()
     this.nameLabel.destroy()
   }
 }

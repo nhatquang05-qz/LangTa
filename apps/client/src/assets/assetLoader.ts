@@ -53,6 +53,11 @@ export function queueManifestAssets(
     }
     if (entry.format === 'atlas' && entry.atlasPath) {
       scene.load.atlas(entry.key, entry.path, entry.atlasPath)
+    } else if (entry.format === 'spritesheet') {
+      scene.load.spritesheet(entry.key, entry.path, {
+        frameWidth: entry.frameWidth,
+        frameHeight: entry.frameHeight,
+      })
     } else if (entry.format === 'png' || entry.format === 'webp') {
       scene.load.image(entry.key, entry.path)
     }

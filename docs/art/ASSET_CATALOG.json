@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0-visual-phase-02",
+  "version": "1.2.0-visual-fix-pack",
   "generatedAt": "2026-12-03",
   "artDirection": "High-Resolution Stylized 2D Vietnamese Village (Non-Pixel Art)",
   "logicalTileSizePx": 32,
@@ -9,7 +9,7 @@
     "min": 0.5,
     "max": 3
   },
-  "totalAssets": 203,
+  "totalAssets": 206,
   "assets": [
     {
       "id": "terrain_grass",
@@ -3663,6 +3663,76 @@
       },
       "priority": "optional",
       "status": "pending_hd_art"
+    },
+    {
+      "id": "villager_farmer_walk",
+      "name": "Nông dân — Walk Spritesheet (4 hướng × 4 frame, 8 FPS)",
+      "category": "villagers",
+      "filePath": "/assets/villagers/villager_farmer_walk_sheet.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1536,
+      "displayWidth": 30,
+      "displayHeight": 45,
+      "origin": {
+        "x": 0.5,
+        "y": 0.9
+      },
+      "animationRequirements": {
+        "frameWidth": 256,
+        "frameHeight": 384,
+        "directions": ["south", "west", "east", "north"],
+        "states": {
+          "walk": 4
+        },
+        "fps": 8
+      },
+      "priority": "must_have",
+      "status": "integrated_visual_fix"
+    },
+    {
+      "id": "villager_farmer_build",
+      "name": "Nông dân — Build/Hammering Spritesheet (4 hướng × 4 frame, 5 FPS)",
+      "category": "villagers",
+      "filePath": "/assets/villagers/villager_farmer_build_sheet.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1536,
+      "displayWidth": 32,
+      "displayHeight": 48,
+      "origin": {
+        "x": 0.5,
+        "y": 0.9
+      },
+      "animationRequirements": {
+        "frameWidth": 256,
+        "frameHeight": 384,
+        "directions": ["south", "west", "east", "north"],
+        "states": {
+          "build": 4
+        },
+        "fps": 5
+      },
+      "priority": "must_have",
+      "status": "integrated_visual_fix"
+    },
+    {
+      "id": "building_straw_house_construction",
+      "name": "Nhà tranh — Construction Stages Sheet (2×2, 512×512/frame)",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_straw_house_construction_sheet.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "displayWidth": 82,
+      "displayHeight": 82,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.86
+      },
+      "priority": "must_have",
+      "status": "integrated_visual_fix"
     }
   ]
 }

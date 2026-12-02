@@ -7,6 +7,7 @@ type ShowcaseCategory =
   | 'scale_comparison'
   | 'terrain'
   | 'buildings'
+  | 'construction'
   | 'trees'
   | 'villagers'
   | 'crops'
@@ -14,6 +15,7 @@ type ShowcaseCategory =
   | 'icons'
 
 type BgMode = 'checker' | 'meadow' | 'dark' | 'paper'
+type AnimDir = 'south' | 'west' | 'east' | 'north'
 
 interface ShowcaseItem {
   id: string
@@ -26,19 +28,32 @@ interface ShowcaseItem {
   displayHeight: number
   footprint?: { width: number; height: number }
   origin: { x: number; y: number }
-  animated?: boolean
+  sheet?: {
+    cols: number
+    rows: number
+    frameWidth: number
+    frameHeight: number
+    fps: number
+  }
+}
+
+const DIR_ROW: Record<AnimDir, number> = {
+  south: 0,
+  west: 1,
+  east: 2,
+  north: 3,
 }
 
 const SHOWCASE_ITEMS: ShowcaseItem[] = [
   {
     id: 'visual_test_diorama',
-    name: 'Visual Test Scenario (Toàn bộ 9 HD Assets)',
+    name: 'Visual Test Scenario (Toàn bộ HD Assets)',
     category: 'visual_test_scenario',
     filePath: '/assets/buildings/building_straw_house.webp',
     sourceWidth: 512,
     sourceHeight: 512,
-    displayWidth: 620,
-    displayHeight: 340,
+    displayWidth: 640,
+    displayHeight: 360,
     origin: { x: 0.5, y: 0.5 },
   },
   {
@@ -91,7 +106,7 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'terrain_riverbank_transition',
-    name: 'Chuyển tiếp bờ sông (Riverbank)',
+    name: 'Bờ sông trang trí (Riverbank SE)',
     category: 'terrain',
     filePath: '/assets/terrain/terrain_riverbank_transition.webp',
     sourceWidth: 256,
@@ -126,16 +141,17 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     origin: { x: 0.5, y: 0.9 },
   },
   {
-    id: 'building_communal_house',
-    name: 'Đình làng (Chưa có ảnh HD)',
-    category: 'buildings',
-    filePath: '/assets/buildings/building_communal_house.webp',
+    id: 'building_straw_house_construction',
+    name: 'Nhà tranh — 4 giai đoạn thi công (2×2)',
+    category: 'construction',
+    filePath: '/assets/buildings/building_straw_house_construction_sheet.webp',
     sourceWidth: 1024,
     sourceHeight: 1024,
     displayWidth: 82,
     displayHeight: 82,
     footprint: { width: 2, height: 2 },
-    origin: { x: 0.5, y: 0.85 },
+    origin: { x: 0.5, y: 0.86 },
+    sheet: { cols: 2, rows: 2, frameWidth: 512, frameHeight: 512, fps: 0 },
   },
   {
     id: 'nature_timber_tree',
@@ -162,8 +178,34 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
     origin: { x: 0.5, y: 0.88 },
   },
   {
+    id: 'villager_farmer_walk',
+    name: 'Nông dân — Walk Animation (8 FPS, 4 hướng)',
+    category: 'villagers',
+    filePath: '/assets/villagers/villager_farmer_walk_sheet.webp',
+    sourceWidth: 1024,
+    sourceHeight: 1536,
+    displayWidth: 30,
+    displayHeight: 45,
+    footprint: { width: 1, height: 1 },
+    origin: { x: 0.5, y: 0.9 },
+    sheet: { cols: 4, rows: 4, frameWidth: 256, frameHeight: 384, fps: 8 },
+  },
+  {
+    id: 'villager_farmer_build',
+    name: 'Nông dân — Build Animation (5 FPS, 4 hướng)',
+    category: 'villagers',
+    filePath: '/assets/villagers/villager_farmer_build_sheet.webp',
+    sourceWidth: 1024,
+    sourceHeight: 1536,
+    displayWidth: 32,
+    displayHeight: 48,
+    footprint: { width: 1, height: 1 },
+    origin: { x: 0.5, y: 0.9 },
+    sheet: { cols: 4, rows: 4, frameWidth: 256, frameHeight: 384, fps: 5 },
+  },
+  {
     id: 'villager_farmer_base',
-    name: 'Nông dân mẫu (Áo bà ba + Nón lá)',
+    name: 'Nông dân — Idle tĩnh (256×384)',
     category: 'villagers',
     filePath: '/assets/villagers/villager_farmer_base_sheet.webp',
     sourceWidth: 256,
@@ -243,6 +285,11 @@ export function AssetShowcaseModal({
     initialCategory === 'visual_test_scenario' ? 1.5 : 2,
   )
   const [bgMode, setBgMode] = useState<BgMode>('checker')
+  const [terrainRepeat, setTerrainRepeat] = useState<1 | 3 | 5>(3)
+  const [animDir, setAnimDir] = useState<AnimDir>('south')
+  const [playing, setPlaying] = useState<boolean>(true)
+  const [animFrame, setAnimFrame] = useState<number>(0)
+  const [constructionStage, setConstructionStage] = useState<0 | 1 | 2 | 3>(0)
   const [showFootprint, setShowFootprint] = useState<boolean>(
     initialCategory !== 'visual_test_scenario',
   )
@@ -265,7 +312,15 @@ export function AssetShowcaseModal({
     filtered[0] ??
     SHOWCASE_ITEMS[0]
 
-  // Preload all 9 First Visual Test Pack HD images for the Visual Test Scenario & Scale Comparison
+  useEffect(() => {
+    if (!open || !playing || !item.sheet || item.sheet.fps <= 0) return
+    const ms = Math.round(1000 / item.sheet.fps)
+    const id = window.setInterval(() => {
+      setAnimFrame((f) => (f + 1) % (item.sheet?.cols ?? 4))
+    }, ms)
+    return () => window.clearInterval(id)
+  }, [open, playing, item.sheet])
+
   useEffect(() => {
     if (!open) return
     let cancelled = false
@@ -325,7 +380,6 @@ export function AssetShowcaseModal({
     ctx.imageSmoothingEnabled = true
     ctx.imageSmoothingQuality = 'high'
 
-    // Background
     if (item.category !== 'visual_test_scenario') {
       if (bgMode === 'checker') {
         const sq = 16
@@ -350,7 +404,10 @@ export function AssetShowcaseModal({
     ctx.save()
     ctx.translate(
       W / 2,
-      H / 2 + (item.category === 'visual_test_scenario' ? 0 : 28),
+      H / 2 +
+        (item.category === 'visual_test_scenario' || item.category === 'terrain'
+          ? 0
+          : 28),
     )
     ctx.scale(zoom, zoom)
 
@@ -362,10 +419,8 @@ export function AssetShowcaseModal({
     }
 
     if (item.category === 'visual_test_scenario') {
-      // Development-only Live Composition Diorama showcasing ALL 9 HD assets together
       const halfW = 240
       const halfH = 140
-      // 1. Seamless Grass meadow background
       if (packImages.grass) {
         const pat = ctx.createPattern(packImages.grass, 'repeat')
         if (pat && typeof DOMMatrix !== 'undefined' && 'setTransform' in pat) {
@@ -377,7 +432,6 @@ export function AssetShowcaseModal({
       }
       ctx.fillRect(-halfW, -halfH, halfW * 2, halfH * 2)
 
-      // 2. Curved Dirt Path across the village yard
       if (packImages.dirt) {
         ctx.save()
         ctx.beginPath()
@@ -400,7 +454,6 @@ export function AssetShowcaseModal({
         ctx.restore()
       }
 
-      // 3. Diagonal River & Riverbank Transition in bottom-right corner
       ctx.save()
       ctx.beginPath()
       ctx.moveTo(45, halfH)
@@ -424,11 +477,6 @@ export function AssetShowcaseModal({
       ctx.fillRect(-halfW, -halfH, halfW * 2, halfH * 2)
       ctx.restore()
 
-      if (packImages.riverbank) {
-        ctx.drawImage(packImages.riverbank, 68, -28, 170, 170)
-      }
-
-      // 4. Depth-sorted Bamboo Clump, Timber Trees, Straw House, Storehouse & Farmer NPC
       if (packImages.bamboo) {
         drawShadow(-145, -16, 22, 9)
         ctx.drawImage(packImages.bamboo, -172, -88, 54, 81)
@@ -482,6 +530,59 @@ export function AssetShowcaseModal({
         drawShadow(64, 8, 24, 10)
         ctx.drawImage(packImages.tree, 34, -68, 58, 87)
       }
+    } else if (
+      item.category === 'terrain' &&
+      loadedImg &&
+      item.id !== 'terrain_riverbank_transition'
+    ) {
+      // Seamless 1x1, 3x3, or 5x5 repeat preview to verify zero seams
+      const tileDraw = 40
+      const total = terrainRepeat * tileDraw
+      const start = -total / 2
+      for (let ry = 0; ry < terrainRepeat; ry++) {
+        for (let rx = 0; rx < terrainRepeat; rx++) {
+          ctx.drawImage(
+            loadedImg,
+            start + rx * tileDraw,
+            start + ry * tileDraw,
+            tileDraw + 0.3,
+            tileDraw + 0.3,
+          )
+        }
+      }
+    } else if (item.category === 'construction' && loadedImg && item.sheet) {
+      const col = constructionStage % 2
+      const row = Math.floor(constructionStage / 2)
+      const dx = -item.displayWidth * item.origin.x
+      const dy = -item.displayHeight * item.origin.y + 8
+      ctx.drawImage(
+        loadedImg,
+        col * item.sheet.frameWidth,
+        row * item.sheet.frameHeight,
+        item.sheet.frameWidth,
+        item.sheet.frameHeight,
+        dx,
+        dy,
+        item.displayWidth,
+        item.displayHeight,
+      )
+    } else if (item.sheet && loadedImg) {
+      const row = DIR_ROW[animDir]
+      const col = animFrame % item.sheet.cols
+      const dx = -item.displayWidth * item.origin.x
+      const dy = -item.displayHeight * item.origin.y + 8
+      drawShadow(0, 8, 12, 5)
+      ctx.drawImage(
+        loadedImg,
+        col * item.sheet.frameWidth,
+        row * item.sheet.frameHeight,
+        item.sheet.frameWidth,
+        item.sheet.frameHeight,
+        dx,
+        dy,
+        item.displayWidth,
+        item.displayHeight,
+      )
     } else if (loadedImg) {
       const dx = -item.displayWidth * item.origin.x
       const dy = -item.displayHeight * item.origin.y + 8
@@ -495,6 +596,7 @@ export function AssetShowcaseModal({
 
     if (
       item.category !== 'visual_test_scenario' &&
+      item.category !== 'terrain' &&
       showFootprint &&
       item.footprint &&
       item.category !== 'scale_comparison'
@@ -505,7 +607,11 @@ export function AssetShowcaseModal({
       ctx.lineWidth = 1
       ctx.strokeRect(-fw / 2, -fh + 10, fw, fh)
     }
-    if (item.category !== 'visual_test_scenario' && showDepthAnchor) {
+    if (
+      item.category !== 'visual_test_scenario' &&
+      item.category !== 'terrain' &&
+      showDepthAnchor
+    ) {
       ctx.strokeStyle = '#dc2626'
       ctx.lineWidth = 0.8
       ctx.setLineDash([3, 3])
@@ -515,7 +621,11 @@ export function AssetShowcaseModal({
       ctx.stroke()
       ctx.setLineDash([])
     }
-    if (item.category !== 'visual_test_scenario' && showOrigin) {
+    if (
+      item.category !== 'visual_test_scenario' &&
+      item.category !== 'terrain' &&
+      showOrigin
+    ) {
       ctx.strokeStyle = '#d97706'
       ctx.lineWidth = 1.2
       ctx.beginPath()
@@ -532,6 +642,10 @@ export function AssetShowcaseModal({
     item,
     zoom,
     bgMode,
+    terrainRepeat,
+    animDir,
+    animFrame,
+    constructionStage,
     showFootprint,
     showOrigin,
     showDepthAnchor,
@@ -550,7 +664,7 @@ export function AssetShowcaseModal({
     >
       <div
         className="menu-card"
-        style={{ width: 'min(960px, 95vw)', maxHeight: '92vh' }}
+        style={{ width: 'min(980px, 95vw)', maxHeight: '92vh' }}
       >
         <div
           style={{
@@ -571,12 +685,13 @@ export function AssetShowcaseModal({
         <div className="switches" style={{ flexWrap: 'wrap' }}>
           {(
             [
-              ['visual_test_scenario', 'Visual Test Scenario (9 HD)'],
+              ['visual_test_scenario', 'Visual Test Scenario'],
               ['scale_comparison', 'So sánh tỷ lệ'],
-              ['terrain', 'Địa hình (4 HD)'],
+              ['terrain', 'Địa hình (3×3 / 5×5)'],
               ['buildings', `Công trình (2/${catalogs.buildings.length} HD)`],
+              ['construction', 'Thi công (4 giai đoạn)'],
               ['trees', 'Cây cối (2 HD)'],
-              ['villagers', 'Nhân vật (1 HD)'],
+              ['villagers', 'Nhân vật (Walk/Build)'],
               ['crops', `Cây trồng (${catalogs.crops.length})`],
               ['animals', `Vật nuôi (${catalogs.animals.length})`],
               ['icons', `Icon (${catalogs.resources.length})`],
@@ -600,7 +715,7 @@ export function AssetShowcaseModal({
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: '230px 1fr',
+            gridTemplateColumns: '240px 1fr',
             gap: '0.75rem',
             alignItems: 'start',
           }}
@@ -677,65 +792,119 @@ export function AssetShowcaseModal({
                   {Math.round(z * 100)}%
                 </button>
               ))}
-              {item.category !== 'visual_test_scenario' && (
+              {item.category === 'terrain' &&
+                item.id !== 'terrain_riverbank_transition' && (
+                  <>
+                    {([1, 3, 5] as const).map((rep) => (
+                      <button
+                        key={rep}
+                        type="button"
+                        aria-pressed={terrainRepeat === rep}
+                        onClick={() => setTerrainRepeat(rep)}
+                      >
+                        Lặp {rep}×{rep}
+                      </button>
+                    ))}
+                  </>
+                )}
+              {item.category === 'construction' && (
                 <>
+                  {(
+                    [
+                      [0, 'F0: Móng (0–25%)'],
+                      [1, 'F1: Khung (25–50%)'],
+                      [2, 'F2: Mái (50–99%)'],
+                      [3, 'F3: Hoàn thiện'],
+                    ] as const
+                  ).map(([st, label]) => (
+                    <button
+                      key={st}
+                      type="button"
+                      aria-pressed={constructionStage === st}
+                      onClick={() => setConstructionStage(st)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </>
+              )}
+              {item.sheet && item.sheet.fps > 0 && (
+                <>
+                  {(['south', 'west', 'east', 'north'] as const).map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      aria-pressed={animDir === d}
+                      onClick={() => setAnimDir(d)}
+                    >
+                      {d.toUpperCase()}
+                    </button>
+                  ))}
                   <button
                     type="button"
-                    aria-pressed={bgMode === 'checker'}
-                    onClick={() => setBgMode('checker')}
+                    aria-pressed={playing}
+                    onClick={() => setPlaying((v) => !v)}
                   >
-                    Trong suốt
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={bgMode === 'meadow'}
-                    onClick={() => setBgMode('meadow')}
-                  >
-                    Cỏ
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={bgMode === 'dark'}
-                    onClick={() => setBgMode('dark')}
-                  >
-                    Tối
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={bgMode === 'paper'}
-                    onClick={() => setBgMode('paper')}
-                  >
-                    Giấy dó
+                    {playing
+                      ? `Tạm dừng (F${animFrame})`
+                      : `Phát (F${animFrame})`}
                   </button>
                 </>
               )}
+              {item.category !== 'visual_test_scenario' &&
+                item.category !== 'terrain' && (
+                  <>
+                    <button
+                      type="button"
+                      aria-pressed={bgMode === 'checker'}
+                      onClick={() => setBgMode('checker')}
+                    >
+                      Trong suốt
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={bgMode === 'meadow'}
+                      onClick={() => setBgMode('meadow')}
+                    >
+                      Cỏ
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={bgMode === 'dark'}
+                      onClick={() => setBgMode('dark')}
+                    >
+                      Tối
+                    </button>
+                  </>
+                )}
             </div>
 
-            {item.category !== 'visual_test_scenario' && (
-              <div className="switches" style={{ flexWrap: 'wrap' }}>
-                <button
-                  type="button"
-                  aria-pressed={showFootprint}
-                  onClick={() => setShowFootprint((v) => !v)}
-                >
-                  Footprint (Xanh)
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={showOrigin}
-                  onClick={() => setShowOrigin((v) => !v)}
-                >
-                  Origin (Cam)
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={showDepthAnchor}
-                  onClick={() => setShowDepthAnchor((v) => !v)}
-                >
-                  Depth Anchor (Đỏ)
-                </button>
-              </div>
-            )}
+            {item.category !== 'visual_test_scenario' &&
+              item.category !== 'terrain' && (
+                <div className="switches" style={{ flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    aria-pressed={showFootprint}
+                    onClick={() => setShowFootprint((v) => !v)}
+                  >
+                    Footprint (Xanh)
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={showOrigin}
+                    onClick={() => setShowOrigin((v) => !v)}
+                  >
+                    Origin (Cam)
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={showDepthAnchor}
+                    onClick={() => setShowDepthAnchor((v) => !v)}
+                  >
+                    Depth Anchor (Đỏ)
+                  </button>
+                </div>
+              )}
 
             <canvas
               ref={canvasRef}

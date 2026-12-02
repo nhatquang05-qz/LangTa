@@ -286,6 +286,12 @@ function drawConstructionVisual(
   g.lineStyle(1, 0x1f2b22, 1).strokeCircle(x + w - 7, y + h - 7, 4)
 }
 
+export function resolveConstructionStageFrame(progress: number): 0 | 1 | 2 {
+  if (progress <= 0.25) return 0
+  if (progress <= 0.5) return 1
+  return 2
+}
+
 export class BuildingRenderer {
   private readonly scene: Phaser.Scene
   private readonly visuals = new Map<
@@ -293,6 +299,7 @@ export class BuildingRenderer {
     {
       g: Phaser.GameObjects.Graphics
       sprite?: Phaser.GameObjects.Image
+      lastStatus: BuildingInstance['status']
       signature: string
     }
   >()
@@ -311,6 +318,28 @@ export class BuildingRenderer {
     if (!this.scene.textures.exists(key)) return null
     const tex = this.scene.textures.get(key)
     return tex && tex.key !== '__MISSING' ? key : null
+  }
+
+  private getHDConstructionSheetKey(definitionId: string): string | null {
+    const key = `building_${definitionId}_construction`
+    if (!this.scene.textures.exists(key)) return null
+    const tex = this.scene.textures.get(key)
+    return tex && tex.key !== '__MISSING' ? key : null
+  }
+
+  private playCompletionEffect(cx: number, cy: number, radius: number) {
+    const ring = this.scene.add
+      .circle(cx, cy, radius * 0.45, 0xffe885, 0.28)
+      .setStrokeStyle(2.5, 0xfff5c0, 0.95)
+      .setDepth(17)
+    this.scene.tweens.add({
+      targets: ring,
+      scale: 1.85,
+      alpha: 0,
+      duration: 650,
+      ease: 'Cubic.easeOut',
+      onComplete: () => ring.destroy(),
+    })
   }
 
   syncBuildings(
@@ -341,7 +370,14 @@ export class BuildingRenderer {
         building.status === 'completed'
           ? this.getHDBuildingTextureKey(building.definitionId)
           : null
-      const signature = `${building.definitionId}:${building.x}:${building.y}:${building.rotation}:${building.status}:${pct}:${site?.status ?? ''}:${tileSizePx}:${hdKey ?? ''}`
+      const hdConstructKey =
+        building.status !== 'completed'
+          ? this.getHDConstructionSheetKey(building.definitionId)
+          : null
+      const stageFrame = hdConstructKey
+        ? resolveConstructionStageFrame(building.constructionProgress)
+        : -1
+      const signature = `${building.definitionId}:${building.x}:${building.y}:${building.rotation}:${building.status}:${pct}:${site?.status ?? ''}:${tileSizePx}:${hdKey ?? ''}:${hdConstructKey ?? ''}:${stageFrame}`
       const existing = this.visuals.get(building.id)
       if (existing && existing.signature === signature) continue
 
@@ -349,19 +385,32 @@ export class BuildingRenderer {
       g.clear()
       const fp = rotateFootprint(def.footprint, building.rotation)
       const baseDepth = 2 + (building.y + fp.height) * 0.01
+      const x = building.x * tileSizePx
+      const y = building.y * tileSizePx
+      const w = fp.width * tileSizePx
+      const h = fp.height * tileSizePx
+      const originY = def.id === 'storehouse' ? 0.9 : 0.86
+      const visualScale = 1.28
+
+      // Trigger celebratory completion effect only when transitioning from under_construction -> completed
+      if (
+        existing &&
+        existing.lastStatus !== 'completed' &&
+        building.status === 'completed'
+      ) {
+        this.playCompletionEffect(
+          x + w * 0.5,
+          y + h * 0.6,
+          Math.max(w, h) * 0.55,
+        )
+      }
 
       if (building.status === 'completed' && hdKey) {
-        const x = building.x * tileSizePx
-        const y = building.y * tileSizePx
-        const w = fp.width * tileSizePx
-        const h = fp.height * tileSizePx
-        // Soft elliptical ground shadow underneath HD building
+        // Soft elliptical ground shadow underneath completed HD building
         g.setDepth(baseDepth - 0.002)
         g.fillStyle(0x182b1c, 0.28)
         g.fillEllipse(x + w * 0.52, y + h * 0.88, w * 1.08, h * 0.44)
 
-        const originY = def.id === 'storehouse' ? 0.9 : 0.86
-        const visualScale = 1.28
         const sprite = existing?.sprite
           ? existing.sprite.setTexture(hdKey)
           : this.scene.add.image(0, 0, hdKey)
@@ -372,7 +421,56 @@ export class BuildingRenderer {
           .setFlipX(building.rotation === 90 || building.rotation === 270)
           .setDepth(baseDepth)
           .setVisible(true)
-        this.visuals.set(building.id, { g, sprite, signature })
+        this.visuals.set(building.id, {
+          g,
+          sprite,
+          lastStatus: building.status,
+          signature,
+        })
+      } else if (building.status !== 'completed' && hdConstructKey) {
+        // Progress-based HD construction stage (0: 0-25%, 1: 25-50%, 2: 50-99%) — never time-looped
+        const sprite = existing?.sprite
+          ? existing.sprite.setTexture(hdConstructKey, stageFrame)
+          : this.scene.add.image(0, 0, hdConstructKey, stageFrame)
+        sprite
+          .setOrigin(0.5, originY)
+          .setPosition(x + w * 0.5, y + h)
+          .setDisplaySize(w * visualScale, h * visualScale)
+          .setFlipX(building.rotation === 90 || building.rotation === 270)
+          .setDepth(baseDepth)
+          .setVisible(true)
+
+        // Subtle progress bar + status indicator over the construction site
+        g.setDepth(baseDepth + 0.003)
+        const barW = Math.max(24, w - 10)
+        const barX = x + (w - barW) / 2
+        const barY = y + h + 2
+        g.fillStyle(0x1b2620, 0.82).fillRoundedRect(barX, barY, barW, 5, 2)
+        g.fillStyle(
+          site?.status === 'PAUSED'
+            ? 0xd69e2e
+            : site?.status === 'WAITING_MATERIALS'
+              ? 0xe07a5f
+              : 0x62c370,
+          1,
+        ).fillRoundedRect(
+          barX + 1,
+          barY + 1,
+          Math.max(
+            2,
+            (barW - 2) *
+              Math.min(1, Math.max(0, building.constructionProgress)),
+          ),
+          3,
+          1,
+        )
+
+        this.visuals.set(building.id, {
+          g,
+          sprite,
+          lastStatus: building.status,
+          signature,
+        })
       } else {
         existing?.sprite?.setVisible(false)
         g.setDepth(baseDepth)
@@ -384,6 +482,7 @@ export class BuildingRenderer {
         this.visuals.set(building.id, {
           g,
           sprite: existing?.sprite,
+          lastStatus: building.status,
           signature,
         })
       }

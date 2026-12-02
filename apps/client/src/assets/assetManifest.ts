@@ -12,7 +12,8 @@ export type AssetCategory =
   | 'ui'
   | 'audio'
 
-export type AssetFormat = 'webp' | 'png' | 'atlas' | 'procedural'
+export type AssetFormat =
+  'webp' | 'png' | 'spritesheet' | 'atlas' | 'procedural'
 
 export interface AssetManifestEntry {
   key: string
@@ -181,6 +182,54 @@ export const ASSET_MANIFEST: readonly AssetManifestEntry[] = Object.freeze([
     author: 'LangTa HD Art Pipeline',
     status: 'hd_ready',
     version: '0.2.0-hd',
+  },
+  {
+    key: 'villager_farmer_walk',
+    category: 'villagers',
+    path: '/assets/villagers/villager_farmer_walk_sheet.webp',
+    atlasPath: null,
+    format: 'spritesheet',
+    filterMode: 'LINEAR',
+    frameWidth: 256,
+    frameHeight: 384,
+    originX: 0.5,
+    originY: 0.9,
+    license: 'commissioned',
+    author: 'LangTa HD Art Pipeline',
+    status: 'hd_ready',
+    version: '0.3.0-fix',
+  },
+  {
+    key: 'villager_farmer_build',
+    category: 'villagers',
+    path: '/assets/villagers/villager_farmer_build_sheet.webp',
+    atlasPath: null,
+    format: 'spritesheet',
+    filterMode: 'LINEAR',
+    frameWidth: 256,
+    frameHeight: 384,
+    originX: 0.5,
+    originY: 0.9,
+    license: 'commissioned',
+    author: 'LangTa HD Art Pipeline',
+    status: 'hd_ready',
+    version: '0.3.0-fix',
+  },
+  {
+    key: 'building_straw_house_construction',
+    category: 'buildings',
+    path: '/assets/buildings/building_straw_house_construction_sheet.webp',
+    atlasPath: null,
+    format: 'spritesheet',
+    filterMode: 'LINEAR',
+    frameWidth: 512,
+    frameHeight: 512,
+    originX: 0.5,
+    originY: 0.86,
+    license: 'commissioned',
+    author: 'LangTa HD Art Pipeline',
+    status: 'hd_ready',
+    version: '0.3.0-fix',
   },
 
   // === Procedural Fallback Entries (Pending Future Visual Phases) ===

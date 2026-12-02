@@ -1,0 +1,39 @@
+{
+  "walk": {
+    "file": "villagers/villager_farmer_walk_sheet.webp",
+    "frameWidth": 256,
+    "frameHeight": 384,
+    "directions": {
+      "south": [0, 1, 2, 3],
+      "west": [4, 5, 6, 7],
+      "east": [8, 9, 10, 11],
+      "north": [12, 13, 14, 15]
+    },
+    "suggestedFrameRate": 8
+  },
+  "build": {
+    "file": "villagers/villager_farmer_build_sheet.webp",
+    "frameWidth": 256,
+    "frameHeight": 384,
+    "directions": {
+      "south": [0, 1, 2, 3],
+      "west": [4, 5, 6, 7],
+      "east": [8, 9, 10, 11],
+      "north": [12, 13, 14, 15]
+    },
+    "suggestedFrameRate": 5,
+    "note": "West mirrored from east; bench included. Check foot anchors visually."
+  },
+  "construction": {
+    "file": "buildings/building_straw_house_construction_sheet.webp",
+    "frameWidth": 512,
+    "frameHeight": 512,
+    "frames": {
+      "foundation": 0,
+      "frame": 1,
+      "partial_roof": 2,
+      "finished_preview": 3
+    },
+    "note": "Keep existing completed house texture unless visual comparison confirms compatible footprint and origin."
+  }
+}
