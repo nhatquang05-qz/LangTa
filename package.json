@@ -14,7 +14,8 @@
     "typecheck": "tsc -p tsconfig.packages.json && tsc -b apps/client && npm run typecheck --workspace @langta/server",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "assets:validate": "node scripts/validate-assets.mjs"
   },
   "keywords": [],
   "author": "",

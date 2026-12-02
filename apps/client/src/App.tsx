@@ -23,6 +23,7 @@ import { SaveAccountPanel } from './components/SaveAccountPanel'
 import { CommunityPanel } from './components/CommunityPanel'
 import { GuidePanel } from './components/GuidePanel'
 import { MainMenuModal } from './components/MainMenuModal'
+import { AssetShowcaseModal } from './components/AssetShowcaseModal'
 import { Minimap } from './components/Minimap'
 import { TileInspector } from './components/TileInspector'
 import './App.css'
@@ -110,6 +111,11 @@ export default function App() {
 
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [inspectorCollapsed, setInspectorCollapsed] = useState(false)
+  const [showcaseOpen, setShowcaseOpen] = useState(() =>
+    typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search).get('showcase') === '1'
+      : false,
+  )
   const [seed, setSeed] = useState(defaultSeed)
   const [size, setSize] = useState(defaultSize)
   const [regionId, setRegionId] = useState<RegionId>('bac_bo')
@@ -597,6 +603,13 @@ export default function App() {
                 >
                   Paths
                 </button>
+                <button
+                  type="button"
+                  aria-pressed={showcaseOpen}
+                  onClick={() => setShowcaseOpen(true)}
+                >
+                  Showcase
+                </button>
               </div>
               <form
                 className="dev-regen-row"
@@ -690,6 +703,10 @@ export default function App() {
       </div>
 
       <MainMenuModal />
+      <AssetShowcaseModal
+        open={showcaseOpen}
+        onClose={() => setShowcaseOpen(false)}
+      />
     </div>
   )
 }

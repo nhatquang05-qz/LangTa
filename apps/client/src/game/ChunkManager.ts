@@ -159,6 +159,7 @@ export class ChunkManager {
     const maxCy = Math.ceil(w.height / cs) - 1
 
     const view = camera.worldView
+    if (view.width <= 0 || view.height <= 0) return
     const pad = this.config.paddingChunks
     const minVisibleCx = Math.max(0, Math.floor(view.x / chunkWorldPx) - pad)
     const maxVisibleCx = Math.min(

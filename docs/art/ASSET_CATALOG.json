@@ -1,0 +1,3668 @@
+{
+  "version": "1.0.0-visual-phase-01",
+  "generatedAt": "2026-12-03",
+  "artDirection": "High-Resolution Stylized 2D Vietnamese Village (Non-Pixel Art)",
+  "logicalTileSizePx": 32,
+  "defaultWorldSizeTiles": 256,
+  "cameraZoom": {
+    "default": 1,
+    "min": 0.5,
+    "max": 3
+  },
+  "totalAssets": 203,
+  "assets": [
+    {
+      "id": "terrain_grass",
+      "name": "Đất cỏ",
+      "category": "terrain",
+      "filePath": "/assets/terrain/terrain_grass.webp",
+      "sourceWidth": 256,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0,
+        "y": 0
+      },
+      "priority": "must_have",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "terrain_fertile_soil",
+      "name": "Đất phù sa",
+      "category": "terrain",
+      "filePath": "/assets/terrain/terrain_fertile_soil.webp",
+      "sourceWidth": 256,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0,
+        "y": 0
+      },
+      "priority": "must_have",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "terrain_dirt",
+      "name": "Đất nện",
+      "category": "terrain",
+      "filePath": "/assets/terrain/terrain_dirt.webp",
+      "sourceWidth": 256,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0,
+        "y": 0
+      },
+      "priority": "must_have",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "terrain_sand",
+      "name": "Bãi cát",
+      "category": "terrain",
+      "filePath": "/assets/terrain/terrain_sand.webp",
+      "sourceWidth": 256,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0,
+        "y": 0
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "terrain_shallow_water",
+      "name": "Nước nông",
+      "category": "terrain",
+      "filePath": "/assets/terrain/terrain_shallow_water.webp",
+      "sourceWidth": 256,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0,
+        "y": 0
+      },
+      "priority": "must_have",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "terrain_deep_water",
+      "name": "Nước sâu",
+      "category": "terrain",
+      "filePath": "/assets/terrain/terrain_deep_water.webp",
+      "sourceWidth": 256,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0,
+        "y": 0
+      },
+      "priority": "must_have",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "terrain_forest",
+      "name": "Rừng",
+      "category": "terrain",
+      "filePath": "/assets/terrain/terrain_forest.webp",
+      "sourceWidth": 256,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0,
+        "y": 0
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "terrain_clay_deposit",
+      "name": "Bãi đất sét",
+      "category": "terrain",
+      "filePath": "/assets/terrain/terrain_clay_deposit.webp",
+      "sourceWidth": 256,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0,
+        "y": 0
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "terrain_stone_deposit",
+      "name": "Bãi đá",
+      "category": "terrain",
+      "filePath": "/assets/terrain/terrain_stone_deposit.webp",
+      "sourceWidth": 256,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0,
+        "y": 0
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "terrain_ore_deposit",
+      "name": "Vỉa quặng",
+      "category": "terrain",
+      "filePath": "/assets/terrain/terrain_ore_deposit.webp",
+      "sourceWidth": 256,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0,
+        "y": 0
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "terrain_riverbank_transition",
+      "name": "Chuyển tiếp bờ sông",
+      "category": "terrain",
+      "filePath": "/assets/terrain/terrain_riverbank_transition.webp",
+      "sourceWidth": 256,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0,
+        "y": 0
+      },
+      "priority": "must_have",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "terrain_pond_edge",
+      "name": "Chuyển tiếp bờ ao làng",
+      "category": "terrain",
+      "filePath": "/assets/terrain/terrain_pond_edge.webp",
+      "sourceWidth": 256,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0,
+        "y": 0
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "terrain_dirt_road_curved",
+      "name": "Đường đất làng uốn lượn (autotile)",
+      "category": "terrain",
+      "filePath": "/assets/terrain/terrain_dirt_road_curved.webp",
+      "sourceWidth": 256,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0,
+        "y": 0
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "terrain_mud_wet",
+      "name": "Đất bùn ẩm ven ruộng/sông",
+      "category": "terrain",
+      "filePath": "/assets/terrain/terrain_mud_wet.webp",
+      "sourceWidth": 256,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0,
+        "y": 0
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "nature_timber_tree",
+      "name": "Cây gỗ tự nhiên",
+      "category": "nature",
+      "filePath": "/assets/trees/nature_timber_tree.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 768,
+      "displayWidth": 64,
+      "displayHeight": 96,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.88
+      },
+      "priority": "must_have",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "nature_bamboo_clump",
+      "name": "Bụi tre làng",
+      "category": "nature",
+      "filePath": "/assets/trees/nature_bamboo_clump.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 768,
+      "displayWidth": 64,
+      "displayHeight": 96,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.88
+      },
+      "priority": "must_have",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "nature_grass_tuft",
+      "name": "Bụi cỏ nhỏ",
+      "category": "nature",
+      "filePath": "/assets/trees/nature_grass_tuft.webp",
+      "sourceWidth": 256,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.88
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "nature_pebble",
+      "name": "Sỏi nhỏ",
+      "category": "nature",
+      "filePath": "/assets/trees/nature_pebble.webp",
+      "sourceWidth": 256,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.88
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "nature_boulder",
+      "name": "Tảng đá lớn",
+      "category": "nature",
+      "filePath": "/assets/trees/nature_boulder.webp",
+      "sourceWidth": 256,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.88
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "nature_coconut_tree",
+      "name": "Cây dừa Nam Bộ",
+      "category": "nature",
+      "filePath": "/assets/trees/nature_coconut_tree.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 768,
+      "displayWidth": 64,
+      "displayHeight": 96,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.88
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "nature_banana_tree",
+      "name": "Bụi chuối quê",
+      "category": "nature",
+      "filePath": "/assets/trees/nature_banana_tree.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 56,
+      "displayHeight": 64,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.88
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "nature_banyan_wild",
+      "name": "Cây đa cổ thụ",
+      "category": "nature",
+      "filePath": "/assets/trees/nature_banyan_wild.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "displayWidth": 128,
+      "displayHeight": 128,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.88
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "nature_bush_cluster",
+      "name": "Bụi cây rậm ven đường",
+      "category": "nature",
+      "filePath": "/assets/trees/nature_bush_cluster.webp",
+      "sourceWidth": 256,
+      "sourceHeight": 256,
+      "displayWidth": 36,
+      "displayHeight": 36,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.88
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "nature_wildflowers",
+      "name": "Cụm hoa dại đồng cỏ",
+      "category": "nature",
+      "filePath": "/assets/trees/nature_wildflowers.webp",
+      "sourceWidth": 256,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "footprint": {
+        "width": 1,
+        "height": 1
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.88
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_straw_house",
+      "name": "Nhà tranh",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_straw_house.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "must_have",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_tile_house",
+      "name": "Nhà gỗ mái ngói",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_tile_house.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_three_bay_house",
+      "name": "Nhà ba gian",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_three_bay_house.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_stilt_house",
+      "name": "Nhà sàn",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_stilt_house.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_well",
+      "name": "Giếng làng",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_well.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "must_have",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_community_kitchen",
+      "name": "Bếp ăn tập thể",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_community_kitchen.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_bath_house",
+      "name": "Nhà tắm",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_bath_house.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_tea_stall",
+      "name": "Quán nước",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_tea_stall.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_clinic",
+      "name": "Trạm y tế",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_clinic.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_rice_field",
+      "name": "Ruộng lúa",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_rice_field.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "displayWidth": 96,
+      "displayHeight": 110,
+      "footprint": {
+        "width": 3,
+        "height": 3
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "must_have",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_vegetable_garden",
+      "name": "Vườn rau",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_vegetable_garden.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "displayWidth": 96,
+      "displayHeight": 110,
+      "footprint": {
+        "width": 3,
+        "height": 3
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_corn_field",
+      "name": "Ruộng ngô",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_corn_field.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "displayWidth": 96,
+      "displayHeight": 110,
+      "footprint": {
+        "width": 3,
+        "height": 3
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_cane_field",
+      "name": "Vườn mía",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_cane_field.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "displayWidth": 96,
+      "displayHeight": 110,
+      "footprint": {
+        "width": 3,
+        "height": 3
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_orchard",
+      "name": "Vườn trái cây",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_orchard.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "displayWidth": 96,
+      "displayHeight": 110,
+      "footprint": {
+        "width": 3,
+        "height": 3
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_fish_pond",
+      "name": "Ao cá",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_fish_pond.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "displayWidth": 96,
+      "displayHeight": 110,
+      "footprint": {
+        "width": 3,
+        "height": 3
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_chicken_coop",
+      "name": "Chuồng gà",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_chicken_coop.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "displayWidth": 96,
+      "displayHeight": 110,
+      "footprint": {
+        "width": 3,
+        "height": 3
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_duck_pen",
+      "name": "Chuồng vịt",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_duck_pen.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "displayWidth": 96,
+      "displayHeight": 110,
+      "footprint": {
+        "width": 3,
+        "height": 3
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_pig_pen",
+      "name": "Chuồng heo",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_pig_pen.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "displayWidth": 96,
+      "displayHeight": 110,
+      "footprint": {
+        "width": 3,
+        "height": 3
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_cattle_shed",
+      "name": "Chuồng trâu bò",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_cattle_shed.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "displayWidth": 96,
+      "displayHeight": 110,
+      "footprint": {
+        "width": 3,
+        "height": 3
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_logging_camp",
+      "name": "Trại đốn gỗ",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_logging_camp.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_quarry",
+      "name": "Khu khai thác đá",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_quarry.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_clay_pit",
+      "name": "Khu khai thác đất sét",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_clay_pit.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_ore_mine",
+      "name": "Mỏ quặng",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_ore_mine.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_rice_mill",
+      "name": "Nhà xay xát",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_rice_mill.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_carpentry_shop",
+      "name": "Xưởng mộc",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_carpentry_shop.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_brick_kiln",
+      "name": "Lò gạch",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_brick_kiln.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_tile_kiln",
+      "name": "Lò nung ngói",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_tile_kiln.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_pottery_kiln",
+      "name": "Lò gốm",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_pottery_kiln.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_distillery",
+      "name": "Lò rượu",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_distillery.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_smithy",
+      "name": "Lò rèn",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_smithy.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_sugar_house",
+      "name": "Lò đường",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_sugar_house.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_fish_sauce_workshop",
+      "name": "Xưởng nước mắm",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_fish_sauce_workshop.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_weaving_shop",
+      "name": "Xưởng đan lát",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_weaving_shop.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_compost_yard",
+      "name": "Khu ủ phân",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_compost_yard.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_storehouse",
+      "name": "Kho vật liệu",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_storehouse.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "must_have",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_granary",
+      "name": "Kho lương thực",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_granary.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_river_dock",
+      "name": "Bến sông",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_river_dock.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_market",
+      "name": "Chợ quê",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_market.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_communal_house",
+      "name": "Đình làng",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_communal_house.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_village_gate",
+      "name": "Cổng làng",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_village_gate.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_courtyard",
+      "name": "Sân đình",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_courtyard.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_village_school",
+      "name": "Trường làng",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_village_school.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_banyan_tree",
+      "name": "Cây đa",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_banyan_tree.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_culture_hall",
+      "name": "Nhà văn hóa",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_culture_hall.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_water_pump",
+      "name": "Trạm bơm nước",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_water_pump.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_mechanized_mill",
+      "name": "Nhà máy xay xát cơ giới",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_mechanized_mill.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_power_station",
+      "name": "Trạm điện",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_power_station.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_biogas_station",
+      "name": "Trạm biogas",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_biogas_station.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_upgrade_upgrade_straw_to_tile_house",
+      "name": "Nâng cấp Nhà gỗ mái ngói",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_upgrade_upgrade_straw_to_tile_house.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_upgrade_upgrade_tile_to_three_bay",
+      "name": "Nâng cấp Nhà ba gian",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_upgrade_upgrade_tile_to_three_bay.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_upgrade_upgrade_storehouse_expanded",
+      "name": "Mở rộng Kho vật liệu",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_upgrade_upgrade_storehouse_expanded.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_upgrade_upgrade_rice_field_irrigated",
+      "name": "Ruộng lúa tưới tiêu cải tiến",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_upgrade_upgrade_rice_field_irrigated.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "building_upgrade_upgrade_rice_mill_improved",
+      "name": "Nhà xay xát cải tiến",
+      "category": "buildings",
+      "filePath": "/assets/buildings/building_upgrade_upgrade_rice_mill_improved.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1024,
+      "displayWidth": 64,
+      "displayHeight": 74,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "construction_stage_planned",
+      "name": "Giai đoạn thi công: planned",
+      "category": "buildings",
+      "filePath": "/assets/buildings/construction_stage_planned.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 64,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "construction_stage_foundation",
+      "name": "Giai đoạn thi công: foundation",
+      "category": "buildings",
+      "filePath": "/assets/buildings/construction_stage_foundation.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 64,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "construction_stage_framing",
+      "name": "Giai đoạn thi công: framing",
+      "category": "buildings",
+      "filePath": "/assets/buildings/construction_stage_framing.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 64,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "construction_stage_roofing",
+      "name": "Giai đoạn thi công: roofing",
+      "category": "buildings",
+      "filePath": "/assets/buildings/construction_stage_roofing.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 64,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "construction_stage_finishing",
+      "name": "Giai đoạn thi công: finishing",
+      "category": "buildings",
+      "filePath": "/assets/buildings/construction_stage_finishing.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 64,
+      "footprint": {
+        "width": 2,
+        "height": 2
+      },
+      "origin": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "villager_farmer_base",
+      "name": "Dân làng mẫu (Nông dân áo bà ba + nón lá)",
+      "category": "villagers",
+      "filePath": "/assets/villagers/villager_farmer_base_sheet.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1536,
+      "displayWidth": 28,
+      "displayHeight": 42,
+      "origin": {
+        "x": 0.5,
+        "y": 0.88
+      },
+      "animationRequirements": {
+        "frameWidth": 256,
+        "frameHeight": 384,
+        "directions": ["south", "north", "east", "west"],
+        "states": {
+          "idle": 2,
+          "walk": 6,
+          "work": 4,
+          "carry": 4
+        }
+      },
+      "priority": "must_have",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "villager_builder_base",
+      "name": "Thợ xây (Áo lao động + khăn rằn)",
+      "category": "villagers",
+      "filePath": "/assets/villagers/villager_builder_base_sheet.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1536,
+      "displayWidth": 28,
+      "displayHeight": 42,
+      "origin": {
+        "x": 0.5,
+        "y": 0.88
+      },
+      "animationRequirements": {
+        "frameWidth": 256,
+        "frameHeight": 384,
+        "directions": ["south", "north", "east", "west"],
+        "states": {
+          "idle": 2,
+          "walk": 6,
+          "work": 4,
+          "carry": 4
+        }
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "villager_artisan_base",
+      "name": "Thợ thủ công / Làng nghề",
+      "category": "villagers",
+      "filePath": "/assets/villagers/villager_artisan_base_sheet.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1536,
+      "displayWidth": 28,
+      "displayHeight": 42,
+      "origin": {
+        "x": 0.5,
+        "y": 0.88
+      },
+      "animationRequirements": {
+        "frameWidth": 256,
+        "frameHeight": 384,
+        "directions": ["south", "north", "east", "west"],
+        "states": {
+          "idle": 2,
+          "walk": 6,
+          "work": 4,
+          "carry": 4
+        }
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "villager_elder_base",
+      "name": "Người cao tuổi / Thầy đồ",
+      "category": "villagers",
+      "filePath": "/assets/villagers/villager_elder_base_sheet.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 1536,
+      "displayWidth": 28,
+      "displayHeight": 42,
+      "origin": {
+        "x": 0.5,
+        "y": 0.88
+      },
+      "animationRequirements": {
+        "frameWidth": 256,
+        "frameHeight": 384,
+        "directions": ["south", "north", "east", "west"],
+        "states": {
+          "idle": 2,
+          "walk": 6,
+          "work": 4,
+          "carry": 4
+        }
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "portrait_villager_female_01",
+      "name": "Chân dung nữ dân làng (Nón lá)",
+      "category": "villagers",
+      "filePath": "/assets/portraits/portrait_villager_female_01.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 64,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "portrait_villager_male_01",
+      "name": "Chân dung nam dân làng (Khăn rằn)",
+      "category": "villagers",
+      "filePath": "/assets/portraits/portrait_villager_male_01.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 64,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "portrait_villager_elder_01",
+      "name": "Chân dung trưởng làng / cao niên",
+      "category": "villagers",
+      "filePath": "/assets/portraits/portrait_villager_elder_01.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 64,
+      "displayHeight": 64,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "crop_paddy_stages",
+      "name": "Cây trồng: Lúa (4 giai đoạn)",
+      "category": "crops",
+      "filePath": "/assets/crops/crop_paddy_stages.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.82
+      },
+      "animationRequirements": {
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "stages": 4
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "crop_corn_stages",
+      "name": "Cây trồng: Ngô (3 giai đoạn)",
+      "category": "crops",
+      "filePath": "/assets/crops/crop_corn_stages.webp",
+      "sourceWidth": 768,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.82
+      },
+      "animationRequirements": {
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "stages": 3
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "crop_sweet_potato_stages",
+      "name": "Cây trồng: Khoai lang (3 giai đoạn)",
+      "category": "crops",
+      "filePath": "/assets/crops/crop_sweet_potato_stages.webp",
+      "sourceWidth": 768,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.82
+      },
+      "animationRequirements": {
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "stages": 3
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "crop_vegetables_stages",
+      "name": "Cây trồng: Rau (3 giai đoạn)",
+      "category": "crops",
+      "filePath": "/assets/crops/crop_vegetables_stages.webp",
+      "sourceWidth": 768,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.82
+      },
+      "animationRequirements": {
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "stages": 3
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "crop_sugarcane_stages",
+      "name": "Cây trồng: Mía (3 giai đoạn)",
+      "category": "crops",
+      "filePath": "/assets/crops/crop_sugarcane_stages.webp",
+      "sourceWidth": 768,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.82
+      },
+      "animationRequirements": {
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "stages": 3
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "crop_banana_stages",
+      "name": "Cây trồng: Chuối (3 giai đoạn)",
+      "category": "crops",
+      "filePath": "/assets/crops/crop_banana_stages.webp",
+      "sourceWidth": 768,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.82
+      },
+      "animationRequirements": {
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "stages": 3
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "crop_coconut_stages",
+      "name": "Cây trồng: Dừa (3 giai đoạn)",
+      "category": "crops",
+      "filePath": "/assets/crops/crop_coconut_stages.webp",
+      "sourceWidth": 768,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.82
+      },
+      "animationRequirements": {
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "stages": 3
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "animal_chicken",
+      "name": "Vật nuôi: Gà",
+      "category": "animals",
+      "filePath": "/assets/animals/animal_chicken_sheet.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 512,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.82
+      },
+      "animationRequirements": {
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "directions": ["east", "west"],
+        "states": {
+          "idle": 2,
+          "walk": 4
+        }
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "animal_duck",
+      "name": "Vật nuôi: Vịt",
+      "category": "animals",
+      "filePath": "/assets/animals/animal_duck_sheet.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 512,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.82
+      },
+      "animationRequirements": {
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "directions": ["east", "west"],
+        "states": {
+          "idle": 2,
+          "walk": 4
+        }
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "animal_pig",
+      "name": "Vật nuôi: Heo",
+      "category": "animals",
+      "filePath": "/assets/animals/animal_pig_sheet.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 512,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.82
+      },
+      "animationRequirements": {
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "directions": ["east", "west"],
+        "states": {
+          "idle": 2,
+          "walk": 4
+        }
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "animal_buffalo",
+      "name": "Vật nuôi: Trâu",
+      "category": "animals",
+      "filePath": "/assets/animals/animal_buffalo_sheet.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 512,
+      "displayWidth": 40,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.82
+      },
+      "animationRequirements": {
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "directions": ["east", "west"],
+        "states": {
+          "idle": 2,
+          "walk": 4
+        }
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "animal_cow",
+      "name": "Vật nuôi: Bò",
+      "category": "animals",
+      "filePath": "/assets/animals/animal_cow_sheet.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 512,
+      "displayWidth": 40,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.82
+      },
+      "animationRequirements": {
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "directions": ["east", "west"],
+        "states": {
+          "idle": 2,
+          "walk": 4
+        }
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "animal_fish",
+      "name": "Vật nuôi: Cá",
+      "category": "animals",
+      "filePath": "/assets/animals/animal_fish_sheet.webp",
+      "sourceWidth": 1024,
+      "sourceHeight": 512,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.82
+      },
+      "animationRequirements": {
+        "frameWidth": 256,
+        "frameHeight": 256,
+        "directions": ["east", "west"],
+        "states": {
+          "idle": 2,
+          "walk": 4
+        }
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_wood",
+      "name": "Icon tài nguyên: Gỗ",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_wood.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "must_have",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_firewood",
+      "name": "Icon tài nguyên: Củi",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_firewood.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_bamboo",
+      "name": "Icon tài nguyên: Tre",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_bamboo.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "must_have",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_stone",
+      "name": "Icon tài nguyên: Đá",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_stone.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "must_have",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_sand",
+      "name": "Icon tài nguyên: Cát",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_sand.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_clay",
+      "name": "Icon tài nguyên: Đất sét",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_clay.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_water",
+      "name": "Icon tài nguyên: Nước",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_water.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "must_have",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_paddy",
+      "name": "Icon tài nguyên: Lúa",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_paddy.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_rice",
+      "name": "Icon tài nguyên: Gạo",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_rice.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "must_have",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_rice_bran",
+      "name": "Icon tài nguyên: Cám",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_rice_bran.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_corn",
+      "name": "Icon tài nguyên: Ngô",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_corn.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_sweet_potato",
+      "name": "Icon tài nguyên: Khoai lang",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_sweet_potato.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_vegetables",
+      "name": "Icon tài nguyên: Rau",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_vegetables.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_sugarcane",
+      "name": "Icon tài nguyên: Mía",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_sugarcane.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_banana",
+      "name": "Icon tài nguyên: Chuối",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_banana.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_coconut",
+      "name": "Icon tài nguyên: Dừa",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_coconut.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_fish",
+      "name": "Icon tài nguyên: Cá",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_fish.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_egg",
+      "name": "Icon tài nguyên: Trứng",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_egg.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_pork",
+      "name": "Icon tài nguyên: Thịt heo",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_pork.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_chicken_meat",
+      "name": "Icon tài nguyên: Thịt gà",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_chicken_meat.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_manure",
+      "name": "Icon tài nguyên: Phân chuồng",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_manure.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_fertilizer",
+      "name": "Icon tài nguyên: Phân bón",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_fertilizer.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_salt",
+      "name": "Icon tài nguyên: Muối",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_salt.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_sugar",
+      "name": "Icon tài nguyên: Đường",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_sugar.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_yeast",
+      "name": "Icon tài nguyên: Men rượu",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_yeast.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_rice_wine",
+      "name": "Icon tài nguyên: Rượu gạo",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_rice_wine.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_fish_sauce",
+      "name": "Icon tài nguyên: Nước mắm",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_fish_sauce.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_brick",
+      "name": "Icon tài nguyên: Gạch",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_brick.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_roof_tile",
+      "name": "Icon tài nguyên: Ngói",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_roof_tile.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_plank",
+      "name": "Icon tài nguyên: Ván gỗ",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_plank.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_pottery",
+      "name": "Icon tài nguyên: Đồ gốm",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_pottery.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_iron_ore",
+      "name": "Icon tài nguyên: Quặng sắt",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_iron_ore.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_iron",
+      "name": "Icon tài nguyên: Sắt",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_iron.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_coal",
+      "name": "Icon tài nguyên: Than",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_coal.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_tool",
+      "name": "Icon tài nguyên: Công cụ",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_tool.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_cooked_meal",
+      "name": "Icon tài nguyên: Suất ăn",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_cooked_meal.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "must_have",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_coin",
+      "name": "Icon tài nguyên: Đồng tiền",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_coin.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "must_have",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_knowledge",
+      "name": "Icon tài nguyên: Tri thức",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_knowledge.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_res_basketry",
+      "name": "Icon tài nguyên: Đồ đan lát",
+      "category": "resources",
+      "filePath": "/assets/icons/resources/icon_res_basketry.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "ui_logo_langta",
+      "name": "Logo chính thức Làng Ta",
+      "category": "ui",
+      "filePath": "/assets/ui/ui_logo_langta.png",
+      "sourceWidth": 1024,
+      "sourceHeight": 512,
+      "displayWidth": 280,
+      "displayHeight": 140,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "ui_main_menu_bg",
+      "name": "Ảnh nền Menu chính (Làng quê Việt Nam)",
+      "category": "ui",
+      "filePath": "/assets/ui/ui_main_menu_bg.webp",
+      "sourceWidth": 1920,
+      "sourceHeight": 1080,
+      "displayWidth": 1920,
+      "displayHeight": 1080,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "ui_hud_frame_9slice",
+      "name": "Khung thẻ HUD giấy dó & tre",
+      "category": "ui",
+      "filePath": "/assets/ui/ui_hud_frame_9slice.png",
+      "sourceWidth": 256,
+      "sourceHeight": 256,
+      "displayWidth": 256,
+      "displayHeight": 256,
+      "origin": {
+        "x": 0,
+        "y": 0
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_occ_farmer",
+      "name": "Icon nghề: Nông dân",
+      "category": "ui",
+      "filePath": "/assets/icons/occupations/icon_occ_farmer.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_occ_fisher",
+      "name": "Icon nghề: Ngư dân",
+      "category": "ui",
+      "filePath": "/assets/icons/occupations/icon_occ_fisher.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_occ_woodcutter",
+      "name": "Icon nghề: Tiều phu",
+      "category": "ui",
+      "filePath": "/assets/icons/occupations/icon_occ_woodcutter.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_occ_builder",
+      "name": "Icon nghề: Thợ xây",
+      "category": "ui",
+      "filePath": "/assets/icons/occupations/icon_occ_builder.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_occ_carpenter",
+      "name": "Icon nghề: Thợ mộc",
+      "category": "ui",
+      "filePath": "/assets/icons/occupations/icon_occ_carpenter.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_occ_potter",
+      "name": "Icon nghề: Thợ gốm",
+      "category": "ui",
+      "filePath": "/assets/icons/occupations/icon_occ_potter.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_occ_brickmaker",
+      "name": "Icon nghề: Thợ nung gạch",
+      "category": "ui",
+      "filePath": "/assets/icons/occupations/icon_occ_brickmaker.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_occ_smith",
+      "name": "Icon nghề: Thợ rèn",
+      "category": "ui",
+      "filePath": "/assets/icons/occupations/icon_occ_smith.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_occ_herder",
+      "name": "Icon nghề: Người chăn nuôi",
+      "category": "ui",
+      "filePath": "/assets/icons/occupations/icon_occ_herder.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_occ_distiller",
+      "name": "Icon nghề: Người nấu rượu",
+      "category": "ui",
+      "filePath": "/assets/icons/occupations/icon_occ_distiller.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_occ_cook",
+      "name": "Icon nghề: Đầu bếp",
+      "category": "ui",
+      "filePath": "/assets/icons/occupations/icon_occ_cook.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_occ_porter",
+      "name": "Icon nghề: Người vận chuyển",
+      "category": "ui",
+      "filePath": "/assets/icons/occupations/icon_occ_porter.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_occ_merchant",
+      "name": "Icon nghề: Thương nhân",
+      "category": "ui",
+      "filePath": "/assets/icons/occupations/icon_occ_merchant.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_occ_teacher",
+      "name": "Icon nghề: Thầy giáo",
+      "category": "ui",
+      "filePath": "/assets/icons/occupations/icon_occ_teacher.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_occ_healer",
+      "name": "Icon nghề: Thầy thuốc",
+      "category": "ui",
+      "filePath": "/assets/icons/occupations/icon_occ_healer.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_occ_technician",
+      "name": "Icon nghề: Kỹ thuật viên",
+      "category": "ui",
+      "filePath": "/assets/icons/occupations/icon_occ_technician.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_tech_crop_rotation",
+      "name": "Icon công nghệ: Luân canh",
+      "category": "ui",
+      "filePath": "/assets/icons/technologies/icon_tech_crop_rotation.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_tech_irrigation",
+      "name": "Icon công nghệ: Tưới chủ động",
+      "category": "ui",
+      "filePath": "/assets/icons/technologies/icon_tech_irrigation.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_tech_animal_husbandry",
+      "name": "Icon công nghệ: Chăn nuôi hộ",
+      "category": "ui",
+      "filePath": "/assets/icons/technologies/icon_tech_animal_husbandry.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_tech_masonry",
+      "name": "Icon công nghệ: Nghề xây gạch ngói",
+      "category": "ui",
+      "filePath": "/assets/icons/technologies/icon_tech_masonry.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_tech_bamboo_craft",
+      "name": "Icon công nghệ: Nghề đan tre",
+      "category": "ui",
+      "filePath": "/assets/icons/technologies/icon_tech_bamboo_craft.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_tech_river_transport",
+      "name": "Icon công nghệ: Vận tải đường sông",
+      "category": "ui",
+      "filePath": "/assets/icons/technologies/icon_tech_river_transport.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_tech_village_education",
+      "name": "Icon công nghệ: Dạy chữ",
+      "category": "ui",
+      "filePath": "/assets/icons/technologies/icon_tech_village_education.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_tech_community_health",
+      "name": "Icon công nghệ: Y tế cộng đồng",
+      "category": "ui",
+      "filePath": "/assets/icons/technologies/icon_tech_community_health.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_tech_rural_electricity",
+      "name": "Icon công nghệ: Điện nông thôn",
+      "category": "ui",
+      "filePath": "/assets/icons/technologies/icon_tech_rural_electricity.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_tech_biogas",
+      "name": "Icon công nghệ: Khí sinh học",
+      "category": "ui",
+      "filePath": "/assets/icons/technologies/icon_tech_biogas.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_ach_ach_first_building",
+      "name": "Icon thành tựu: Viên gạch đầu tiên",
+      "category": "ui",
+      "filePath": "/assets/icons/achievements/icon_ach_ach_first_building.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_ach_ach_10_buildings",
+      "name": "Icon thành tựu: Xóm làng khang trang",
+      "category": "ui",
+      "filePath": "/assets/icons/achievements/icon_ach_ach_10_buildings.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_ach_ach_first_upgrade",
+      "name": "Icon thành tựu: Nhà ngói khang trang",
+      "category": "ui",
+      "filePath": "/assets/icons/achievements/icon_ach_ach_first_upgrade.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_ach_ach_first_harvest",
+      "name": "Icon thành tựu: Vụ mùa đầu tiên",
+      "category": "ui",
+      "filePath": "/assets/icons/achievements/icon_ach_ach_first_harvest.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_ach_ach_100_crops",
+      "name": "Icon thành tựu: Được mùa bội thu",
+      "category": "ui",
+      "filePath": "/assets/icons/achievements/icon_ach_ach_100_crops.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_ach_ach_first_animal_product",
+      "name": "Icon thành tựu: Đàn gia cầm sinh sôi",
+      "category": "ui",
+      "filePath": "/assets/icons/achievements/icon_ach_ach_first_animal_product.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_ach_ach_first_batch",
+      "name": "Icon thành tựu: Khởi nghiệp làng nghề",
+      "category": "ui",
+      "filePath": "/assets/icons/achievements/icon_ach_ach_first_batch.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_ach_ach_20_batches",
+      "name": "Icon thành tựu: Xưởng nghề nhộn nhịp",
+      "category": "ui",
+      "filePath": "/assets/icons/achievements/icon_ach_ach_20_batches.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_ach_ach_pop_10",
+      "name": "Icon thành tựu: Đông vui hàng xóm",
+      "category": "ui",
+      "filePath": "/assets/icons/achievements/icon_ach_ach_pop_10.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_ach_ach_pop_25",
+      "name": "Icon thành tựu: Thôn xóm trù phú",
+      "category": "ui",
+      "filePath": "/assets/icons/achievements/icon_ach_ach_pop_25.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_ach_ach_happy_80",
+      "name": "Icon thành tựu: Làng quê an vui",
+      "category": "ui",
+      "filePath": "/assets/icons/achievements/icon_ach_ach_happy_80.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_ach_ach_first_tech",
+      "name": "Icon thành tựu: Khai mở tri thức",
+      "category": "ui",
+      "filePath": "/assets/icons/achievements/icon_ach_ach_first_tech.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_ach_ach_first_festival",
+      "name": "Icon thành tựu: Hội làng tưng bừng",
+      "category": "ui",
+      "filePath": "/assets/icons/achievements/icon_ach_ach_first_festival.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_ach_ach_level_5",
+      "name": "Icon thành tựu: Vững bước Xóm nhỏ",
+      "category": "ui",
+      "filePath": "/assets/icons/achievements/icon_ach_ach_level_5.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_weather_sunny",
+      "name": "Icon thời tiết: sunny",
+      "category": "ui",
+      "filePath": "/assets/icons/weather/icon_weather_sunny.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_weather_cloudy",
+      "name": "Icon thời tiết: cloudy",
+      "category": "ui",
+      "filePath": "/assets/icons/weather/icon_weather_cloudy.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_weather_light_rain",
+      "name": "Icon thời tiết: light_rain",
+      "category": "ui",
+      "filePath": "/assets/icons/weather/icon_weather_light_rain.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_weather_heavy_rain",
+      "name": "Icon thời tiết: heavy_rain",
+      "category": "ui",
+      "filePath": "/assets/icons/weather/icon_weather_heavy_rain.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_weather_thunderstorm",
+      "name": "Icon thời tiết: thunderstorm",
+      "category": "ui",
+      "filePath": "/assets/icons/weather/icon_weather_thunderstorm.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_weather_fog",
+      "name": "Icon thời tiết: fog",
+      "category": "ui",
+      "filePath": "/assets/icons/weather/icon_weather_fog.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_weather_heatwave",
+      "name": "Icon thời tiết: heatwave",
+      "category": "ui",
+      "filePath": "/assets/icons/weather/icon_weather_heatwave.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_weather_cold_spell",
+      "name": "Icon thời tiết: cold_spell",
+      "category": "ui",
+      "filePath": "/assets/icons/weather/icon_weather_cold_spell.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_weather_drought",
+      "name": "Icon thời tiết: drought",
+      "category": "ui",
+      "filePath": "/assets/icons/weather/icon_weather_drought.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "icon_weather_storm",
+      "name": "Icon thời tiết: storm",
+      "category": "ui",
+      "filePath": "/assets/icons/weather/icon_weather_storm.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 24,
+      "displayHeight": 24,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "fx_soft_shadow_ellipse",
+      "name": "Bóng đổ elip mềm dùng chung",
+      "category": "effects",
+      "filePath": "/assets/effects/fx_soft_shadow_ellipse.webp",
+      "sourceWidth": 256,
+      "sourceHeight": 128,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "fx_chimney_smoke",
+      "name": "Khói bếp & khói lò gạch",
+      "category": "effects",
+      "filePath": "/assets/effects/fx_chimney_smoke.webp",
+      "sourceWidth": 256,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "fx_water_ripple",
+      "name": "Gợn sóng mặt sông & ao cá",
+      "category": "effects",
+      "filePath": "/assets/effects/fx_water_ripple.webp",
+      "sourceWidth": 256,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "high",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "fx_rain_streak",
+      "name": "Hạt mưa rơi",
+      "category": "effects",
+      "filePath": "/assets/effects/fx_rain_streak.webp",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "fx_morning_fog",
+      "name": "Sương mù sáng sớm",
+      "category": "effects",
+      "filePath": "/assets/effects/fx_morning_fog.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "fx_sunbeam_glow",
+      "name": "Ánh nắng ấm buổi sớm/chiều",
+      "category": "effects",
+      "filePath": "/assets/effects/fx_sunbeam_glow.webp",
+      "sourceWidth": 512,
+      "sourceHeight": 512,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "fx_construction_dust",
+      "name": "Bụi & tia gỗ khi thi công",
+      "category": "effects",
+      "filePath": "/assets/effects/fx_construction_dust.webp",
+      "sourceWidth": 256,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "fx_harvest_sparkle",
+      "name": "Hiệu ứng thu hoạch lúa/trái cây",
+      "category": "effects",
+      "filePath": "/assets/effects/fx_harvest_sparkle.webp",
+      "sourceWidth": 256,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "normal",
+      "status": "pending_hd_art"
+    },
+    {
+      "id": "fx_festival_lanterns",
+      "name": "Đèn lồng & cờ hội lễ hội làng",
+      "category": "effects",
+      "filePath": "/assets/effects/fx_festival_lanterns.webp",
+      "sourceWidth": 256,
+      "sourceHeight": 256,
+      "displayWidth": 32,
+      "displayHeight": 32,
+      "origin": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "priority": "optional",
+      "status": "pending_hd_art"
+    }
+  ]
+}
