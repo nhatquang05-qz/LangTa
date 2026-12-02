@@ -14,8 +14,14 @@ export class WorldScene extends Phaser.Scene {
     const unsubscribe = useGameView.subscribe((state) =>
       grid.setVisible(state.gridVisible),
     )
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, unsubscribe)
-    this.events.once(Phaser.Scenes.Events.DESTROY, unsubscribe)
+    const cleanup = () => {
+      this.events.off(Phaser.Scenes.Events.SHUTDOWN, cleanup)
+      this.events.off(Phaser.Scenes.Events.DESTROY, cleanup)
+      unsubscribe()
+      useGameView.getState().setReady(false)
+    }
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanup)
+    this.events.once(Phaser.Scenes.Events.DESTROY, cleanup)
     useGameView.getState().setReady(true)
   }
 }
