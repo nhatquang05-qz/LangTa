@@ -2,11 +2,11 @@
 -- Charset: utf8mb4, UTC timestamps, PK/FK/Unique/Indexes
 
 ALTER TABLE user_profiles
-  ADD COLUMN IF NOT EXISTS bio VARCHAR(280) NOT NULL DEFAULT '',
-  ADD COLUMN IF NOT EXISTS selected_title VARCHAR(64) NOT NULL DEFAULT 'Trưởng xóm',
-  ADD COLUMN IF NOT EXISTS visibility ENUM('public', 'friends', 'private') NOT NULL DEFAULT 'public',
-  ADD COLUMN IF NOT EXISTS allow_friend_requests TINYINT(1) NOT NULL DEFAULT 1,
-  ADD COLUMN IF NOT EXISTS allow_village_visits TINYINT(1) NOT NULL DEFAULT 1;
+  ADD COLUMN bio VARCHAR(280) NOT NULL DEFAULT '',
+  ADD COLUMN selected_title VARCHAR(64) NOT NULL DEFAULT 'Trưởng xóm',
+  ADD COLUMN visibility ENUM('public', 'friends', 'private') NOT NULL DEFAULT 'public',
+  ADD COLUMN allow_friend_requests TINYINT(1) NOT NULL DEFAULT 1,
+  ADD COLUMN allow_village_visits TINYINT(1) NOT NULL DEFAULT 1;
 
 CREATE TABLE IF NOT EXISTS friend_requests (
   id CHAR(36) PRIMARY KEY,

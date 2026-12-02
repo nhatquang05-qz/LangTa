@@ -1,3 +1,19 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const CANDIDATE_ENV_PATHS = [
+  path.resolve(__dirname, '../../../../.env'),
+  path.resolve(__dirname, '../../.env'),
+]
+
+for (const envPath of CANDIDATE_ENV_PATHS) {
+  if (fs.existsSync(envPath) && typeof process.loadEnvFile === 'function') {
+    process.loadEnvFile(envPath)
+  }
+}
+
 export interface ServerConfig {
   port: number
   nodeEnv: 'development' | 'test' | 'production'
