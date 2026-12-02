@@ -1,0 +1,16 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f5f2e7;
+  color: #283e31;
+  font-family: 'Segoe UI', sans-serif;
+}
+button {
+  font: inherit;
+}
+button:focus-visible {
+  outline: 3px solid #97752b;
+  outline-offset: 3px;
+}

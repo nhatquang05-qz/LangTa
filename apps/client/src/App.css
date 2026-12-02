@@ -1,0 +1,94 @@
+header {
+  background: #263e32;
+  color: #fff5de;
+  padding: 16px max(5vw, calc((100vw - 1100px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand,
+h1,
+footer > span {
+  font-family: Georgia, serif;
+}
+.brand {
+  font-size: 28px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.brand span {
+  color: #ddbf79;
+}
+header small {
+  letter-spacing: 0.16em;
+  font-size: 10px;
+  color: #e9dfbf;
+  white-space: nowrap;
+}
+main {
+  max-width: 1152px;
+  margin: auto;
+  padding: clamp(22px, 5vw, 64px) 5vw;
+}
+.title-row,
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+h1 {
+  font-size: clamp(26px, 4vw, 50px);
+  letter-spacing: -0.045em;
+  margin: 0;
+}
+.title-row {
+  margin-bottom: 22px;
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+}
+.status i {
+  background: #a79162;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.status .ready {
+  background: #507b51;
+}
+.map {
+  border: 1px solid #bcc1a8;
+  background: #faf8ef;
+}
+.game-host {
+  width: 100%;
+  aspect-ratio: 2;
+  overflow: hidden;
+}
+.game-host canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+footer {
+  padding: 12px 18px;
+  border-top: 1px solid #bcc1a8;
+}
+footer > span {
+  font-size: 19px;
+}
+button {
+  border: 1px solid #b1b9a1;
+  background: transparent;
+  color: #334b39;
+  border-radius: 4px;
+  padding: 7px 13px;
+  cursor: pointer;
+}
+button[aria-pressed='true'] {
+  background: #334b39;
+  color: white;
+}

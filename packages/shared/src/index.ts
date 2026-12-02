@@ -1,0 +1,22 @@
+export type EntityId = string
+export type EntityKind = 'resident' | 'building' | 'resource'
+export interface Entity {
+  id: EntityId
+  kind: EntityKind
+}
+export interface GameConfig {
+  readonly tickDurationMs: number
+}
+export interface GameClock {
+  tick: number
+  elapsedMs: number
+}
+export interface GameState {
+  clock: GameClock
+  entities: Record<EntityId, Entity>
+}
+export interface GameTick {
+  type: 'clock.tick'
+  clock: GameClock
+}
+export type GameEvent = GameTick

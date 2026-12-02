@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Canvas lifecycle</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <output>RUNNING</output>
+    <script type="module">
+      import { injectIntoGlobalHook } from '/@react-refresh'
+      injectIntoGlobalHook(window)
+      window.$RefreshReg$ = () => {}
+      window.$RefreshSig$ = () => (type) => type
+      await import('./remount.mjs')
+    </script>
+  </body>
+</html>
