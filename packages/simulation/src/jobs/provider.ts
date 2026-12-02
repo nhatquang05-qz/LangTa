@@ -72,12 +72,16 @@ export function syncConstructionJobs(
     const building = state.buildings[site.buildingId]
     const existingJob = getJobByConstructionSiteId({ jobs: nextJobs }, site.id)
 
+    const isUpgradeSite =
+      Boolean(building) &&
+      state.progression?.activeUpgrades?.[building.id]?.siteId === site.id
+
     const isInactive =
       site.status === 'COMPLETED' ||
       site.status === 'CANCELLED' ||
       site.status === 'DEMOLISHED' ||
       !building ||
-      building.status === 'completed' ||
+      (building.status === 'completed' && !isUpgradeSite) ||
       building.status === 'demolished'
 
     if (isInactive) {

@@ -1,26 +1,34 @@
 import { create } from 'zustand'
 import {
+  achievementsCatalog,
   buildingAccessOffsets,
+  buildingPowerCatalog,
+  buildingUpgradeCatalog,
   catalogs,
   constructionConfig,
+  festivalsCatalog,
   gameConfig,
   jobDefinitions,
   jobSchedulerConfig,
   lifeStages,
   navigationConfig,
+  regionsCatalog,
   skillProgressionConfig,
   startingScenario,
+  technologyModifiersCatalog,
   villagerDataBundle,
   villagerTraits,
   worldGenerationConfig,
 } from '@langta/game-data'
 import type {
+  AuthUser,
   BuildingId,
   BuildingInstanceId,
   BuildingRotation,
   CameraViewportRect,
   ConstructionPriority,
   ConstructionSiteId,
+  DisasterDifficulty,
   InputMode,
   JobCategory,
   JobId,
@@ -28,6 +36,7 @@ import type {
   PathfindingStats,
   PopulationPolicy,
   ProductionMode,
+  RegionId,
   SelectionTarget,
   TerraformAction,
   VillagerId,
@@ -41,27 +50,38 @@ import {
   assignVillagerHome,
   assignVillagerToJob,
   cancelConstruction,
+  cancelFestival,
   cancelMovement,
+  cancelResearch,
   changeVillagerOccupation,
+  claimAchievementReward,
+  createSaveSnapshot,
   createVillageState,
   demolishBuilding,
   gatheringToLogisticsHandler,
+  generateRegionalWorld,
   generateWorld,
   getBuildingAtTile,
   nextRotation,
   PathCache,
   pauseConstruction,
+  performVillageLevelUp,
   placeBuilding,
+  queueResearch,
+  recoverEnvironmentAction,
   rejectImmigrationCandidate,
+  requestBuildingUpgrade,
   requestGatherDeposit,
   requestGatherNaturalObject,
   requestMoveToBuilding,
   requestMoveToNaturalObject,
   requestMoveToTile,
   requestTerraform,
+  restoreVillageFromSnapshot,
   resumeConstruction,
   setAutomaticAssignment,
   setConstructionPriority,
+  setDisasterDifficulty,
   setFarmAutoReplant,
   setFarmCrop,
   setFarmPaused,
@@ -72,8 +92,10 @@ import {
   setPopulationPolicy,
   setProductionOrder,
   setProductionPaused,
+  setReducedWeatherEffects,
   setStoragePriority,
   setWorkerPreference,
+  startFestival,
   stockPondFish,
   tileAt,
   unassignVillagerFromJob,
@@ -82,6 +104,10 @@ import {
   type WorldState,
   type WorldStatistics,
 } from '@langta/simulation'
+import {
+  loadLocalSnapshot,
+  saveLocalSnapshot,
+} from '../services/localSaveDb.ts'
 import { DEFAULT_CAMERA_CONFIG } from './cameraConfig.ts'
 import { resetSelection, transitionInputMode } from './inputState.ts'
 import {
@@ -119,6 +145,14 @@ interface ViewState {
   inventoryPanelOpen: boolean
   economyPanelOpen: boolean
   populationPanelOpen: boolean
+  progressionPanelOpen: boolean
+  cultureWeatherPanelOpen: boolean
+  saveAccountPanelOpen: boolean
+  currentWorldId: string
+  currentWorldName: string
+  saveRevision: number
+  saveStatus: string
+  authUser: AuthUser | null
   world: WorldState | null
   village: VillageState | null
   stats: WorldStatistics | null
@@ -153,6 +187,29 @@ interface ViewState {
   toggleInventoryPanel: () => void
   toggleEconomyPanel: () => void
   togglePopulationPanel: () => void
+  toggleProgressionPanel: () => void
+  toggleCultureWeatherPanel: () => void
+  toggleSaveAccountPanel: () => void
+  levelUpAction: () => void
+  claimAchievementAction: (achievementId: string) => void
+  upgradeBuildingAction: (
+    buildingId: BuildingInstanceId,
+    upgradeId: string,
+  ) => void
+  queueResearchAction: (technologyId: string) => void
+  cancelResearchAction: (technologyId: string) => void
+  startFestivalAction: (festivalId: string) => void
+  cancelFestivalAction: () => void
+  recoverEnvAction: (
+    action: 'clean_waste' | 'irrigate_all' | 'plant_trees',
+  ) => void
+  setDisasterDiffAction: (diff: DisasterDifficulty) => void
+  toggleReducedWeatherAction: () => void
+  setAuthUser: (user: AuthUser | null) => void
+  saveLocalAction: (worldName?: string) => Promise<void>
+  loadLocalAction: (worldId: string) => Promise<void>
+  exportSaveJson: () => string | null
+  importSaveJson: (jsonText: string) => void
   updateStoragePriority: (
     buildingId: BuildingInstanceId,
     priority: number,
@@ -224,17 +281,23 @@ interface ViewState {
   setCameraSpeed: (speed: number) => void
   setEdgeScrollEnabled: (enabled: boolean) => void
   registerCameraActions: (actions: CameraActions | null) => void
-  generate: (seed: string, size: number) => void
+  generate: (seed: string, size: number, regionId?: RegionId) => void
 }
 
-function generate(seed: string, size: number) {
+function generate(seed: string, size: number, regionId: RegionId = 'bac_bo') {
   pathCache.clear()
   const start = performance.now()
-  const result = generateWorld(seed, {
+  const regionDef =
+    regionsCatalog.find((r) => r.id === regionId) ?? regionsCatalog[0]
+  const worldInput = {
     catalogs,
     scenario: startingScenario,
     config: { ...worldGenerationConfig, width: size, height: size },
-  })
+  }
+  const result =
+    regionId === 'bac_bo'
+      ? generateWorld(seed, worldInput)
+      : generateRegionalWorld(seed, worldInput, regionDef)
   const durationMs = performance.now() - start
   if (!result.ok) {
     return { durationMs, error: result.errors.join(' · ') }
@@ -244,6 +307,8 @@ function generate(seed: string, size: number) {
     catalogs,
     startingScenario,
     villagerDataBundle,
+    regionId,
+    regionDef,
   )
   return {
     world: village.world,
@@ -293,6 +358,14 @@ export const useGameView = create<ViewState>((set, get) => ({
   inventoryPanelOpen: false,
   economyPanelOpen: false,
   populationPanelOpen: false,
+  progressionPanelOpen: false,
+  cultureWeatherPanelOpen: false,
+  saveAccountPanelOpen: false,
+  currentWorldId: 'local_default_world',
+  currentWorldName: 'Làng Sông Hồng',
+  saveRevision: 0,
+  saveStatus: 'Chưa lưu',
+  authUser: null,
   zoom: DEFAULT_CAMERA_CONFIG.defaultZoom,
   cameraSpeed: DEFAULT_CAMERA_CONFIG.moveSpeed,
   edgeScrollEnabled: DEFAULT_CAMERA_CONFIG.edgeScrollEnabled,
@@ -325,6 +398,213 @@ export const useGameView = create<ViewState>((set, get) => ({
     set((s) => ({ economyPanelOpen: !s.economyPanelOpen })),
   togglePopulationPanel: () =>
     set((s) => ({ populationPanelOpen: !s.populationPanelOpen })),
+  toggleProgressionPanel: () =>
+    set((s) => ({ progressionPanelOpen: !s.progressionPanelOpen })),
+  toggleCultureWeatherPanel: () =>
+    set((s) => ({ cultureWeatherPanelOpen: !s.cultureWeatherPanelOpen })),
+  toggleSaveAccountPanel: () =>
+    set((s) => ({ saveAccountPanelOpen: !s.saveAccountPanelOpen })),
+  levelUpAction: () => {
+    const { village } = get()
+    if (!village) return
+    const res = performVillageLevelUp(village, catalogs.villageLevels, catalogs)
+    if (!res.ok) {
+      set({ actionFeedback: res.error ?? 'Chưa đủ điều kiện lên cấp.' })
+      return
+    }
+    set({
+      village: res.state,
+      actionFeedback: `Chúc mừng! Làng đã lên Cấp ${res.state.villageLevel}.`,
+    })
+  },
+  claimAchievementAction: (achievementId) => {
+    const { village } = get()
+    if (!village) return
+    const res = claimAchievementReward(
+      village,
+      achievementId,
+      achievementsCatalog,
+    )
+    if (!res.ok) {
+      set({ actionFeedback: res.error ?? 'Không thể nhận thưởng.' })
+      return
+    }
+    set({ village: res.state, actionFeedback: 'Đã nhận thưởng thành tựu!' })
+  },
+  upgradeBuildingAction: (buildingId, upgradeId) => {
+    const { village } = get()
+    if (!village) return
+    const res = requestBuildingUpgrade(
+      village,
+      buildingId,
+      upgradeId,
+      buildingUpgradeCatalog,
+      catalogs,
+    )
+    if (!res.ok) {
+      set({ actionFeedback: res.error ?? 'Không thể nâng cấp công trình.' })
+      return
+    }
+    set({
+      village: res.state,
+      actionFeedback: 'Đã khởi công nâng cấp công trình.',
+    })
+  },
+  queueResearchAction: (technologyId) => {
+    const { village } = get()
+    if (!village) return
+    const res = queueResearch(village, technologyId, catalogs)
+    if (!res.ok) {
+      set({ actionFeedback: res.error ?? 'Không thể nghiên cứu công nghệ.' })
+      return
+    }
+    set({
+      village: res.state,
+      actionFeedback: 'Đã thêm công nghệ vào hàng đợi nghiên cứu.',
+    })
+  },
+  cancelResearchAction: (technologyId) => {
+    const { village } = get()
+    if (!village) return
+    const res = cancelResearch(village, technologyId)
+    set({ village: res.state, actionFeedback: 'Đã hủy dự án nghiên cứu.' })
+  },
+  startFestivalAction: (festivalId) => {
+    const { village } = get()
+    if (!village) return
+    const res = startFestival(village, festivalId, festivalsCatalog, catalogs)
+    if (!res.ok) {
+      set({ actionFeedback: res.error ?? 'Không thể tổ chức lễ hội.' })
+      return
+    }
+    set({ village: res.state, actionFeedback: 'Đã bắt đầu chuẩn bị lễ hội!' })
+  },
+  cancelFestivalAction: () => {
+    const { village } = get()
+    if (!village) return
+    const res = cancelFestival(village)
+    set({ village: res.state, actionFeedback: 'Đã hủy lễ hội.' })
+  },
+  recoverEnvAction: (action) => {
+    const { village } = get()
+    if (!village) return
+    const res = recoverEnvironmentAction(village, action, catalogs)
+    if (!res.ok) {
+      set({ actionFeedback: res.error ?? 'Không thể thực hiện.' })
+      return
+    }
+    const firstEvt = res.events[0]
+    set({
+      village: res.state,
+      actionFeedback:
+        firstEvt && 'detail' in firstEvt
+          ? firstEvt.detail
+          : 'Đã cải thiện môi trường.',
+    })
+  },
+  setDisasterDiffAction: (diff) => {
+    const { village } = get()
+    if (!village) return
+    set({ village: setDisasterDifficulty(village, diff) })
+  },
+  toggleReducedWeatherAction: () => {
+    const { village } = get()
+    if (!village) return
+    set({
+      village: setReducedWeatherEffects(
+        village,
+        !village.weather.reducedEffects,
+      ),
+    })
+  },
+  setAuthUser: (authUser) => set({ authUser }),
+  saveLocalAction: async (worldName) => {
+    const { village, currentWorldId, currentWorldName, saveRevision } = get()
+    if (!village) return
+    const name = worldName?.trim() || currentWorldName
+    set({ saveStatus: 'Đang lưu...' })
+    try {
+      const nextRev = saveRevision + 1
+      const snap = createSaveSnapshot(village, {
+        worldId: currentWorldId,
+        worldName: name,
+        saveRevision: nextRev,
+        saveType: 'manual',
+      })
+      await saveLocalSnapshot(snap)
+      set({
+        currentWorldName: name,
+        saveRevision: nextRev,
+        saveStatus: `Đã lưu cục bộ (rev ${nextRev})`,
+        actionFeedback: `Đã lưu "${name}" thành công.`,
+      })
+    } catch {
+      set({ saveStatus: 'Lưu thất bại (lỗi bộ nhớ trình duyệt)' })
+    }
+  },
+  loadLocalAction: async (worldId) => {
+    try {
+      const snap = await loadLocalSnapshot(worldId)
+      if (!snap) {
+        set({ actionFeedback: 'Không tìm thấy bản lưu.' })
+        return
+      }
+      const restored = restoreVillageFromSnapshot(snap, catalogs)
+      if (!restored.ok) {
+        set({
+          actionFeedback: `Bản lưu không hợp lệ: ${restored.errors[0]?.message ?? ''}`,
+        })
+        return
+      }
+      pathCache.clear()
+      set({
+        village: restored.state,
+        world: restored.state.world,
+        currentWorldId: restored.snapshot.metadata.worldId,
+        currentWorldName: restored.snapshot.metadata.worldName,
+        saveRevision: restored.snapshot.metadata.saveRevision,
+        saveStatus: `Đã tải rev ${restored.snapshot.metadata.saveRevision}`,
+        actionFeedback: `Đã tải làng "${restored.snapshot.metadata.worldName}".`,
+      })
+    } catch {
+      set({ actionFeedback: 'Lỗi khi tải bản lưu từ IndexedDB.' })
+    }
+  },
+  exportSaveJson: () => {
+    const { village, currentWorldId, currentWorldName, saveRevision } = get()
+    if (!village) return null
+    const snap = createSaveSnapshot(village, {
+      worldId: currentWorldId,
+      worldName: currentWorldName,
+      saveRevision: saveRevision + 1,
+      saveType: 'manual',
+    })
+    return JSON.stringify(snap)
+  },
+  importSaveJson: (jsonText) => {
+    try {
+      const parsed: unknown = JSON.parse(jsonText)
+      const restored = restoreVillageFromSnapshot(parsed, catalogs)
+      if (!restored.ok) {
+        set({
+          actionFeedback: `Import thất bại: ${restored.errors[0]?.message ?? ''}`,
+        })
+        return
+      }
+      pathCache.clear()
+      set({
+        village: restored.state,
+        world: restored.state.world,
+        currentWorldId: restored.snapshot.metadata.worldId,
+        currentWorldName: restored.snapshot.metadata.worldName,
+        saveRevision: restored.snapshot.metadata.saveRevision,
+        saveStatus: 'Đã nhập bản lưu JSON',
+        actionFeedback: `Đã nhập làng "${restored.snapshot.metadata.worldName}".`,
+      })
+    } catch {
+      set({ actionFeedback: 'JSON bản lưu không hợp lệ.' })
+    }
+  },
   setFarmCropAction: (farmId, cropId) => {
     const { village } = get()
     if (!village) return
@@ -928,6 +1208,13 @@ export const useGameView = create<ViewState>((set, get) => ({
         animals: catalogs.animals,
         recipes: catalogs.recipes,
         villagerData: villagerDataBundle,
+        technologies: catalogs.technologies,
+        technologyModifiers: technologyModifiersCatalog,
+        buildingUpgrades: buildingUpgradeCatalog,
+        achievements: achievementsCatalog,
+        powerSpecs: buildingPowerCatalog,
+        festivals: festivalsCatalog,
+        regions: regionsCatalog,
       },
     )
     if (result.ticksExecuted > 0) {
@@ -939,5 +1226,5 @@ export const useGameView = create<ViewState>((set, get) => ({
   setCameraSpeed: (cameraSpeed) => set({ cameraSpeed }),
   setEdgeScrollEnabled: (edgeScrollEnabled) => set({ edgeScrollEnabled }),
   registerCameraActions: (cameraActions) => set({ cameraActions }),
-  generate: (seed, size) => set(generate(seed, size)),
+  generate: (seed, size, regionId) => set(generate(seed, size, regionId)),
 }))

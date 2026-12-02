@@ -13,6 +13,8 @@ import type {
   Inventory,
   PlacementRequest,
   PlacementResult,
+  RegionDefinition,
+  RegionId,
   ResourceLedger,
   StartingScenario,
   VillagerDataBundle,
@@ -26,11 +28,21 @@ import {
   instantMaterialDeliveryAdapter,
   type MaterialDeliveryAdapter,
 } from '../construction/adapters.ts'
+import { createInitialCultureState } from '../culture/system.ts'
 import { computeGameCalendar } from '../economy/needs.ts'
 import {
   DEFAULT_POPULATION_POLICY,
   syncHouseholds,
 } from '../economy/population.ts'
+import { createInitialProgressionState } from '../progression/system.ts'
+import {
+  createInitialEnergyState,
+  createInitialResearchState,
+} from '../research/system.ts'
+import {
+  createInitialEnvironmentState,
+  createInitialWeatherState,
+} from '../weather/system.ts'
 import {
   addLedgerResource,
   addResourceToInventory,
@@ -82,6 +94,8 @@ export function createVillageState(
     Partial<Pick<GameCatalogs, 'occupations' | 'villagers'>>,
   scenario: StartingScenario,
   villagerData?: VillagerDataBundle,
+  regionId: RegionId = 'bac_bo',
+  regionDef?: RegionDefinition,
 ): VillageState {
   const buildings: Record<string, BuildingInstance> = {}
   const occupancy: BuildingOccupancy = {}
@@ -248,6 +262,15 @@ export function createVillageState(
     populationPolicy: DEFAULT_POPULATION_POLICY,
     lastImmigrationTick: -1,
     nextEconomySeq: 1,
+    progression: createInitialProgressionState(
+      scenario.villageLevel,
+      Object.keys(villagers).length || scenario.population,
+    ),
+    research: createInitialResearchState(),
+    energy: createInitialEnergyState(),
+    culture: createInitialCultureState(regionId),
+    weather: createInitialWeatherState(nextWorld.seed, regionDef),
+    environment: createInitialEnvironmentState(),
     workforcePool: scenario.population,
     gameSpeed: 1,
     paused: false,

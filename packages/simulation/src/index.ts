@@ -22,7 +22,7 @@ export type {
   ConstructionProgress,
   ConstructionResult,
 } from '@langta/shared'
-export { generateWorld } from './world/generate.ts'
+export { generateWorld, generateRegionalWorld } from './world/generate.ts'
 export { normalizeSeed, seededRandom } from './world/random.ts'
 export { validateWorld, validateWorldInputs } from './world/validation.ts'
 export { tileAt, worldStats, reachableResources } from './world/queries.ts'
@@ -344,6 +344,63 @@ export {
   setPopulationPolicy,
   stepPopulationSystem,
 } from './economy/population.ts'
+export {
+  resolveUnlockCondition,
+  isBuildingUnlocked,
+  isTechnologyUnlocked,
+  isRecipeUnlocked,
+  isCropUnlocked,
+  isAnimalUnlocked,
+  isOccupationUnlocked,
+} from './progression/unlocks.ts'
+export {
+  getTierForLevel,
+  createInitialStatistics,
+  createInitialProgressionState,
+  grantVillageExperience,
+  evaluateLevelUp,
+  performVillageLevelUp,
+  evaluateAchievements,
+  claimAchievementReward,
+  requestBuildingUpgrade,
+  completeBuildingUpgradeIfReady,
+  cancelBuildingUpgrade,
+} from './progression/system.ts'
+export {
+  createInitialResearchState,
+  createInitialEnergyState,
+  validateTechnologyGraph,
+  getEffectiveModifier,
+  queueResearch,
+  cancelResearch,
+  setResearchPaused,
+  stepResearchAndServices,
+  stepEnergyNetwork,
+} from './research/system.ts'
+export {
+  createInitialCultureState,
+  computeCulturalValue,
+  startFestival,
+  cancelFestival,
+  stepCultureAndFestivals,
+} from './culture/system.ts'
+export {
+  resolveSeasonForCalendar,
+  createInitialWeatherState,
+  createInitialEnvironmentState,
+  setDisasterDifficulty,
+  setReducedWeatherEffects,
+  recoverEnvironmentAction,
+  repairDamagedBuilding,
+  stepWeatherAndEnvironment,
+} from './weather/system.ts'
+export {
+  computeSnapshotChecksum,
+  createSaveSnapshot,
+  migrateSaveSnapshot,
+  validateSaveSnapshot,
+  restoreVillageFromSnapshot,
+} from './persistence/snapshot.ts'
 import type { GameConfig, GameState, GameTick } from '@langta/shared'
 export type {
   GameState,

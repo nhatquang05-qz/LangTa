@@ -29,7 +29,7 @@ export function validateBuildingPlacement(
     return [{ code: 'UNKNOWN_BUILDING', detail: request.definitionId }]
   }
 
-  if (def.tier !== 'mvp') {
+  if (def.tier !== 'mvp' && state.villageLevel <= 5) {
     errors.push({ code: 'UNSUPPORTED_BUILDING', detail: def.id })
   }
 

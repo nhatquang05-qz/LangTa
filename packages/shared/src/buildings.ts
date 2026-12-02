@@ -3,6 +3,7 @@ import type {
   ConstructionSite,
   ConstructionSiteId,
 } from './construction.ts'
+import type { CultureState, EnvironmentState, WeatherState } from './culture.ts'
 import type {
   AnimalEnclosureInstance,
   FarmInstance,
@@ -15,6 +16,11 @@ import type {
   ProductionBuildingState,
   TerraformOrder,
 } from './economy.ts'
+import type {
+  EnergyNetworkState,
+  ResearchState,
+  VillageProgressionState,
+} from './progression.ts'
 import type { Entity, GameClock } from './index.ts'
 import type {
   Inventory,
@@ -108,6 +114,12 @@ export interface VillageState {
   populationPolicy: PopulationPolicy
   lastImmigrationTick: number
   nextEconomySeq: number
+  progression: VillageProgressionState
+  research: ResearchState
+  energy: EnergyNetworkState
+  culture: CultureState
+  weather: WeatherState
+  environment: EnvironmentState
   nextBuildingSeq: number
   housingCapacity: number
   storageCapacity: number

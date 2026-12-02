@@ -1,5 +1,13 @@
 export { gatheringConfig } from './inventory.ts'
 export {
+  expRewardsConfig,
+  buildingUpgradeCatalog,
+  achievementsCatalog,
+  technologyModifiersCatalog,
+  buildingPowerCatalog,
+} from './progressionData.ts'
+export { regionsCatalog, festivalsCatalog } from './cultureData.ts'
+export {
   defaultWorkerPreference,
   jobDefinitions,
   jobSchedulerConfig,

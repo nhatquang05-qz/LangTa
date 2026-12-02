@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { catalogs, registry } from '@langta/game-data'
+import { catalogs, regionsCatalog, registry } from '@langta/game-data'
+import type { RegionId } from '@langta/shared'
 import { validateBuildingPlacement } from '@langta/simulation'
 import { PhaserGame } from './game/PhaserGame'
 import { useGameView, testSizes, defaultSeed, defaultSize } from './game/bridge'
@@ -14,6 +15,9 @@ import { JobManagementPanel } from './components/JobManagementPanel'
 import { InventoryPanel } from './components/InventoryPanel'
 import { EconomyPanel } from './components/EconomyPanel'
 import { PopulationPanel } from './components/PopulationPanel'
+import { ProgressionPanel } from './components/ProgressionPanel'
+import { CultureWeatherPanel } from './components/CultureWeatherPanel'
+import { SaveAccountPanel } from './components/SaveAccountPanel'
 import { ConstructionPanel } from './components/ConstructionPanel'
 import { CameraControls } from './components/CameraControls'
 import { Minimap } from './components/Minimap'
@@ -37,6 +41,9 @@ export default function App() {
   const inventoryPanelOpen = useGameView((s) => s.inventoryPanelOpen)
   const economyPanelOpen = useGameView((s) => s.economyPanelOpen)
   const populationPanelOpen = useGameView((s) => s.populationPanelOpen)
+  const progressionPanelOpen = useGameView((s) => s.progressionPanelOpen)
+  const cultureWeatherPanelOpen = useGameView((s) => s.cultureWeatherPanelOpen)
+  const saveAccountPanelOpen = useGameView((s) => s.saveAccountPanelOpen)
   const inputMode = useGameView((s) => s.inputMode)
   const activeBuildId = useGameView((s) => s.activeBuildId)
   const previewRotation = useGameView((s) => s.previewRotation)
@@ -62,6 +69,11 @@ export default function App() {
   const toggleInventoryPanel = useGameView((s) => s.toggleInventoryPanel)
   const toggleEconomyPanel = useGameView((s) => s.toggleEconomyPanel)
   const togglePopulationPanel = useGameView((s) => s.togglePopulationPanel)
+  const toggleProgressionPanel = useGameView((s) => s.toggleProgressionPanel)
+  const toggleCultureWeatherPanel = useGameView(
+    (s) => s.toggleCultureWeatherPanel,
+  )
+  const toggleSaveAccountPanel = useGameView((s) => s.toggleSaveAccountPanel)
   const toggleDemolishMode = useGameView((s) => s.toggleDemolishMode)
   const rotatePreview = useGameView((s) => s.rotatePreview)
   const cancelAction = useGameView((s) => s.cancelAction)
@@ -71,6 +83,7 @@ export default function App() {
 
   const [seed, setSeed] = useState(defaultSeed)
   const [size, setSize] = useState(defaultSize)
+  const [regionId, setRegionId] = useState<RegionId>('bac_bo')
 
   const percentage = (n: number) =>
     ((n / (stats?.tiles || 1)) * 100).toFixed(1) + '%'
@@ -103,7 +116,7 @@ export default function App() {
         <div className="brand">
           <span aria-hidden="true">❖</span> Làng Ta
         </div>
-        <small>MILESTONE 2 · 4.1–6.2</small>
+        <small>MEGA MILESTONE · 7.1–9.2</small>
       </header>
       <ResourceHud />
       <main>
@@ -254,6 +267,27 @@ export default function App() {
                 </button>
                 <button
                   type="button"
+                  aria-pressed={progressionPanelOpen}
+                  onClick={toggleProgressionPanel}
+                >
+                  Phát triển & CN (Cấp {village?.villageLevel ?? 1})
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={cultureWeatherPanelOpen}
+                  onClick={toggleCultureWeatherPanel}
+                >
+                  Văn hóa & Thời tiết
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={saveAccountPanelOpen}
+                  onClick={toggleSaveAccountPanel}
+                >
+                  Lưu & Tài khoản
+                </button>
+                <button
+                  type="button"
                   className={inputMode === 'demolish' ? 'danger-active' : ''}
                   aria-pressed={inputMode === 'demolish'}
                   onClick={toggleDemolishMode}
@@ -336,6 +370,9 @@ export default function App() {
             <InventoryPanel />
             <EconomyPanel />
             <PopulationPanel />
+            <ProgressionPanel />
+            <CultureWeatherPanel />
+            <SaveAccountPanel />
             {selection?.kind === 'villager' ? (
               <VillagerInspector />
             ) : selection?.kind === 'building' ? (
@@ -351,9 +388,21 @@ export default function App() {
               <form
                 onSubmit={(e) => {
                   e.preventDefault()
-                  generate(seed, size)
+                  generate(seed, size, regionId)
                 }}
               >
+                <label htmlFor="region">Vùng miền</label>
+                <select
+                  id="region"
+                  value={regionId}
+                  onChange={(e) => setRegionId(e.target.value as RegionId)}
+                >
+                  {regionsCatalog.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.name}
+                    </option>
+                  ))}
+                </select>
                 <label htmlFor="seed">Seed</label>
                 <div className="seed-row">
                   <input

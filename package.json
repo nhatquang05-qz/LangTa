@@ -4,10 +4,14 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test tests/simulation/*.test.mjs tests/game-data/*.test.mjs tests/integration/*.test.mjs",
+    "test": "node --test tests/simulation/*.test.mjs tests/game-data/*.test.mjs tests/integration/*.test.mjs tests/server/*.test.mjs",
     "dev": "npm run dev --workspace apps/client",
+    "dev:server": "npm run dev --workspace @langta/server",
+    "db:migrate": "npm run db:migrate --workspace @langta/server",
+    "db:status": "npm run db:status --workspace @langta/server",
+    "db:seed": "npm run db:seed --workspace @langta/server",
     "build": "tsc -p tsconfig.packages.json && npm run build --workspace apps/client",
-    "typecheck": "tsc -p tsconfig.packages.json && tsc -b apps/client",
+    "typecheck": "tsc -p tsconfig.packages.json && tsc -b apps/client && npm run typecheck --workspace @langta/server",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

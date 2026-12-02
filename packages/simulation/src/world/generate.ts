@@ -1,4 +1,5 @@
 import type {
+  RegionDefinition,
   WorldInputs,
   WorldSeed,
   WorldGenerationResult,
@@ -55,4 +56,20 @@ export function generateWorld(
       return { ok: true, world: w, stats: worldStats(w, input) }
   }
   return { ok: false, attempts: c.maxAttempts, errors }
+}
+
+export function generateRegionalWorld(
+  seed: WorldSeed,
+  input: WorldInputs,
+  region: RegionDefinition,
+): WorldGenerationResult {
+  const regionalSeed = `${String(seed)}::${region.id}`
+  const adjustedConfig = {
+    ...input.config,
+    pondCount: Math.max(
+      1,
+      Math.round(input.config.pondCount * region.worldBias.pondDensity),
+    ),
+  }
+  return generateWorld(regionalSeed, { ...input, config: adjustedConfig })
 }

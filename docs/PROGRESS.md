@@ -1,5 +1,17 @@
 # Tiến độ · 2026-12-02
 
+## Mega Milestone (Phase 7.1 – 9.2) · Hoàn thành
+
+TypeScript strict (packages + client + server), ESLint, Prettier, build và toàn bộ **80 test Node.js** đều đạt (gồm Scenarios A–L, mô phỏng **30 ngày / 43.200 ticks** và HTTP/Auth/Cloud Save/Conflict/Security server tests). Kiểm thử trình duyệt đạt **6/6 nhóm** với 0 lỗi console/page.
+
+- **Phase 7.1 — Village Progression:** Triển khai `packages/shared/src/progression.ts`, `packages/game-data/src/progressionData.ts`, `packages/simulation/src/progression/{unlocks,system}.ts` (50 cấp làng, chống trùng EXP, bộ giải mở khóa tập trung, nâng cấp công trình giữ nguyên ID/cư dân/kho qua thi công thực, 14 thành tựu chống nhận trùng thưởng, thống kê làng).
+- **Phase 7.2 — Research & Technology:** Triển khai `packages/simulation/src/research/system.ts` (kiểm tra chu trình DAG, hàng đợi nghiên cứu, `getEffectiveModifier` chống cộng trùng, giáo dục tạo `knowledge` thực tại Trường làng, chăm sóc sức khỏe tại Trạm y tế, mạng điện toàn làng tiêu thụ nhiên liệu thực).
+- **Phase 8.1 — Backend & Database:** Xây dựng workspace `apps/server` (Express + TypeScript + `mysql2`), `.env.example`, migration SQL `001_initial_schema.sql` + CLI (`db:migrate`, `db:status`, `db:seed`), xác thực cookie `HttpOnly` + `scrypt`, rate limiting, CORS chặt, REST `/api/v1` có kiểm tra quyền sở hữu và `apiClient.ts` + Guest Mode trên client.
+- **Phase 8.2 — Save & Load:** Triển khai `packages/simulation/src/persistence/snapshot.ts` (schema `v2`, checksum FNV-1a, migration `v1 → v2`, kiểm tra toàn vẹn & chống prototype pollution, khôi phục tái dựng `NavigationGrid` + số dư), `localSaveDb.ts` (IndexedDB + xuất/nhập JSON), optimistic concurrency `409 SAVE_CONFLICT` + `Idempotency-Key` và chính sách Offline Paused.
+- **Phase 9.1 — Vietnamese Culture:** Triển khai `packages/game-data/src/cultureData.ts`, `packages/simulation/src/culture/system.ts` và `generateRegionalWorld` cho 3 vùng miền (`Bắc Bộ`, `Trung Bộ`, `Nam Bộ`) và 5 lễ hội truyền thống theo lịch giả lập của game (tiêu thụ tài nguyên thực, chống trùng thưởng theo năm).
+- **Phase 9.2 — Weather & Seasons:** Triển khai `packages/simulation/src/weather/system.ts` (luồng RNG thời tiết độc lập tất định, mùa vụ theo `GameCalendar`, dự báo 5 ngày, mưa tăng độ ẩm ruộng, thiên tai có kiểm soát với 4 mức độ, ô nhiễm/chất lượng nước/ứng phó môi trường, hiệu ứng mưa có nút giảm hiệu ứng trong `WorldScene.ts`).
+- **Lỗi phát hiện & đã sửa khi tự kiểm thử:** `syncConstructionJobs` bỏ qua công trường có `building.status === 'completed'` khiến công trường nâng cấp chưa được giao việc → đã bổ sung nhận diện `isUpgradeSite` trong `packages/simulation/src/jobs/provider.ts`.
+
 ## Milestone 2 (Phase 4.1 – 6.2) · Hoàn thành
 
 TypeScript strict, ESLint, Prettier, build và toàn bộ **74 test Node.js** đều đạt (14 `game-data`, 6 `camera-input`, 6 `buildings`, 7 `construction`, 3 `inventory`, 2 `logistics`, 8 `milestone2` gồm mô phỏng 10 ngày / 14.400 ticks, 5 `jobs`, 6 `navigation`, 6 `villagers`, 2 `clock`, 9 `world`). Vite build hoàn thành trong ~416 ms (vẫn còn cảnh báo kích thước chunk Phaser ~475 kB gzip).

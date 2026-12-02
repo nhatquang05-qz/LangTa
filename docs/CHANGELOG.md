@@ -1,5 +1,12 @@
 # Lịch sử thay đổi
 
+## 2026-12-02 · Mega Milestone (Phase 7.1 – 9.2)
+
+- **Phase 7.1 – 7.2:** Thêm hệ thống phát triển làng 50 cấp, chống trùng EXP, bộ giải mở khóa tập trung, nâng cấp công trình giữ nguyên ID/cư dân/kho, 14 thành tựu, thống kê, cây công nghệ DAG, hàng đợi nghiên cứu, modifier engine, giáo dục (`knowledge`), y tế (`clinic`) và mạng điện toàn làng.
+- **Phase 8.1 – 8.2:** Xây dựng backend `apps/server` (Express + TypeScript + `mysql2`), migration `001_initial_schema.sql`, xác thực `scrypt` + HttpOnly cookie, REST `/api/v1` kiểm soát ownership + optimistic concurrency (`409 SAVE_CONFLICT`) + `Idempotency-Key`, SaveSnapshot schema `v2` (migration `v1 → v2`), IndexedDB local save + xuất/nhập JSON và Guest Mode.
+- **Phase 9.1 – 9.2:** Thêm 3 vùng miền Việt Nam (`bac_bo`, `trung_bo`, `nam_bo`) với `generateRegionalWorld`, 5 lễ hội truyền thống, thời tiết tất định theo mùa, môi trường & thiên tai có kiểm soát, hiệu ứng mưa Phaser (có nút giảm hiệu ứng) và 3 panel UI (`ProgressionPanel`, `CultureWeatherPanel`, `SaveAccountPanel`).
+- Bổ sung `tests/simulation/mega-milestone.test.mjs` (Scenarios A–L gồm mô phỏng 30 ngày / 43.200 ticks), `tests/server/api.test.mjs` và 18 tài liệu thiết kế hệ thống.
+
 ## 2026-12-02 · Milestone 2 (Phase 4.1 – 6.2)
 
 - **Phase 4.1:** Thêm hệ thống kho vật lý & sổ cái (`packages/shared/src/inventory.ts`, `packages/simulation/src/inventory/{operations,queries,gathering}.ts`), cấu hình khai thác (`packages/game-data/src/inventory.ts`), bảo vệ phá dỡ kho còn hàng, `InventoryPanel` và nút khai thác trên `TileInspector`.

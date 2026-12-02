@@ -54,7 +54,9 @@ export class WorldScene extends Phaser.Scene {
   private hoverGraphics: Phaser.GameObjects.Graphics | null = null
   private selectionGraphics: Phaser.GameObjects.Graphics | null = null
   private dayNightOverlay: Phaser.GameObjects.Rectangle | null = null
+  private weatherGraphics: Phaser.GameObjects.Graphics | null = null
   private lastDayPhase: string | null = null
+  private weatherAnimTick = 0
   private textureSize = { width: 0, height: 0 }
   private lastReportedZoom = -1
   private lastReportedViewport: CameraViewportRect | null = null
@@ -80,7 +82,9 @@ export class WorldScene extends Phaser.Scene {
       .setOrigin(0, 0)
       .setScrollFactor(0)
       .setDepth(50)
+    this.weatherGraphics = this.add.graphics().setScrollFactor(0).setDepth(51)
     this.lastDayPhase = null
+    this.weatherAnimTick = 0
     const renderer = new BuildingRenderer(this)
     const villagerRenderer = new VillagerRenderer(this)
     const debugOverlay = new PathfindingDebugOverlay(this)
@@ -548,6 +552,8 @@ export class WorldScene extends Phaser.Scene {
       this.selectionGraphics = null
       this.dayNightOverlay?.destroy()
       this.dayNightOverlay = null
+      this.weatherGraphics?.destroy()
+      this.weatherGraphics = null
       this.lastDayPhase = null
       if (this.textures.exists(TEXTURE_KEY)) this.textures.remove(TEXTURE_KEY)
       const view = useGameView.getState()
@@ -574,6 +580,22 @@ export class WorldScene extends Phaser.Scene {
     const paused = postStep.village?.paused ?? false
     const gameSpeed = postStep.village?.gameSpeed ?? 1
     this.villagerRenderer?.updateAnimation(delta, paused, gameSpeed)
+    if (this.weatherGraphics) {
+      this.weatherGraphics.clear()
+      const w = postStep.village?.weather
+      if (w && !w.reducedEffects && w.rainfall >= 20) {
+        if (!paused) this.weatherAnimTick += delta * 0.05
+        const drops = w.rainfall >= 60 ? 45 : 22
+        const sw = this.scale.width
+        const sh = this.scale.height
+        this.weatherGraphics.lineStyle(1, 0xa8c8f0, 0.35)
+        for (let i = 0; i < drops; i++) {
+          const x = (((i * 73 + this.weatherAnimTick * 3) % sw) + sw) % sw
+          const y = (((i * 47 + this.weatherAnimTick * 12) % sh) + sh) % sh
+          this.weatherGraphics.lineBetween(x, y, x - 3, y + 10)
+        }
+      }
+    }
     // Keep selection/hover ring glued to moving villagers smoothly.
     if (
       postStep.village &&

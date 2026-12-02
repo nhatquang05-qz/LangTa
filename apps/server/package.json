@@ -2,5 +2,22 @@
   "name": "@langta/server",
   "private": true,
   "version": "0.1.0",
-  "type": "module"
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.ts",
+    "start": "node src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "node src/database/migrate.ts up",
+    "db:status": "node src/database/migrate.ts status",
+    "db:seed": "node src/database/migrate.ts seed"
+  },
+  "dependencies": {
+    "@langta/shared": "*",
+    "@langta/simulation": "*",
+    "express": "^5.3.0",
+    "mysql2": "^3.26.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6"
+  }
 }

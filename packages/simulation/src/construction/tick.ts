@@ -1,9 +1,13 @@
 import type {
+  AchievementDefinition,
   AnimalDefinition,
   BuildingInstance,
+  BuildingPowerSpec,
+  BuildingUpgradeDefinition,
   ConstructionConfig,
   ConstructionSite,
   CropDefinition,
+  FestivalDefinition,
   GameConfig,
   GameEvent,
   JobDefinition,
@@ -11,7 +15,10 @@ import type {
   LifeStageDefinition,
   NavigationConfig,
   RecipeDefinition,
+  RegionDefinition,
   SkillProgressionConfig,
+  TechnologyDefinition,
+  TechnologyModifier,
   TilePosition,
   VillagerDataBundle,
   VillagerTraitDefinition,
@@ -19,6 +26,7 @@ import type {
   WorkContribution,
 } from '@langta/shared'
 import type { BuildingCatalogs } from '../buildings/validation.ts'
+import { stepCultureAndFestivals } from '../culture/system.ts'
 import {
   stepAnimalSystem,
   stepAquacultureSystem,
@@ -28,6 +36,16 @@ import { stepFarmingSystem } from '../economy/farming.ts'
 import { computeGameCalendar, stepVillagerNeeds } from '../economy/needs.ts'
 import { stepPopulationSystem } from '../economy/population.ts'
 import { stepProductionSystem } from '../economy/production.ts'
+import {
+  completeBuildingUpgradeIfReady,
+  evaluateAchievements,
+  grantVillageExperience,
+} from '../progression/system.ts'
+import {
+  stepEnergyNetwork,
+  stepResearchAndServices,
+} from '../research/system.ts'
+import { stepWeatherAndEnvironment } from '../weather/system.ts'
 import {
   FALLBACK_GATHERING_CONFIG,
   stepGatheringExecution,
@@ -78,6 +96,13 @@ export interface SimulationTickOptions {
   animals?: readonly AnimalDefinition[]
   recipes?: readonly RecipeDefinition[]
   villagerData?: VillagerDataBundle
+  technologies?: readonly TechnologyDefinition[]
+  technologyModifiers?: readonly TechnologyModifier[]
+  buildingUpgrades?: readonly BuildingUpgradeDefinition[]
+  achievements?: readonly AchievementDefinition[]
+  powerSpecs?: readonly BuildingPowerSpec[]
+  festivals?: readonly FestivalDefinition[]
+  regions?: readonly RegionDefinition[]
 }
 
 const DEFAULT_CONSTRUCTION_JOB_DEFS: readonly JobDefinition[] = Object.freeze([
@@ -607,6 +632,177 @@ export function stepVillageTick(
     )
     finalState = popRes.state
     if (popRes.events.length > 0) events.push(...popRes.events)
+  }
+
+  // 9. Mega Milestone (Phases 7.1, 7.2, 9.1, 9.2): Upgrades, EXP, Research, Energy, Culture, Weather
+  if (
+    tickOptions?.buildingUpgrades &&
+    Object.keys(finalState.progression.activeUpgrades).length > 0
+  ) {
+    const upgRes = completeBuildingUpgradeIfReady(
+      finalState,
+      tickOptions.buildingUpgrades,
+      catalogs,
+    )
+    finalState = upgRes.state
+    if (upgRes.events.length > 0) events.push(...upgRes.events)
+  }
+
+  // Grant deduplicated EXP & increment statistics from authoritative events produced this tick
+  for (const ev of events) {
+    if (ev.type === 'CONSTRUCTION_COMPLETED') {
+      const exp = grantVillageExperience(
+        finalState,
+        12,
+        `build:${ev.siteId}`,
+        'Hoàn thành công trình',
+      )
+      finalState = {
+        ...exp.state,
+        progression: {
+          ...exp.state.progression,
+          statistics: {
+            ...exp.state.progression.statistics,
+            totalBuildingsConstructed:
+              exp.state.progression.statistics.totalBuildingsConstructed + 1,
+          },
+        },
+      }
+    } else if (ev.type === 'CROP_HARVESTED') {
+      const exp = grantVillageExperience(
+        finalState,
+        8,
+        `harvest:${ev.entityId}:${ev.tick}`,
+        'Thu hoạch nông sản',
+      )
+      finalState = {
+        ...exp.state,
+        progression: {
+          ...exp.state.progression,
+          statistics: {
+            ...exp.state.progression.statistics,
+            totalCropsHarvested:
+              exp.state.progression.statistics.totalCropsHarvested + 1,
+          },
+        },
+      }
+    } else if (ev.type === 'PRODUCTION_BATCH_COMPLETED') {
+      const exp = grantVillageExperience(
+        finalState,
+        6,
+        `prod:${ev.entityId}:${ev.tick}`,
+        'Hoàn thành sản xuất',
+      )
+      finalState = {
+        ...exp.state,
+        progression: {
+          ...exp.state.progression,
+          statistics: {
+            ...exp.state.progression.statistics,
+            totalProductionBatches:
+              exp.state.progression.statistics.totalProductionBatches + 1,
+          },
+        },
+      }
+    } else if (
+      ev.type === 'ANIMAL_PRODUCT_COLLECTED' ||
+      ev.type === 'POND_HARVESTED'
+    ) {
+      const exp = grantVillageExperience(
+        finalState,
+        5,
+        `animal:${ev.entityId}:${ev.tick}`,
+        'Thu hoạch chăn nuôi',
+      )
+      finalState = {
+        ...exp.state,
+        progression: {
+          ...exp.state.progression,
+          statistics: {
+            ...exp.state.progression.statistics,
+            totalAnimalsRaised:
+              exp.state.progression.statistics.totalAnimalsRaised + 1,
+          },
+        },
+      }
+    }
+  }
+
+  if (tickOptions?.technologies && tickOptions.technologies.length > 0) {
+    const resStep = stepResearchAndServices(
+      finalState,
+      {
+        technologies: tickOptions.technologies,
+        resources: catalogs.resources,
+      },
+      tickOptions.technologyModifiers ?? [],
+      skillConfig,
+    )
+    finalState = resStep.state
+    if (resStep.events.length > 0) events.push(...resStep.events)
+  }
+
+  if (tickOptions?.powerSpecs && tickOptions.powerSpecs.length > 0) {
+    const engStep = stepEnergyNetwork(
+      finalState,
+      tickOptions.powerSpecs,
+      catalogs,
+    )
+    finalState = engStep.state
+    if (engStep.events.length > 0) events.push(...engStep.events)
+  }
+
+  if (tickOptions?.festivals && tickOptions.festivals.length > 0) {
+    const cultStep = stepCultureAndFestivals(
+      finalState,
+      tickOptions.festivals,
+      catalogs,
+    )
+    finalState = cultStep.state
+    if (cultStep.events.length > 0) events.push(...cultStep.events)
+  }
+
+  if (tickOptions?.regions && tickOptions.regions.length > 0) {
+    const wStep = stepWeatherAndEnvironment(
+      finalState,
+      tickOptions.regions,
+      catalogs,
+      tickOptions.technologyModifiers ?? [],
+    )
+    finalState = wStep.state
+    if (wStep.events.length > 0) events.push(...wStep.events)
+  }
+
+  // Update high-water population & day statistics
+  const curPop =
+    Object.keys(finalState.villagers).length || finalState.population
+  if (
+    curPop > finalState.progression.statistics.highestPopulation ||
+    finalState.calendar.day > finalState.progression.statistics.daysPlayed
+  ) {
+    finalState = {
+      ...finalState,
+      progression: {
+        ...finalState.progression,
+        statistics: {
+          ...finalState.progression.statistics,
+          highestPopulation: Math.max(
+            finalState.progression.statistics.highestPopulation,
+            curPop,
+          ),
+          daysPlayed: Math.max(
+            finalState.progression.statistics.daysPlayed,
+            finalState.calendar.day,
+          ),
+        },
+      },
+    }
+  }
+
+  if (tickOptions?.achievements && tickOptions.achievements.length > 0) {
+    const achStep = evaluateAchievements(finalState, tickOptions.achievements)
+    finalState = achStep.state
+    if (achStep.events.length > 0) events.push(...achStep.events)
   }
 
   return { state: finalState, events }

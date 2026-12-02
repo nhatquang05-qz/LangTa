@@ -1,5 +1,12 @@
 # Quyết định kỹ thuật
 
+## Mega Milestone (Phase 7.1 – 9.2)
+
+- **Mạng điện toàn làng làm gameplay abstraction (Phase 7.2):** Sử dụng cân bằng phát/cầu toàn làng theo mức ưu tiên công trình thay vì kéo dây từng ô, giúp giữ hiệu năng và độ rõ ràng gameplay ở mức MVP.
+- **Băm mật khẩu bằng Node.js `crypto.scryptSync` + HttpOnly Cookie Session (Phase 8.1):** Không cần biên dịch native addon trên Windows nhưng vẫn đảm bảo KDF chống brute-force và `timingSafeEqual`; token phiên chỉ lưu dạng HMAC-SHA256 trên server.
+- **Ranh giới tin cậy (Trust Boundary):** Server lưu snapshot do client gửi và kiểm tra cấu trúc/checksum/ownership; snapshot single-player không được dùng làm dữ liệu authoritative cho bảng xếp hạng hay giao dịch online.
+- **Tách luồng RNG thời tiết khỏi RNG sinh thế giới và dân làng (Phase 9.2):** Lưu `rngSeedState` trực tiếp trong `WeatherState` để đảm bảo save/load không bao giờ reroll chuỗi thời tiết sắp tới.
+
 ## Milestone 2 (Phase 4.1 – 6.2)
 
 - **Một nguồn chân lý duy nhất cho tài nguyên (`computeGlobalResourceBalances`).** `VillageState.resources` luôn được tính lại từ tổng tồn kho vật lý (`inventories` loại `storage`) cộng sổ cái phi vật lý (`ledger` cho `coin`/`knowledge`), loại bỏ hoàn toàn nguy cơ lệch số giữa HUD và kho thực.
