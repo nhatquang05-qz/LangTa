@@ -6,6 +6,7 @@ import type {
   BuildingInstanceId,
   BuildingRotation,
   ConstructionSite,
+  FarmInstance,
   TilePosition,
 } from '@langta/shared'
 import { rotateFootprint } from '@langta/simulation'
@@ -346,7 +347,9 @@ export class BuildingRenderer {
     buildings: Record<BuildingInstanceId, BuildingInstance>,
     constructionSites: Record<string, ConstructionSite>,
     tileSizePx: number,
+    farms: Record<string, FarmInstance> = {},
   ) {
+    const farmByBuilding = new Map(Object.values(farms).map(farm => [farm.buildingId, farm]))
     const siteByBuilding = new Map<BuildingInstanceId, ConstructionSite>()
     for (const site of Object.values(constructionSites)) {
       siteByBuilding.set(site.buildingId, site)
@@ -366,6 +369,9 @@ export class BuildingRenderer {
       if (!def) continue
       const site = siteByBuilding.get(building.id)
       const pct = Math.round(building.constructionProgress * 100)
+      const farm = farmByBuilding.get(building.id)
+      const riceKey = building.definitionId === 'rice_field' && building.status === 'completed' && this.scene.textures.exists('building_rice_field_stages') ? 'building_rice_field_stages' : null
+      const riceFrame = !farm ? 0 : (farm.state === 'HARVESTED' || (farm.totalHarvests > 0 && ['READY_TO_PLANT', 'WAITING_SEEDS'].includes(farm.state))) ? 5 : farm.state === 'READY_TO_HARVEST' ? 4 : farm.state === 'MATURE' ? 3 : ['PLANTED', 'GERMINATING', 'GROWING', 'WAITING_WATER'].includes(farm.state) ? (farm.growthProgress >= 0.75 ? 3 : farm.growthProgress >= 0.3 ? 2 : 1) : 0
       const hdKey =
         building.status === 'completed'
           ? this.getHDBuildingTextureKey(building.definitionId)
@@ -377,7 +383,7 @@ export class BuildingRenderer {
       const stageFrame = hdConstructKey
         ? resolveConstructionStageFrame(building.constructionProgress)
         : -1
-      const signature = `${building.definitionId}:${building.x}:${building.y}:${building.rotation}:${building.status}:${pct}:${site?.status ?? ''}:${tileSizePx}:${hdKey ?? ''}:${hdConstructKey ?? ''}:${stageFrame}`
+      const signature = `${building.definitionId}:${building.x}:${building.y}:${building.rotation}:${building.status}:${pct}:${site?.status ?? ''}:${tileSizePx}:${hdKey ?? ''}:${hdConstructKey ?? ''}:${stageFrame}:${riceKey}:${riceFrame}`
       const existing = this.visuals.get(building.id)
       if (existing && existing.signature === signature) continue
 
@@ -406,7 +412,16 @@ export class BuildingRenderer {
         )
       }
 
-      if (building.status === 'completed' && hdKey) {
+      if (riceKey) {
+        const sprite = existing?.sprite
+          ? existing.sprite.setTexture(riceKey, riceFrame)
+          : this.scene.add.image(0, 0, riceKey, riceFrame)
+        const size = Math.min(w, h) / 0.95
+        sprite.setOrigin(0.5, 0.88).setPosition(x + w / 2, y + h)
+          .setDisplaySize(size, size).setDepth(1).setVisible(true)
+          .setFlipX(building.rotation === 90 || building.rotation === 270)
+        this.visuals.set(building.id, { g, sprite, lastStatus: building.status, signature })
+      } else if (building.status === 'completed' && hdKey) {
         // Soft elliptical ground shadow underneath completed HD building
         g.setDepth(baseDepth - 0.002)
         g.fillStyle(0x182b1c, 0.28)

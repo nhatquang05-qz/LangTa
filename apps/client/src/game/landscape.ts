@@ -1,4 +1,5 @@
 import type { WorldState, TerrainType } from '@langta/simulation'
+import { worldGenerationConfig } from '@langta/game-data'
 
 export type WorldNaturalObject = WorldState['objects'][string]
 
@@ -18,6 +19,7 @@ export const TERRAIN_PALETTE: Record<TerrainType, string> = {
 type Brush = CanvasRenderingContext2D
 
 export interface HDChunkTextures {
+  rockStates?: CanvasImageSource | null
   grass?: CanvasImageSource | null
   dirt?: CanvasImageSource | null
   shallowWater?: CanvasImageSource | null
@@ -433,6 +435,10 @@ export function paintLandscapeChunk(
           )
           g.restore()
         }
+      } else if (t.depositId && w.deposits[t.depositId]?.resourceId === 'stone' && hd?.rockStates) {
+        const ratio = w.deposits[t.depositId].remaining / worldGenerationConfig.depositAmount
+        const frame = ratio > 0.75 ? 0 : ratio > 0.4 ? 1 : ratio > 0.15 ? 2 : 3
+        g.drawImage(hd.rockStates, frame % 2 * 512, Math.floor(frame / 2) * 512, 512, 512, lx, ly - ts * 0.15, ts, ts)
       } else if (t.terrainId.endsWith('_deposit')) {
         // Softly shaded illustrated mineral outcrop
         g.fillStyle = 'rgba(32, 42, 30, 0.22)'
@@ -557,7 +563,15 @@ export function paintLandscapeChunk(
 
       if (o.x < startX || o.x >= endX || o.y < startY || o.y >= endY) continue
 
-      switch (o.assetKey) {
+        if ((o.assetKey === 'boulder' || o.assetKey === 'pebble') && hd?.rockStates) {
+          const initial = worldGenerationConfig.objects.find(def => def.id === o.definitionId)?.amount ?? o.remaining
+          const remaining = initial > 0 ? o.remaining / initial : 0
+          const frame = remaining > 0.75 ? 0 : remaining > 0.4 ? 1 : remaining > 0.15 ? 2 : 3
+          const size = ts * (o.assetKey === 'boulder' ? 1.3 : 0.7)
+          g.drawImage(hd.rockStates, frame % 2 * 512, Math.floor(frame / 2) * 512, 512, 512, cx - size / 2, cy + ts * 0.35 - size * 0.88, size, size)
+          continue
+        }
+        switch (o.assetKey) {
         case 'tree': {
           g.fillStyle = 'rgba(24, 42, 28, 0.28)'
           g.beginPath()

@@ -365,6 +365,7 @@ export class WorldScene extends Phaser.Scene {
         initialState.village.buildings,
         initialState.village.constructionSites,
         initialState.world.tileSizePx,
+        initialState.village.farms,
       )
       villagerRenderer.syncVillagers(
         initialState.village.villagers,
@@ -434,6 +435,7 @@ export class WorldScene extends Phaser.Scene {
       if (
         s.village &&
         (s.village.buildings !== prev.village?.buildings ||
+          s.village.farms !== prev.village?.farms ||
           s.village.constructionSites !== prev.village?.constructionSites ||
           worldSeedOrSizeChanged)
       ) {
@@ -441,6 +443,7 @@ export class WorldScene extends Phaser.Scene {
           s.village.buildings,
           s.village.constructionSites,
           s.village.world.tileSizePx,
+          s.village.farms,
         )
       }
 

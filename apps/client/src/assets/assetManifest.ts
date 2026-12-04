@@ -38,6 +38,13 @@ export interface AssetManifestEntry {
  * and preloaded with LINEAR filtering; unproduced categories keep procedural fallback.
  */
 export const ASSET_MANIFEST: readonly AssetManifestEntry[] = Object.freeze([
+  ...(['nature_rock_states', 'building_rice_field_stages'] as const).map((key): AssetManifestEntry => ({
+    key, category: key === 'nature_rock_states' ? 'trees' : 'buildings',
+    path: `/assets/${key === 'nature_rock_states' ? 'trees' : 'buildings'}/${key}.webp`,
+    format: 'spritesheet', filterMode: 'LINEAR', frameWidth: 512, frameHeight: 512,
+    originX: 0.5, originY: 0.88, license: 'commissioned', author: 'LangTa supplied artwork',
+    status: 'hd_ready', version: '1.0.0',
+  })),
   // === Visual Phase 02: First Visual Test Pack (9 HD WebP Assets) ===
   {
     key: 'terrain_grass',

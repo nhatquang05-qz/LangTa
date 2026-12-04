@@ -112,6 +112,7 @@ export class ChunkManager {
     const terrainChanged =
       previous?.tiles !== world.tiles ||
       previous?.objects !== world.objects ||
+        previous?.deposits !== world.deposits ||
       previous?.unlockedBounds !== world.unlockedBounds
     const optionsChanged =
       options.objectsVisible !== this.options.objectsVisible ||
@@ -283,6 +284,7 @@ export class ChunkManager {
       riverbankTransition: pick('terrain_riverbank_transition'),
       timberTree: pick('nature_timber_tree'),
       bambooClump: pick('nature_bamboo_clump'),
+        rockStates: pick('nature_rock_states'),
     }
   }
 
