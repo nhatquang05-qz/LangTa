@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import type { LocalWorldSummary } from '@langta/shared'
+import type { LocalWorldSummary, CloudWorldRecord } from '@langta/shared'
+import { loadCloudWorld, checkpoint } from '../services/autosave'
 import { apiClient } from '../services/apiClient'
 import { deleteLocalWorld, listLocalWorlds } from '../services/localSaveDb'
 import { useGameView } from '../game/bridge'
 
 export function SaveAccountPanel() {
-  const open = useGameView((s) => s.saveAccountPanelOpen)
+  const open = useGameView((s) => s.activePanel === 'saveAccountPanel')
   const village = useGameView((s) => s.village)
   const authUser = useGameView((s) => s.authUser)
   const saveStatus = useGameView((s) => s.saveStatus)
@@ -18,6 +19,7 @@ export function SaveAccountPanel() {
   const importSaveJson = useGameView((s) => s.importSaveJson)
 
   const [localWorlds, setLocalWorlds] = useState<LocalWorldSummary[]>([])
+  const [cloudWorlds, setCloudWorlds] = useState<CloudWorldRecord[]>([])
   const [worldNameInput, setWorldNameInput] = useState(currentWorldName)
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
   const [username, setUsername] = useState('')
@@ -35,6 +37,16 @@ export function SaveAccountPanel() {
   useEffect(() => {
     if (open) refreshLocal()
   }, [open, saveStatus])
+  useEffect(() => {
+    let active = true
+    if (open && authUser)
+      void apiClient.listWorlds().then((r) => {
+        if (active && r.ok) setCloudWorlds(r.data)
+      })
+    return () => {
+      active = false
+    }
+  }, [open, authUser, saveStatus])
 
   if (!open || !village) return null
 
@@ -147,6 +159,17 @@ export function SaveAccountPanel() {
                     type="button"
                     className="danger-btn"
                     onClick={async () => {
+                      if (!window.confirm(`Xóa làng "${w.worldName}"?`)) return
+                      await checkpoint()
+                      if (useGameView.getState().currentWorldId === w.worldId)
+                        useGameView.setState({
+                          village: null,
+                          world: null,
+                          currentWorldId: crypto.randomUUID(),
+                          saveRevision: 0,
+                          activePanel: null,
+                          activeModal: 'menu',
+                        })
                       await deleteLocalWorld(w.worldId)
                       refreshLocal()
                     }}
@@ -162,6 +185,25 @@ export function SaveAccountPanel() {
 
       <div className="inspector-block">
         <strong>Tài khoản & Đồng bộ Cloud</strong>
+        {authUser &&
+          cloudWorlds.map((w) => (
+            <div className="mode-row" key={w.id}>
+              <span>
+                {w.worldName} · rev {w.latestSaveRevision}
+              </span>
+              <button
+                onClick={() => {
+                  void loadCloudWorld(w.id).catch((e: unknown) =>
+                    setAuthMsg(
+                      e instanceof Error ? e.message : 'Không thể tải cloud',
+                    ),
+                  )
+                }}
+              >
+                Tải cloud
+              </button>
+            </div>
+          ))}
         {authUser ? (
           <div>
             <p className="hint">

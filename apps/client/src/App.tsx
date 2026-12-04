@@ -3,6 +3,7 @@ import { catalogs, regionsCatalog, registry } from '@langta/game-data'
 import type { RegionId } from '@langta/shared'
 import {
   getAverageHappiness,
+  getVillageNeedsForecast,
   getResourceBalance,
   validateBuildingPlacement,
 } from '@langta/simulation'
@@ -28,6 +29,8 @@ import { Minimap } from './components/Minimap'
 import { TileInspector } from './components/TileInspector'
 import { GameIcon, LangTaLogo, type GameIconName } from './components/GameIcon'
 import './App.css'
+import { startAutosave } from './services/autosave'
+import { RewardNotifications } from './components/RewardNotifications'
 
 const SEASON_LABELS: Record<string, string> = {
   spring: 'Xuân',
@@ -50,6 +53,7 @@ const WEATHER_LABELS: Record<string, string> = {
 }
 
 export default function App() {
+  useEffect(startAutosave, [])
   const ready = useGameView((s) => s.ready)
   const world = useGameView((s) => s.world)
   const village = useGameView((s) => s.village)
@@ -60,17 +64,31 @@ export default function App() {
   const gridVisible = useGameView((s) => s.gridVisible)
   const spawnVisible = useGameView((s) => s.spawnVisible)
   const minimapVisible = useGameView((s) => s.minimapVisible)
-  const buildMenuOpen = useGameView((s) => s.buildMenuOpen)
-  const villagerPanelOpen = useGameView((s) => s.villagerPanelOpen)
-  const jobPanelOpen = useGameView((s) => s.jobPanelOpen)
-  const inventoryPanelOpen = useGameView((s) => s.inventoryPanelOpen)
-  const economyPanelOpen = useGameView((s) => s.economyPanelOpen)
-  const populationPanelOpen = useGameView((s) => s.populationPanelOpen)
-  const progressionPanelOpen = useGameView((s) => s.progressionPanelOpen)
-  const cultureWeatherPanelOpen = useGameView((s) => s.cultureWeatherPanelOpen)
-  const saveAccountPanelOpen = useGameView((s) => s.saveAccountPanelOpen)
-  const communityPanelOpen = useGameView((s) => s.communityPanelOpen)
-  const guidePanelOpen = useGameView((s) => s.guidePanelOpen)
+  const buildMenuOpen = useGameView((s) => s.activePanel === 'buildMenu')
+  const villagerPanelOpen = useGameView(
+    (s) => s.activePanel === 'villagerPanel',
+  )
+  const jobPanelOpen = useGameView((s) => s.activePanel === 'jobPanel')
+  const inventoryPanelOpen = useGameView(
+    (s) => s.activePanel === 'inventoryPanel',
+  )
+  const economyPanelOpen = useGameView((s) => s.activePanel === 'economyPanel')
+  const populationPanelOpen = useGameView(
+    (s) => s.activePanel === 'populationPanel',
+  )
+  const progressionPanelOpen = useGameView(
+    (s) => s.activePanel === 'progressionPanel',
+  )
+  const cultureWeatherPanelOpen = useGameView(
+    (s) => s.activePanel === 'cultureWeatherPanel',
+  )
+  const saveAccountPanelOpen = useGameView(
+    (s) => s.activePanel === 'saveAccountPanel',
+  )
+  const communityPanelOpen = useGameView(
+    (s) => s.activePanel === 'communityPanel',
+  )
+  const guidePanelOpen = useGameView((s) => s.activePanel === 'guidePanel')
   const inputMode = useGameView((s) => s.inputMode)
   const activeBuildId = useGameView((s) => s.activeBuildId)
   const previewRotation = useGameView((s) => s.previewRotation)
@@ -112,15 +130,20 @@ export default function App() {
 
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [inspectorCollapsed, setInspectorCollapsed] = useState(false)
-  const [showcaseMode, setShowcaseMode] = useState<
-    'closed' | 'showcase' | 'visual_test'
-  >(() => {
-    if (typeof window === 'undefined') return 'closed'
+  const activeModal = useGameView((s) => s.activeModal)
+  const showcaseMode =
+    activeModal === 'showcase' || activeModal === 'visual_test'
+      ? activeModal
+      : 'closed'
+  const setShowcaseMode = (mode: 'closed' | 'showcase' | 'visual_test') =>
+    useGameView.getState().setActiveModal(mode === 'closed' ? null : mode)
+  useEffect(() => {
     const params = new URLSearchParams(window.location.search)
-    if (params.get('visual-test') === '1') return 'visual_test'
-    if (params.get('showcase') === '1') return 'showcase'
-    return 'closed'
-  })
+    if (params.get('visual-test') === '1')
+      useGameView.getState().setActiveModal('visual_test')
+    else if (params.get('showcase') === '1')
+      useGameView.getState().setActiveModal('showcase')
+  }, [])
   const [seed, setSeed] = useState(defaultSeed)
   const [size, setSize] = useState(defaultSize)
   const [regionId, setRegionId] = useState<RegionId>('bac_bo')
@@ -132,18 +155,20 @@ export default function App() {
     return () => document.removeEventListener('fullscreenchange', onFsChange)
   }, [])
 
-  // Escape closes active drawer cleanly if in default mode
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        const st = useGameView.getState()
-        if (st.inputMode === 'default') {
-          st.closeAllPanels()
-        }
-      }
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      const st = useGameView.getState()
+      if (st.activeModal) st.setActiveModal(null)
+      else if (st.demolishConfirmId) st.requestDemolish(null)
+      else if (st.inputMode !== 'default') st.cancelAction()
+      else if (st.activePanel) st.closeAllPanels()
+      else st.clearSelection()
     }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    window.addEventListener('keydown', onKeyDown, true)
+    return () => window.removeEventListener('keydown', onKeyDown, true)
   }, [])
 
   const toggleFullscreen = async () => {
@@ -239,9 +264,7 @@ export default function App() {
           id: 'cooked_meal',
           label: 'Thức ăn',
           icon: 'food',
-          val:
-            getResourceBalance(village.resources, 'cooked_meal') +
-            getResourceBalance(village.resources, 'rice'),
+          val: getVillageNeedsForecast(village).edibleFoodReserve,
         },
         {
           id: 'coin',
@@ -261,6 +284,7 @@ export default function App() {
 
       {/* Edge-Distributed Overlay HUD */}
       <div className="hud-layer">
+        <RewardNotifications />
         {/* TOP-LEFT: Village Identity, Level, EXP, Pop/Housing, Happiness */}
         <div className="hud-card hud-top-left" aria-label="Thông tin làng">
           <div className="hud-village-title">
@@ -279,6 +303,7 @@ export default function App() {
             </span>
           </div>
           <div className="hud-metrics-row">
+            <span>{authUser?.displayName ?? 'Trưởng làng'}</span>
             <span>EXP {village?.progression.experience.current ?? 0}</span>
             <span className="lt-metric-chip">
               <GameIcon name="villagers" size={14} />
@@ -289,6 +314,15 @@ export default function App() {
               {avgHappiness}
             </span>
           </div>
+          <progress
+            aria-label="Kinh nghiệm làng"
+            value={village?.progression.experience.current ?? 0}
+            max={
+              catalogs.villageLevels.find(
+                (l) => l.level === (village?.villageLevel ?? 1) + 1,
+              )?.requirements.experience ?? 1
+            }
+          />
         </div>
 
         {/* TOP-CENTER: Compact Essential Resources (click to open Inventory) */}
@@ -627,6 +661,13 @@ export default function App() {
 
         {/* BOTTOM-RIGHT: Collapsible Minimap + Compact Zoom + Dev Mode Strip */}
         <div className="hud-bottom-right">
+          {world?.unlockedBounds && (
+            <div className="hud-card">
+              <button onClick={() => useGameView.getState().expandLandAction()}>
+                Mở rộng đất · Cấp {1 + ((world.landExpansions ?? 0) + 1) * 2}
+              </button>
+            </div>
+          )}
           {devMode && world && (
             <div
               className="hud-card dev-strip"

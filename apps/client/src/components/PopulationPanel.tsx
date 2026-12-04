@@ -21,7 +21,7 @@ const SCHEDULE_LABELS: Record<string, string> = {
 }
 
 export function PopulationPanel() {
-  const open = useGameView((s) => s.populationPanelOpen)
+  const open = useGameView((s) => s.activePanel === 'populationPanel')
   const village = useGameView((s) => s.village)
   const togglePopulationPanel = useGameView((s) => s.togglePopulationPanel)
   const acceptImmigrationAction = useGameView((s) => s.acceptImmigrationAction)

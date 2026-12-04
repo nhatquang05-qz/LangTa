@@ -463,3 +463,5 @@ export function advanceTick(
   }
   return { state: { ...state, clock }, event: { type: 'clock.tick', clock } }
 }
+export * from './world/expansion.ts'
+export { convertTerrainArea } from './economy/aquaculture.ts'

@@ -384,7 +384,8 @@ export class BuildingRenderer {
       const g = existing ? existing.g : this.scene.add.graphics()
       g.clear()
       const fp = rotateFootprint(def.footprint, building.rotation)
-      const baseDepth = 2 + (building.y + fp.height) * 0.01
+      const baseDepth =
+        def.category === 'agriculture' ? 1 : 2 + (building.y + fp.height) * 0.01
       const x = building.x * tileSizePx
       const y = building.y * tileSizePx
       const w = fp.width * tileSizePx

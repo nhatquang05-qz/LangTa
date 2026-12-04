@@ -26,7 +26,7 @@ export {
   villagerDataBundle,
 } from './villagers.ts'
 export { constructionConfig } from './construction.ts'
-export { worldGenerationConfig } from './world.ts'
+export { worldGenerationConfig, landExpansionConfig } from './world.ts'
 import type { GameCatalogs, GameConfig } from '@langta/shared'
 import { resources } from './resources.ts'
 import { createBuildings } from './buildings.ts'

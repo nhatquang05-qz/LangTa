@@ -42,6 +42,7 @@ export interface BuildingDefinition extends Unlockable {
 }
 export type Season = 'spring' | 'summer' | 'autumn' | 'winter'
 export interface CropDefinition extends Unlockable {
+  growthTicks?: number
   buildingId: string
   growthStages: string[]
   growthDays: number

@@ -19,6 +19,7 @@ import {
   villagerDataBundle,
   villagerTraits,
   worldGenerationConfig,
+  landExpansionConfig,
 } from '@langta/game-data'
 import type {
   AuthUser,
@@ -44,6 +45,7 @@ import type {
   VillagerId,
   VillageState,
   WorldPosition,
+  SaveType,
 } from '@langta/shared'
 import {
   acceptImmigrationCandidate,
@@ -114,6 +116,9 @@ import {
   type TilePosition,
   type WorldState,
   type WorldStatistics,
+  initializeLandExpansion,
+  expandLand,
+  convertTerrainArea,
 } from '@langta/simulation'
 import {
   loadLocalSnapshot,
@@ -134,6 +139,7 @@ export const defaultSize = 256
 export const defaultSeed = 'song-hong'
 
 const pathCache = new PathCache(navigationConfig.maxPathCacheEntries)
+let localSaveQueue: Promise<void> = Promise.resolve()
 
 export interface CameraActions {
   zoomIn: () => void
@@ -144,24 +150,34 @@ export interface CameraActions {
   focusWorldPoint: (point: WorldPosition) => void
 }
 
+type ManagementPanel =
+  | 'buildMenu'
+  | 'villagerPanel'
+  | 'jobPanel'
+  | 'inventoryPanel'
+  | 'economyPanel'
+  | 'populationPanel'
+  | 'progressionPanel'
+  | 'cultureWeatherPanel'
+  | 'saveAccountPanel'
+  | 'communityPanel'
+  | 'guidePanel'
 interface ViewState {
+  terrainTool: 'build_dirt_road' | 'level_ground'
+  startTerrainTool: (tool: 'build_dirt_road' | 'level_ground') => void
+  terraformArea: (from: TilePosition, to: TilePosition) => void
+  notifications: { id: number; message: string }[]
+  clearNotifications: () => void
+  activePanel: ManagementPanel | null
+  activeModal: 'menu' | 'showcase' | 'visual_test' | null
+  setActiveModal: (modal: ViewState['activeModal']) => void
+  persistenceReady: boolean
+  expandLandAction: () => void
   ready: boolean
   gridVisible: boolean
   spawnVisible: boolean
   objectsVisible: boolean
   minimapVisible: boolean
-  buildMenuOpen: boolean
-  villagerPanelOpen: boolean
-  jobPanelOpen: boolean
-  inventoryPanelOpen: boolean
-  economyPanelOpen: boolean
-  populationPanelOpen: boolean
-  progressionPanelOpen: boolean
-  cultureWeatherPanelOpen: boolean
-  saveAccountPanelOpen: boolean
-  communityPanelOpen: boolean
-  guidePanelOpen: boolean
-  mainMenuOpen: boolean
   devMode: boolean
   graphicsQuality: GraphicsQuality
   difficulty: DifficultyPreset
@@ -237,7 +253,7 @@ interface ViewState {
   setDisasterDiffAction: (diff: DisasterDifficulty) => void
   toggleReducedWeatherAction: () => void
   setAuthUser: (user: AuthUser | null) => void
-  saveLocalAction: (worldName?: string) => Promise<void>
+  saveLocalAction: (worldName?: string, saveType?: SaveType) => Promise<void>
   loadLocalAction: (worldId: string) => Promise<void>
   exportSaveJson: () => string | null
   importSaveJson: (jsonText: string) => void
@@ -344,7 +360,7 @@ function generate(seed: string, size: number, regionId: RegionId = 'bac_bo') {
     return { durationMs, error: result.errors.join(' · ') }
   }
   const village = createVillageState(
-    result.world,
+    initializeLandExpansion(result.world, landExpansionConfig.initialSize),
     catalogs,
     startingScenario,
     villagerDataBundle,
@@ -371,6 +387,61 @@ function generate(seed: string, size: number, regionId: RegionId = 'bac_bo') {
 }
 
 export const useGameView = create<ViewState>((set, get) => ({
+  terrainTool: 'build_dirt_road',
+  startTerrainTool: (terrainTool) =>
+    set({
+      terrainTool,
+      inputMode: 'terraform',
+      activePanel: null,
+      selection: null,
+      actionFeedback:
+        'Nhấp hoặc kéo chọn vùng để đổi đất miễn phí. Chuột giữa kéo camera · Esc để thoát.',
+    }),
+  terraformArea: (from, to) => {
+    let current = get().village
+    if (!current) return
+    const minX = Math.max(0, Math.min(from.x, to.x)),
+      minY = Math.max(0, Math.min(from.y, to.y))
+    const maxX = Math.min(current.world.width - 1, Math.max(from.x, to.x)),
+      maxY = Math.min(current.world.height - 1, Math.max(from.y, to.y))
+    if ((maxX - minX + 1) * (maxY - minY + 1) > 1024) {
+      set({ actionFeedback: 'Chọn tối đa 32×32 ô mỗi lần.' })
+      return
+    }
+    const previous = current
+    current = convertTerrainArea(current, get().terrainTool, from, to)
+    const changed = current.navigation.revision - previous.navigation.revision
+    set({
+      village: current,
+      world: current.world,
+      actionFeedback: `Đã cải tạo ${changed} ô miễn phí; bỏ qua ô có vật cản hoặc chưa mở.`,
+    })
+  },
+  notifications: [],
+  clearNotifications: () => set({ notifications: [] }),
+  persistenceReady: false,
+  expandLandAction: () => {
+    const { village } = get()
+    if (!village) return
+    const required =
+      1 +
+      ((village.world.landExpansions ?? 0) + 1) *
+        landExpansionConfig.levelsPerExpansion
+    const next = expandLand(
+      village,
+      catalogs.terrain,
+      landExpansionConfig.step,
+      required,
+    )
+    set({
+      village: next,
+      world: next.world,
+      actionFeedback:
+        next === village
+          ? `Cần làng cấp ${required} để mở rộng đất.`
+          : 'Đã mở rộng đất.',
+    })
+  },
   world: null,
   village: null,
   stats: null,
@@ -393,36 +464,14 @@ export const useGameView = create<ViewState>((set, get) => ({
   spawnVisible: false,
   objectsVisible: true,
   minimapVisible: true,
-  buildMenuOpen: false,
-  villagerPanelOpen: false,
-  jobPanelOpen: false,
-  inventoryPanelOpen: false,
-  economyPanelOpen: false,
-  populationPanelOpen: false,
-  progressionPanelOpen: false,
-  cultureWeatherPanelOpen: false,
-  saveAccountPanelOpen: false,
-  communityPanelOpen: false,
-  guidePanelOpen: false,
-  mainMenuOpen: false,
+  activePanel: null,
+  activeModal: null,
+  setActiveModal: (activeModal) => set({ activeModal }),
   devMode: false,
   graphicsQuality: 'high',
   difficulty: 'normal',
   destinationMarker: null,
-  closeAllPanels: () =>
-    set({
-      buildMenuOpen: false,
-      villagerPanelOpen: false,
-      jobPanelOpen: false,
-      inventoryPanelOpen: false,
-      economyPanelOpen: false,
-      populationPanelOpen: false,
-      progressionPanelOpen: false,
-      cultureWeatherPanelOpen: false,
-      saveAccountPanelOpen: false,
-      communityPanelOpen: false,
-      guidePanelOpen: false,
-    }),
+  closeAllPanels: () => set({ activePanel: null }),
   directMoveSelectedVillager: (tile) => {
     const { village, selection } = get()
     if (!village || selection?.kind !== 'villager') return
@@ -466,7 +515,7 @@ export const useGameView = create<ViewState>((set, get) => ({
       actionFeedback: `${villager.fullName} đang di chuyển tới (${tile.x}, ${tile.y}).`,
     })
   },
-  currentWorldId: 'local_default_world',
+  currentWorldId: crypto.randomUUID(),
   currentWorldName: 'Làng Sông Hồng',
   saveRevision: 0,
   saveStatus: 'Chưa lưu',
@@ -482,174 +531,77 @@ export const useGameView = create<ViewState>((set, get) => ({
   toggleObjects: () => set((s) => ({ objectsVisible: !s.objectsVisible })),
   toggleMinimap: () => set((s) => ({ minimapVisible: !s.minimapVisible })),
   toggleBuildMenu: () =>
-    set((s) => {
-      const nextOpen = !s.buildMenuOpen
-      if (!nextOpen && s.inputMode === 'build') {
-        return {
-          buildMenuOpen: false,
-          inputMode: 'default',
-          activeBuildId: null,
-          actionFeedback: '',
-        }
-      }
-      return nextOpen
-        ? {
-            buildMenuOpen: true,
-            villagerPanelOpen: false,
-            jobPanelOpen: false,
-            inventoryPanelOpen: false,
-            economyPanelOpen: false,
-            populationPanelOpen: false,
-            progressionPanelOpen: false,
-            cultureWeatherPanelOpen: false,
-            saveAccountPanelOpen: false,
-            communityPanelOpen: false,
-            guidePanelOpen: false,
-          }
-        : { buildMenuOpen: false }
-    }),
+    set((s) => ({
+      activePanel: s.activePanel === 'buildMenu' ? null : 'buildMenu',
+      inputMode: 'default',
+      activeBuildId: null,
+    })),
   toggleVillagerPanel: () =>
     set((s) => ({
-      buildMenuOpen: false,
-      villagerPanelOpen: !s.villagerPanelOpen,
-      jobPanelOpen: false,
-      inventoryPanelOpen: false,
-      economyPanelOpen: false,
-      populationPanelOpen: false,
-      progressionPanelOpen: false,
-      cultureWeatherPanelOpen: false,
-      saveAccountPanelOpen: false,
-      communityPanelOpen: false,
-      guidePanelOpen: false,
+      activePanel: s.activePanel === 'villagerPanel' ? null : 'villagerPanel',
+      inputMode: 'default',
+      activeBuildId: null,
     })),
   toggleJobPanel: () =>
     set((s) => ({
-      buildMenuOpen: false,
-      villagerPanelOpen: false,
-      jobPanelOpen: !s.jobPanelOpen,
-      inventoryPanelOpen: false,
-      economyPanelOpen: false,
-      populationPanelOpen: false,
-      progressionPanelOpen: false,
-      cultureWeatherPanelOpen: false,
-      saveAccountPanelOpen: false,
-      communityPanelOpen: false,
-      guidePanelOpen: false,
+      activePanel: s.activePanel === 'jobPanel' ? null : 'jobPanel',
+      inputMode: 'default',
+      activeBuildId: null,
     })),
   toggleInventoryPanel: () =>
     set((s) => ({
-      buildMenuOpen: false,
-      villagerPanelOpen: false,
-      jobPanelOpen: false,
-      inventoryPanelOpen: !s.inventoryPanelOpen,
-      economyPanelOpen: false,
-      populationPanelOpen: false,
-      progressionPanelOpen: false,
-      cultureWeatherPanelOpen: false,
-      saveAccountPanelOpen: false,
-      communityPanelOpen: false,
-      guidePanelOpen: false,
+      activePanel: s.activePanel === 'inventoryPanel' ? null : 'inventoryPanel',
+      inputMode: 'default',
+      activeBuildId: null,
     })),
   toggleEconomyPanel: () =>
     set((s) => ({
-      buildMenuOpen: false,
-      villagerPanelOpen: false,
-      jobPanelOpen: false,
-      inventoryPanelOpen: false,
-      economyPanelOpen: !s.economyPanelOpen,
-      populationPanelOpen: false,
-      progressionPanelOpen: false,
-      cultureWeatherPanelOpen: false,
-      saveAccountPanelOpen: false,
-      communityPanelOpen: false,
-      guidePanelOpen: false,
+      activePanel: s.activePanel === 'economyPanel' ? null : 'economyPanel',
+      inputMode: 'default',
+      activeBuildId: null,
     })),
   togglePopulationPanel: () =>
     set((s) => ({
-      buildMenuOpen: false,
-      villagerPanelOpen: false,
-      jobPanelOpen: false,
-      inventoryPanelOpen: false,
-      economyPanelOpen: false,
-      populationPanelOpen: !s.populationPanelOpen,
-      progressionPanelOpen: false,
-      cultureWeatherPanelOpen: false,
-      saveAccountPanelOpen: false,
-      communityPanelOpen: false,
-      guidePanelOpen: false,
+      activePanel:
+        s.activePanel === 'populationPanel' ? null : 'populationPanel',
+      inputMode: 'default',
+      activeBuildId: null,
     })),
   toggleProgressionPanel: () =>
     set((s) => ({
-      buildMenuOpen: false,
-      villagerPanelOpen: false,
-      jobPanelOpen: false,
-      inventoryPanelOpen: false,
-      economyPanelOpen: false,
-      populationPanelOpen: false,
-      progressionPanelOpen: !s.progressionPanelOpen,
-      cultureWeatherPanelOpen: false,
-      saveAccountPanelOpen: false,
-      communityPanelOpen: false,
-      guidePanelOpen: false,
+      activePanel:
+        s.activePanel === 'progressionPanel' ? null : 'progressionPanel',
+      inputMode: 'default',
+      activeBuildId: null,
     })),
   toggleCultureWeatherPanel: () =>
     set((s) => ({
-      buildMenuOpen: false,
-      villagerPanelOpen: false,
-      jobPanelOpen: false,
-      inventoryPanelOpen: false,
-      economyPanelOpen: false,
-      populationPanelOpen: false,
-      progressionPanelOpen: false,
-      cultureWeatherPanelOpen: !s.cultureWeatherPanelOpen,
-      saveAccountPanelOpen: false,
-      communityPanelOpen: false,
-      guidePanelOpen: false,
+      activePanel:
+        s.activePanel === 'cultureWeatherPanel' ? null : 'cultureWeatherPanel',
+      inputMode: 'default',
+      activeBuildId: null,
     })),
   toggleSaveAccountPanel: () =>
     set((s) => ({
-      buildMenuOpen: false,
-      villagerPanelOpen: false,
-      jobPanelOpen: false,
-      inventoryPanelOpen: false,
-      economyPanelOpen: false,
-      populationPanelOpen: false,
-      progressionPanelOpen: false,
-      cultureWeatherPanelOpen: false,
-      saveAccountPanelOpen: !s.saveAccountPanelOpen,
-      communityPanelOpen: false,
-      guidePanelOpen: false,
+      activePanel:
+        s.activePanel === 'saveAccountPanel' ? null : 'saveAccountPanel',
+      inputMode: 'default',
+      activeBuildId: null,
     })),
   toggleCommunityPanel: () =>
     set((s) => ({
-      buildMenuOpen: false,
-      villagerPanelOpen: false,
-      jobPanelOpen: false,
-      inventoryPanelOpen: false,
-      economyPanelOpen: false,
-      populationPanelOpen: false,
-      progressionPanelOpen: false,
-      cultureWeatherPanelOpen: false,
-      saveAccountPanelOpen: false,
-      communityPanelOpen: !s.communityPanelOpen,
-      guidePanelOpen: false,
+      activePanel: s.activePanel === 'communityPanel' ? null : 'communityPanel',
+      inputMode: 'default',
+      activeBuildId: null,
     })),
   toggleGuidePanel: () =>
     set((s) => ({
-      buildMenuOpen: false,
-      villagerPanelOpen: false,
-      jobPanelOpen: false,
-      inventoryPanelOpen: false,
-      economyPanelOpen: false,
-      populationPanelOpen: false,
-      progressionPanelOpen: false,
-      cultureWeatherPanelOpen: false,
-      saveAccountPanelOpen: false,
-      communityPanelOpen: false,
-      guidePanelOpen: !s.guidePanelOpen,
+      activePanel: s.activePanel === 'guidePanel' ? null : 'guidePanel',
+      inputMode: 'default',
+      activeBuildId: null,
     })),
-  openMainMenu: () => set({ mainMenuOpen: true }),
-  closeMainMenu: () => set({ mainMenuOpen: false }),
+  openMainMenu: () => set({ activeModal: 'menu' }),
+  closeMainMenu: () => set({ activeModal: null }),
   setDevMode: (devMode) => set({ devMode }),
   setGraphicsQuality: (graphicsQuality) => {
     const { village } = get()
@@ -822,7 +774,7 @@ export const useGameView = create<ViewState>((set, get) => ({
     })
   },
   setAuthUser: (authUser) => set({ authUser }),
-  saveLocalAction: async (worldName) => {
+  saveLocalAction: async (worldName, saveType = 'manual') => {
     const { village, currentWorldId, currentWorldName, saveRevision } = get()
     if (!village) return
     const name = worldName?.trim() || currentWorldName
@@ -833,14 +785,21 @@ export const useGameView = create<ViewState>((set, get) => ({
         worldId: currentWorldId,
         worldName: name,
         saveRevision: nextRev,
-        saveType: 'manual',
+        saveType,
       })
-      await saveLocalSnapshot(snap)
+      set({ saveRevision: nextRev })
+      const write = localSaveQueue
+        .catch(() => {})
+        .then(() => saveLocalSnapshot(snap))
+      localSaveQueue = write
+      await write
+      if (get().currentWorldId !== currentWorldId) return
       set({
         currentWorldName: name,
-        saveRevision: nextRev,
         saveStatus: `Đã lưu cục bộ (rev ${nextRev})`,
-        actionFeedback: `Đã lưu "${name}" thành công.`,
+        ...(saveType === 'manual'
+          ? { actionFeedback: `Đã lưu "${name}" thành công.` }
+          : {}),
       })
     } catch {
       set({ saveStatus: 'Lưu thất bại (lỗi bộ nhớ trình duyệt)' })
@@ -848,6 +807,8 @@ export const useGameView = create<ViewState>((set, get) => ({
   },
   loadLocalAction: async (worldId) => {
     try {
+      if (get().persistenceReady && get().currentWorldId !== worldId)
+        await get().saveLocalAction(undefined, 'autosave')
       const snap = await loadLocalSnapshot(worldId)
       if (!snap) {
         set({ actionFeedback: 'Không tìm thấy bản lưu.' })
@@ -1110,7 +1071,11 @@ export const useGameView = create<ViewState>((set, get) => ({
     }
     set({
       village: res.state,
-      actionFeedback: `Đã tạo lệnh cải tạo đất tại (${tile.x}, ${tile.y}).`,
+      world: res.state.world,
+      actionFeedback:
+        res.order.status === 'COMPLETED'
+          ? 'Đã đổi đất miễn phí.'
+          : `Đã tạo lệnh cải tạo đất tại (${tile.x}, ${tile.y}).`,
     })
   },
   stockPondAction: (pondId, count) => {
@@ -1405,7 +1370,7 @@ export const useGameView = create<ViewState>((set, get) => ({
       selection: resetSelection(),
       demolishConfirmId: null,
       actionFeedback: '',
-      buildMenuOpen: true,
+      activePanel: null,
     }),
   rotatePreview: () =>
     set((s) => ({ previewRotation: nextRotation(s.previewRotation) })),
@@ -1414,7 +1379,8 @@ export const useGameView = create<ViewState>((set, get) => ({
       if (
         s.inputMode === 'build' ||
         s.inputMode === 'demolish' ||
-        s.inputMode === 'move_target'
+        s.inputMode === 'move_target' ||
+        s.inputMode === 'terraform'
       ) {
         return {
           inputMode: 'default',
@@ -1645,7 +1611,7 @@ export const useGameView = create<ViewState>((set, get) => ({
   },
   stepSimulation: (deltaMs, accumulatorMs) => {
     const { village } = get()
-    if (!village) return 0
+    if (!village || !get().persistenceReady) return 0
     const result = advanceSimulationTime(
       village,
       deltaMs,
@@ -1744,7 +1710,43 @@ export const useGameView = create<ViewState>((set, get) => ({
           }
         }
       }
-      set({ village: nextState, world: nextState.world })
+      const rewards = [
+        'wood',
+        'stone',
+        'bamboo',
+        'vegetables',
+        'fish',
+        'rice',
+        'cooked_meal',
+      ].flatMap((id) => {
+        const amount =
+          (nextState.resources[id] ?? 0) - (village.resources[id] ?? 0)
+        return amount > 0
+          ? [
+              {
+                id:
+                  nextState.clock.tick * 100 +
+                  catalogs.resources.findIndex((r) => r.id === id),
+                message: `+${amount} ${catalogs.resources.find((r) => r.id === id)?.name ?? id} · Đã nhập kho`,
+              },
+            ]
+          : []
+      })
+      const exp =
+        nextState.progression.experience.lifetime -
+        village.progression.experience.lifetime
+      if (exp > 0)
+        rewards.push({
+          id: nextState.clock.tick * 100 + 99,
+          message: `+${exp} EXP`,
+        })
+      set({
+        village: nextState,
+        world: nextState.world,
+        ...(rewards.length
+          ? { notifications: [...get().notifications, ...rewards].slice(-3) }
+          : {}),
+      })
     }
     return result.accumulatorMs
   },
@@ -1754,10 +1756,23 @@ export const useGameView = create<ViewState>((set, get) => ({
   registerCameraActions: (cameraActions) => set({ cameraActions }),
   generate: (seed, size, regionId, villageName) => {
     const generated = generate(seed, size, regionId)
+    if (!generated.village) {
+      set(generated)
+      return
+    }
     set(
       villageName?.trim()
-        ? { ...generated, currentWorldName: villageName.trim() }
-        : generated,
+        ? {
+            ...generated,
+            currentWorldId: crypto.randomUUID(),
+            saveRevision: 0,
+            currentWorldName: villageName.trim(),
+          }
+        : {
+            ...generated,
+            currentWorldId: crypto.randomUUID(),
+            saveRevision: 0,
+          },
     )
   },
 }))

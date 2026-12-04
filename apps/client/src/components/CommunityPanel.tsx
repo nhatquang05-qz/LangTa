@@ -7,7 +7,7 @@ import { useGameView } from '../game/bridge'
 type CommTab = 'merchant' | 'online' | 'feedback'
 
 export function CommunityPanel() {
-  const open = useGameView((s) => s.communityPanelOpen)
+  const open = useGameView((s) => s.activePanel === 'communityPanel')
   const village = useGameView((s) => s.village)
   const authUser = useGameView((s) => s.authUser)
   const toggleCommunityPanel = useGameView((s) => s.toggleCommunityPanel)

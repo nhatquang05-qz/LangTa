@@ -76,7 +76,6 @@ export function BuildingInspector() {
     (s) => s.setFarmDesiredWorkersAction,
   )
   const setFarmPriorityAction = useGameView((s) => s.setFarmPriorityAction)
-  const fertilizeFarmAction = useGameView((s) => s.fertilizeFarmAction)
   const setProductionOrderAction = useGameView(
     (s) => s.setProductionOrderAction,
   )
@@ -495,27 +494,71 @@ export function BuildingInspector() {
             <span>Quản lý Ruộng & Nhân công</span>
           </strong>
           <dl style={{ marginTop: '0.35rem' }}>
+            <dt>Tiến độ</dt>
+            <dd>
+              <progress
+                aria-label="Tiến độ canh tác"
+                max={1}
+                value={
+                  farm.growthProgress ||
+                  (farm.workProgress ?? 0) /
+                    Math.max(1, farm.requiredTaskWork ?? 2)
+                }
+              />
+            </dd>
+            <dt>Dự kiến thu hoạch</dt>
+            <dd>
+              {catalogs.crops
+                .find((c) => c.id === farm.cropId)
+                ?.harvest.map(
+                  (h) =>
+                    `${h.amount} ${registry.resources.get(h.resourceId)?.name ?? h.resourceId}`,
+                )
+                .join(', ')}
+            </dd>
+            <dt>Còn lại khi cây đang lớn</dt>
+            <dd>
+              {Math.ceil(
+                (1 - farm.growthProgress) *
+                  (catalogs.crops.find((c) => c.id === farm.cropId)
+                    ?.growthTicks ?? 0),
+              )}{' '}
+              giây · Chưa tính thời gian chờ nhân công
+            </dd>
             <dt>Giai đoạn</dt>
             <dd>
               {farm.state} ({Math.round(farm.growthProgress * 100)}%)
-            </dd>
-            <dt>Độ ẩm / Màu mỡ</dt>
-            <dd>
-              {Math.round(farm.soilMoisture)}% ẩm ·{' '}
-              {Math.round(farm.soilFertility)}% màu mỡ
             </dd>
             <dt>Cây trồng</dt>
             <dd>
               <select
                 aria-label="Chọn cây trồng"
+                disabled={
+                  ![
+                    'EMPTY',
+                    'PREPARING_SOIL',
+                    'READY_TO_PLANT',
+                    'WAITING_SEEDS',
+                    'HARVESTED',
+                  ].includes(farm.state)
+                }
                 value={farm.cropId}
                 onChange={(e) => setFarmCropAction(farm.id, e.target.value)}
               >
-                {catalogs.crops.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
+                {catalogs.crops
+                  .filter(
+                    (c) =>
+                      c.buildingId === building.definitionId &&
+                      c.unlock.villageLevel <= village.villageLevel &&
+                      c.unlock.technologyIds.every((id) =>
+                        village.unlockedTechnologies.includes(id),
+                      ),
+                  )
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
               </select>
             </dd>
             <dt>Chỉ tiêu nông dân</dt>
@@ -582,9 +625,6 @@ export function BuildingInspector() {
               onClick={() => setFarmPausedAction(farm.id, !farm.paused)}
             >
               {farm.paused ? 'Tiếp tục canh tác' : 'Tạm dừng ruộng'}
-            </button>
-            <button type="button" onClick={() => fertilizeFarmAction(farm.id)}>
-              Bón phân
             </button>
           </div>
         </div>

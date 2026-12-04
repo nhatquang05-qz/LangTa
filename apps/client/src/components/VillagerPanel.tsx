@@ -22,7 +22,9 @@ const skillNameMap = new Map(villagerSkills.map((s) => [s.id, s.name]))
 
 export function VillagerPanel() {
   const village = useGameView((s) => s.village)
-  const villagerPanelOpen = useGameView((s) => s.villagerPanelOpen)
+  const villagerPanelOpen = useGameView(
+    (s) => s.activePanel === 'villagerPanel',
+  )
   const selection = useGameView((s) => s.selection)
   const cameraActions = useGameView((s) => s.cameraActions)
   const toggleVillagerPanel = useGameView((s) => s.toggleVillagerPanel)

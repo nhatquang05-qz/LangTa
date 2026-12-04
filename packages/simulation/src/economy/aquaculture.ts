@@ -25,17 +25,72 @@ import {
 import { createTransportRequest } from '../logistics/system.ts'
 import { updateNavigationRegion } from '../navigation/grid.ts'
 import { tileAt } from '../world/queries.ts'
+import { isLandUnlocked } from '../world/expansion.ts'
 
 // === TERRAFORMING ===
 export function requestTerraform(
   state: VillageState,
   action: TerraformAction,
   tile: TilePosition,
+) {
+  return requestTerraformInternal(state, action, tile)
+}
+
+export function convertTerrainArea(
+  state: VillageState,
+  action: 'build_dirt_road' | 'level_ground',
+  from: TilePosition,
+  to: TilePosition,
+): VillageState {
+  if (![from.x, from.y, to.x, to.y].every(Number.isInteger)) return state
+  const minX = Math.max(0, Math.min(from.x, to.x)),
+    minY = Math.max(0, Math.min(from.y, to.y))
+  const maxX = Math.min(state.world.width - 1, Math.max(from.x, to.x)),
+    maxY = Math.min(state.world.height - 1, Math.max(from.y, to.y))
+  if ((maxX - minX + 1) * (maxY - minY + 1) > 1024) return state
+  const buffers = {
+    tiles: state.world.tiles.slice(),
+    cells: state.navigation.cells.slice(),
+  }
+  let current = state
+  for (let y = minY; y <= maxY; y++)
+    for (let x = minX; x <= maxX; x++) {
+      const result = requestTerraformInternal(
+        current,
+        action,
+        { x, y },
+        buffers,
+      )
+      if (result.ok) current = result.state
+    }
+  return current
+}
+
+function requestTerraformInternal(
+  state: VillageState,
+  action: TerraformAction,
+  tile: TilePosition,
+  buffers?: {
+    tiles: VillageState['world']['tiles']
+    cells: VillageState['navigation']['cells']
+  },
 ):
   | { ok: true; state: VillageState; order: TerraformOrder }
   | { ok: false; error: string } {
   const worldTile = tileAt(state.world, tile.x, tile.y)
   if (!worldTile) return { ok: false, error: 'Tile out of map bounds.' }
+  if (!isLandUnlocked(state.world, tile.x, tile.y))
+    return { ok: false, error: 'Vùng đất chưa mở khóa.' }
+  const freeConversion =
+    action === 'build_dirt_road' || action === 'level_ground'
+  if (
+    freeConversion &&
+    (worldTile.waterBody ||
+      ['shallow_water', 'deep_water', 'sand'].includes(worldTile.terrainId) ||
+      worldTile.naturalObjectId)
+  ) {
+    return { ok: false, error: 'Chỉ đổi đất thường và đường trên ô trống.' }
+  }
 
   // Cannot terraform under buildings, construction sites, or villagers.
   if (state.occupancy[tileKey(tile.x, tile.y)] || worldTile.buildingId) {
@@ -73,6 +128,32 @@ export function requestTerraform(
     createdAtTick: state.clock.tick,
   }
 
+  if (freeConversion) {
+    const index = tile.y * state.world.width + tile.x
+    const tiles = buffers?.tiles ?? state.world.tiles.slice()
+    tiles[index] = { ...worldTile, terrainId: targetTerrain }
+    const cells = buffers?.cells ?? state.navigation.cells.slice()
+    cells[index] = { ...cells[index], movementCost: 1 }
+    return {
+      ok: true,
+      order: {
+        ...order,
+        completedWork: 0,
+        requiredWork: 0,
+        status: 'COMPLETED',
+      },
+      state: {
+        ...state,
+        world: { ...state.world, tiles },
+        navigation: {
+          ...state.navigation,
+          cells,
+          minMovementCost: Math.min(1, state.navigation.minMovementCost),
+          revision: state.navigation.revision + 1,
+        },
+      },
+    }
+  }
   return {
     ok: true,
     order,

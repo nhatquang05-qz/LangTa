@@ -58,6 +58,11 @@ export interface SpawnArea extends WorldBounds {
   villagers: TilePosition[]
 }
 export interface WorldState extends WorldConfig {
+  /** Absent on legacy worlds: all existing land stays accessible. */
+  unlockedBounds?: WorldBounds
+  landExpansions?: number
+  dormantObjects?: Record<string, NaturalObject>
+  dormantDeposits?: Record<string, ResourceDeposit>
   seed: string
   version: WorldGenerationVersion
   attempt: number

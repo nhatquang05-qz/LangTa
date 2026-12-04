@@ -1,5 +1,9 @@
 # Tiến độ · 2026-12-03
 
+## Đơn giản hóa gameplay · đang thực hiện 2026-12-04
+
+Typecheck/lint/build và 92 kiểm thử đạt. Cloud browser smoke chưa đạt; xem [tiến độ chi tiết](./SIMPLIFICATION_PROGRESS.md). Chưa commit/push/deploy.
+
 ## UI & Branding, Gameplay UX & Real Work Simulation Overhaul · Hoàn thành
 
 TypeScript strict (packages + client + server), ESLint, Prettier, `assets:validate` (`0` cảnh báo), production build và **89/89 tests** (bao gồm bộ kiểm thử mới `tests/simulation/workplace-workforce.test.mjs`) đều đạt.

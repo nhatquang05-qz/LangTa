@@ -69,6 +69,13 @@ export function loadServerConfig(
   )
 
   const hasDb = Boolean(env.DB_HOST && env.DB_USER && env.DB_NAME)
+  const maxSnapshotMb = Number(env.MAX_SNAPSHOT_MB ?? 128)
+  if (
+    !Number.isInteger(maxSnapshotMb) ||
+    maxSnapshotMb < 2 ||
+    maxSnapshotMb > 256
+  )
+    throw new Error('MAX_SNAPSHOT_MB must be an integer between 2 and 256.')
   const db = hasDb
     ? {
         host: env.DB_HOST!,
@@ -86,7 +93,7 @@ export function loadServerConfig(
     clientOrigin,
     sessionSecret,
     sessionExpirationHours,
-    maxSnapshotBytes: 2 * 1024 * 1024, // 2 MB cap per save snapshot
+    maxSnapshotBytes: maxSnapshotMb * 1024 * 1024,
     db,
   }
 }

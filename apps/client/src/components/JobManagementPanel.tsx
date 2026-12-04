@@ -36,7 +36,7 @@ const PRIORITIES: readonly JobPriority[] = [
 ]
 
 export function JobManagementPanel() {
-  const open = useGameView((s) => s.jobPanelOpen)
+  const open = useGameView((s) => s.activePanel === 'jobPanel')
   const village = useGameView((s) => s.village)
   const cameraActions = useGameView((s) => s.cameraActions)
   const toggleJobPanel = useGameView((s) => s.toggleJobPanel)

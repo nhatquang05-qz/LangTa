@@ -107,37 +107,6 @@ export function determineFarmSubTask(
       label: 'Thu hoạch',
     }
   }
-  if (farm.pendingFertilize) {
-    if (
-      !hasVillageResources(state, [{ resourceId: 'fertilizer', amount: 1 }])
-    ) {
-      return {
-        subTask: null,
-        blockedReason: 'Chờ phân bón.',
-        label: 'Chờ phân bón',
-      }
-    }
-    return {
-      subTask: 'FERTILIZE_CROP',
-      blockedReason: null,
-      label: 'Bón phân',
-    }
-  }
-  // Growing stages: need watering when soil moisture drops below 45.
-  if (farm.soilMoisture < 45) {
-    if (!hasVillageResources(state, [{ resourceId: 'water', amount: 1 }])) {
-      return {
-        subTask: null,
-        blockedReason: 'Chờ nước tưới trong kho làng.',
-        label: 'Chờ nước',
-      }
-    }
-    return {
-      subTask: 'WATER_CROP',
-      blockedReason: null,
-      label: 'Tưới nước',
-    }
-  }
   // Growing naturally with sufficient moisture -> no active farmer needed right now.
   return {
     subTask: null,
@@ -178,7 +147,12 @@ function syncSingleWorkplaceJob(
     spec.jobType,
   )
 
-  if (!spec.active || spec.paused || !spec.subTaskKind) {
+  if (
+    !spec.active ||
+    spec.paused ||
+    !spec.subTaskKind ||
+    spec.desiredWorkers <= 0
+  ) {
     // No labor needed right now (paused, blocked, or crop growing naturally):
     // Release any assigned workers so they are free in the shared labor pool!
     if (existing) {

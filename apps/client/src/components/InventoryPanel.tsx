@@ -21,7 +21,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 }
 
 export function InventoryPanel() {
-  const open = useGameView((s) => s.inventoryPanelOpen)
+  const open = useGameView((s) => s.activePanel === 'inventoryPanel')
   const village = useGameView((s) => s.village)
   const toggleInventoryPanel = useGameView((s) => s.toggleInventoryPanel)
   const selectBuilding = useGameView((s) => s.selectBuilding)

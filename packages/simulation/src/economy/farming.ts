@@ -85,6 +85,16 @@ export function setFarmCrop(
 ): VillageState {
   const farm = state.farms[farmId]
   if (!farm) return state
+  if (
+    ![
+      'EMPTY',
+      'PREPARING_SOIL',
+      'READY_TO_PLANT',
+      'WAITING_SEEDS',
+      'HARVESTED',
+    ].includes(farm.state)
+  )
+    return state
   return {
     ...state,
     farms: { ...state.farms, [farmId]: { ...farm, cropId } },
@@ -210,14 +220,6 @@ export function stepFarmingSystem(
       current = ensureFarmForBuilding(current, b.id)
     }
   }
-
-  const weatherType = current.weather?.currentWeather ?? 'sunny'
-  const rainBonus =
-    weatherType === 'heavy_rain' || weatherType === 'thunderstorm'
-      ? 0.45
-      : weatherType === 'light_rain'
-        ? 0.2
-        : 0
 
   for (const farm of Object.values(current.farms)) {
     const building = current.buildings[farm.buildingId]
@@ -394,8 +396,7 @@ export function stepFarmingSystem(
       continue
     }
 
-    // 3. Growing stages: natural crop growth by simulation time + rain;
-    // watering & fertilizing ONLY happen when real farmer works at farm WorkPoint!
+    // Crop growth uses simulation ticks; legacy soil values never gate a harvest.
     if (
       farm.state === 'PLANTED' ||
       farm.state === 'GERMINATING' ||
@@ -403,66 +404,18 @@ export function stepFarmingSystem(
       farm.state === 'MATURE' ||
       farm.state === 'WAITING_WATER'
     ) {
-      let moisture = Math.min(
-        100,
-        Math.max(0, farm.soilMoisture - 0.04 * cropDef.waterPerDay + rainBonus),
+      const totalTicks = Math.max(
+        10,
+        cropDef.growthTicks ?? cropDef.growthDays * TICKS_PER_GAME_DAY,
       )
-      let fertility = farm.soilFertility
-      let pendingFertilize = Boolean(farm.pendingFertilize)
-      let lastWateredTick = farm.lastWateredTick
-      let blockedReason: string | null = null
-
-      if (pendingFertilize && workDelta > 0) {
-        const fertDed = deductVillageResources(
-          current,
-          [{ resourceId: 'fertilizer', amount: 1 }],
-          resourceCatalog,
-        )
-        if (fertDed.ok) {
-          current = fertDed.state
-          fertility = Math.min(100, fertility + 30)
-          pendingFertilize = false
-          acceptedContributions.push(...workList)
-        } else {
-          blockedReason = 'Chờ phân bón.'
-        }
-      } else if (moisture < 45) {
-        if (workDelta > 0) {
-          const waterDed = deductVillageResources(
-            current,
-            [{ resourceId: 'water', amount: 1 }],
-            resourceCatalog,
-          )
-          if (waterDed.ok) {
-            current = waterDed.state
-            moisture = Math.min(100, moisture + 55)
-            lastWateredTick = current.clock.tick
-            acceptedContributions.push(...workList)
-          } else {
-            blockedReason = 'Chờ nước tưới trong kho làng.'
-          }
-        } else {
-          blockedReason =
-            (current.resources.water ?? 0) < 1
-              ? 'Chờ nước tưới trong kho làng.'
-              : 'Chờ nông dân tưới nước.'
-        }
-      }
-
-      const moistureFactor = moisture >= 25 ? 1.0 : moisture > 5 ? 0.4 : 0.1
-      const fertilityFactor = 0.6 + (fertility / 100) * 0.6
-      const totalTicks = Math.max(10, cropDef.growthDays * TICKS_PER_GAME_DAY)
-      const deltaProgress = (1 / totalTicks) * moistureFactor * fertilityFactor
+      const deltaProgress = 1 / totalTicks
       const nextProgress = Math.min(1, farm.growthProgress + deltaProgress)
       const stageCount = Math.max(1, cropDef.growthStages.length)
       const stageIdx = Math.min(
         stageCount - 1,
         Math.floor(nextProgress * stageCount),
       )
-      const nextState: CropGrowthState =
-        moisture <= 5 && nextProgress < 1
-          ? 'WAITING_WATER'
-          : growthStateForProgress(nextProgress)
+      const nextState = growthStateForProgress(nextProgress)
 
       current = {
         ...current,
@@ -470,17 +423,17 @@ export function stepFarmingSystem(
           ...current.farms,
           [farm.id]: {
             ...farm,
-            soilMoisture: Math.round(moisture * 100) / 100,
-            soilFertility: fertility,
-            pendingFertilize,
-            lastWateredTick,
+            soilMoisture: 75,
+            soilFertility: 85,
+            pendingFertilize: false,
+            lastWateredTick: farm.lastWateredTick,
             growthProgress: nextProgress,
             growthStageIndex: stageIdx,
             state: nextState,
             blockedReason:
               nextState === 'READY_TO_HARVEST'
                 ? 'Chờ nông dân thu hoạch.'
-                : blockedReason,
+                : null,
           },
         },
       }

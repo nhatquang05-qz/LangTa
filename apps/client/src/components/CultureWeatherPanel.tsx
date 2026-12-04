@@ -26,7 +26,7 @@ const WEATHER_LABELS: Record<string, string> = {
 }
 
 export function CultureWeatherPanel() {
-  const open = useGameView((s) => s.cultureWeatherPanelOpen)
+  const open = useGameView((s) => s.activePanel === 'cultureWeatherPanel')
   const village = useGameView((s) => s.village)
   const toggleCultureWeatherPanel = useGameView(
     (s) => s.toggleCultureWeatherPanel,

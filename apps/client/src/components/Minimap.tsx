@@ -2,6 +2,7 @@ import { useEffect, useRef, type PointerEvent } from 'react'
 import { worldPixelSize } from '../game/coordinates'
 import { TERRAIN_PALETTE } from '../game/landscape'
 import { useGameView } from '../game/bridge'
+import { isLandUnlocked } from '@langta/simulation'
 
 const MINIMAP_PX = 160
 
@@ -46,7 +47,9 @@ export function Minimap() {
           )
           const tile = world.tiles[rowOffset + tx]
           if (!tile) continue
-          ctx.fillStyle = TERRAIN_PALETTE[tile.terrainId]
+          ctx.fillStyle = isLandUnlocked(world, tx, ty)
+            ? TERRAIN_PALETTE[tile.terrainId]
+            : '#415c3c'
           ctx.fillRect(px, py, 1, 1)
         }
       }

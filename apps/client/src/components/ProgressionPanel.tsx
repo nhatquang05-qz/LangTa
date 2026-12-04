@@ -20,7 +20,7 @@ const TIER_LABELS: Record<string, string> = {
 }
 
 export function ProgressionPanel() {
-  const open = useGameView((s) => s.progressionPanelOpen)
+  const open = useGameView((s) => s.activePanel === 'progressionPanel')
   const village = useGameView((s) => s.village)
   const toggleProgressionPanel = useGameView((s) => s.toggleProgressionPanel)
   const levelUpAction = useGameView((s) => s.levelUpAction)

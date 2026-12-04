@@ -1,5 +1,10 @@
 # Lịch sử thay đổi
 
+## 2026-12-04 · Đơn giản hóa gameplay (đang hoàn thiện)
+
+- Mở đất theo cấp, đổi đất/đường miễn phí, đơn giản hóa canh tác, panel tập trung, autosave và repository MySQL.
+- Sửa công việc xây dựng mồ côi giữ nhân công. 92 kiểm thử đạt; cloud browser smoke còn cần sửa race. Xem [tiến độ](./SIMPLIFICATION_PROGRESS.md).
+
 ## 2026-12-03 · UI & Branding, Gameplay UX & Real Work Simulation Overhaul
 
 - **Workplace & WorkPoint System:** Thêm `packages/shared/src/workplace.ts` và `packages/simulation/src/workplace/system.ts` hỗ trợ `WorkArea`, `WorkPoint`, `resolveBestWorkPoint`, đi lại bên trong ruộng, điểm thi công theo giai đoạn và thoát an toàn `evictVillagersFromSolidBuilding` khi hoàn thiện công trình.

@@ -135,9 +135,13 @@ export function stepVillagerNeeds(
           tick: current.clock.tick,
         })
       } else {
+        const foodId =
+          ['rice', 'vegetables', 'fish', 'sweet_potato', 'banana', 'egg'].find(
+            (id) => (current.resources[id] ?? 0) >= 1,
+          ) ?? 'rice'
         const riceDed = deductVillageResources(
           current,
-          [{ resourceId: 'rice', amount: 1 }],
+          [{ resourceId: foodId, amount: 1 }],
           resourceCatalog,
         )
         if (riceDed.ok) {
@@ -145,7 +149,7 @@ export function stepVillagerNeeds(
           hunger += 40
           events.push({
             type: 'VILLAGER_ATE',
-            detail: `${villager.fullName} ăn Gạo`,
+            detail: `${villager.fullName} ăn ${resourceCatalog.find((r) => r.id === foodId)?.name ?? foodId}`,
             entityId: villager.id,
             tick: current.clock.tick,
           })
@@ -220,8 +224,15 @@ export function getVillageNeedsForecast(
   const dailyFoodConsumption = Math.max(0, pop * 1.5)
   const dailyWaterConsumption = Math.max(0, pop * 1.5)
   // Only count edible food (cooked_meal + rice), NOT unmilled paddy!
-  const edibleFoodReserve =
-    (state.resources.cooked_meal ?? 0) + (state.resources.rice ?? 0)
+  const edibleFoodReserve = [
+    'cooked_meal',
+    'rice',
+    'vegetables',
+    'fish',
+    'sweet_potato',
+    'banana',
+    'egg',
+  ].reduce((sum, id) => sum + (state.resources[id] ?? 0), 0)
   const waterReserve = state.resources.water ?? 0
 
   const estimatedFoodDays =

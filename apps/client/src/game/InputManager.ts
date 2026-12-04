@@ -11,6 +11,7 @@ export interface InputCallbacks {
   onHoverScreen: (point: ScreenPosition | null) => void
   onSelectScreen: (point: ScreenPosition) => void
   onPlaceScreen: (point: ScreenPosition) => void
+  onTerraformArea?: (from: ScreenPosition, to: ScreenPosition) => void
   onDemolishScreen: (point: ScreenPosition) => void
   onMoveTargetScreen?: (point: ScreenPosition) => void
   onContextCommandScreen?: (point: ScreenPosition) => void
@@ -263,7 +264,7 @@ export class InputManager {
         this.leftDragged = true
       }
       // Left-mouse drag pans camera smoothly (and prevents click/select/place on pointerup)
-      if (this.leftDragged && this.leftLast) {
+      if (this.leftDragged && this.leftLast && this.mode !== 'terraform') {
         this.callbacks.onDragDelta(
           point.x - this.leftLast.x,
           point.y - this.leftLast.y,
@@ -285,10 +286,15 @@ export class InputManager {
       return
     }
     if (pointer.button === 0 && this.leftDownStart) {
+      const start = this.leftDownStart
       const wasDrag = this.leftDragged
       this.leftDownStart = null
       this.leftLast = null
       this.leftDragged = false
+      if (this.mode === 'terraform') {
+        this.callbacks.onTerraformArea?.(start, point)
+        return
+      }
       if (wasDrag) return
       if (this.mode === 'build') {
         this.callbacks.onPlaceScreen(point)

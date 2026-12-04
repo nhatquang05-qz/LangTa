@@ -1,6 +1,6 @@
 :root {
-  --color-bamboo-green: #263e32;
-  --color-field-green: #507b51;
+  --color-bamboo-green: #284d31;
+  --color-field-green: #508d42;
   --color-wood-brown: #6f4e37;
   --color-earth-brown: #8b6f4e;
   --color-paper-cream: #faf8ef;
@@ -1155,5 +1155,79 @@ aside p {
   .hud-layer * {
     animation: none !important;
     transition: none !important;
+  }
+}
+/* Giao diện chơi: ưu tiên bản đồ và thao tác theo ngữ cảnh. */
+.hud-top-center {
+  left: auto;
+  right: 12px;
+  transform: none;
+  max-width: min(660px, calc(100vw - 320px));
+}
+.hud-top-right {
+  top: 76px;
+  max-width: 320px;
+}
+.hud-card {
+  background: #fff9e9;
+  box-shadow: 0 2px 5px #3d512321;
+}
+.rail-btn {
+  min-width: 58px;
+  min-height: 54px;
+  background: #fff8dc;
+}
+.rail-btn[aria-pressed='true'] {
+  background: #e4edb7;
+  color: #254521;
+}
+.hud-top-left progress {
+  width: 100%;
+  height: 8px;
+  accent-color: #79a539;
+}
+progress {
+  accent-color: #619c3c;
+  max-width: 100%;
+}
+.reward-notifications {
+  position: absolute;
+  top: 160px;
+  right: 16px;
+  pointer-events: none;
+  display: grid;
+  gap: 6px;
+}
+.reward-notifications > div {
+  background: #fff4cc;
+  color: #315329;
+  border-radius: 12px;
+  padding: 9px 14px;
+  font-weight: 700;
+}
+@media (max-width: 760px) {
+  .hud-top-left {
+    max-width: 220px;
+  }
+  .hud-top-center {
+    top: 90px;
+    left: 10px;
+    right: 10px;
+    max-width: none;
+  }
+  .hud-top-right {
+    top: 10px;
+    max-width: calc(100vw - 250px);
+  }
+  .hud-clock {
+    display: none;
+  }
+  .hud-sub-meta {
+    max-width: 110px;
+    font-size: 10px;
+  }
+  .reward-notifications {
+    top: 165px;
+    right: 12px;
   }
 }

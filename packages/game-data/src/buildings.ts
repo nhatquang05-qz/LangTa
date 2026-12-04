@@ -36,7 +36,9 @@ function building(
     workerCapacity,
     housingCapacity: 0,
     storageCapacity: 0,
-    allowedTerrain: farm ? ['fertile_soil'] : ['grass', 'dirt'],
+    allowedTerrain: farm
+      ? ['grass', 'dirt', 'fertile_soil']
+      : ['grass', 'dirt'],
     recipeIds: [],
     upgrades: [],
     dailyMaintenance: level >= 6 ? [amount('coin', 1)] : [],
@@ -147,7 +149,7 @@ export function createBuildings(
       'Thửa ruộng canh tác lúa nước.',
       1,
       2,
-      { allowedTerrain: ['fertile_soil'] },
+      { allowedTerrain: ['grass', 'dirt', 'fertile_soil'] },
     ),
     building(
       'agriculture',
@@ -156,7 +158,7 @@ export function createBuildings(
       'Luống đất trồng rau và khoai.',
       1,
       1,
-      { allowedTerrain: ['fertile_soil'] },
+      { allowedTerrain: ['grass', 'dirt', 'fertile_soil'] },
     ),
     building(
       'agriculture',

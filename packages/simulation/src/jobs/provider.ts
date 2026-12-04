@@ -1,7 +1,7 @@
 import type {
   ConstructionSite,
   JobDefinition,
-  JobDomainEvent,
+  GameEvent,
   JobInstance,
   JobStatus,
   TaskInstance,
@@ -11,6 +11,9 @@ import type { BuildingCatalogs } from '../buildings/validation.ts'
 import { areMaterialsDelivered } from '../construction/adapters.ts'
 import { getJobByConstructionSiteId } from './registry.ts'
 import { canTransitionJobStatus } from './stateMachine.ts'
+import { releaseJobWorkers } from './commands.ts'
+import { updateNavigationRegion } from '../navigation/grid.ts'
+import { getOccupiedTiles } from '../buildings/footprint.ts'
 
 function deriveJobStatusFromSite(
   site: ConstructionSite,
@@ -45,9 +48,60 @@ function deriveJobStatusFromSite(
 
 export function syncConstructionJobs(
   state: VillageState,
-  catalogs: Pick<BuildingCatalogs, 'buildings'>,
+  catalogs: Pick<BuildingCatalogs, 'buildings'> &
+    Partial<Pick<BuildingCatalogs, 'terrain'>>,
   jobDefs: readonly JobDefinition[] = [],
-): { state: VillageState; events: JobDomainEvent[] } {
+): { state: VillageState; events: GameEvent[] } {
+  const events: GameEvent[] = []
+  // A restored or externally completed site must not retain workers forever.
+  for (const job of Object.values(state.jobs)) {
+    if (
+      job.target.kind !== 'construction_site' ||
+      state.constructionSites[job.target.siteId] ||
+      job.status === 'COMPLETED' ||
+      job.status === 'CANCELLED'
+    )
+      continue
+    const released = releaseJobWorkers(
+      state,
+      job.id,
+      'Construction site no longer exists.',
+      'CANCELLED',
+    )
+    state = {
+      ...released.state,
+      jobs: {
+        ...released.state.jobs,
+        [job.id]: {
+          ...job,
+          status: 'CANCELLED',
+          updatedAtTick: state.clock.tick,
+        },
+      },
+    }
+    events.push(...released.events, {
+      type: 'JOB_CANCELLED',
+      jobId: job.id,
+      reason: 'Construction site no longer exists.',
+    })
+    const building = state.buildings[job.target.buildingId]
+    const definition =
+      building && catalogs.buildings.find((b) => b.id === building.definitionId)
+    if (building && definition && catalogs.terrain) {
+      state = {
+        ...state,
+        navigation: updateNavigationRegion(
+          state.navigation,
+          getOccupiedTiles(building, definition.footprint, building.rotation),
+          state.world,
+          state.buildings,
+          state.constructionSites,
+          state.occupancy,
+          catalogs.terrain,
+        ),
+      }
+    }
+  }
   const constructionDef = jobDefs.find(
     (d) => d.type === 'construction' && d.implemented,
   )
@@ -58,7 +112,6 @@ export function syncConstructionJobs(
   let nextJobSeq = state.nextJobSeq
   let nextTaskSeq = state.nextTaskSeq
   let changed = false
-  const events: JobDomainEvent[] = []
 
   const ensureMutable = () => {
     if (!changed) {

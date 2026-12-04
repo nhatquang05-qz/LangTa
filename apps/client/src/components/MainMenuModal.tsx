@@ -9,6 +9,7 @@ import {
 } from '@langta/shared'
 import { audioManager } from '../services/audioManager'
 import { listLocalWorlds } from '../services/localSaveDb'
+import { checkpoint } from '../services/autosave'
 import {
   useGameView,
   defaultSeed,
@@ -18,7 +19,8 @@ import {
 import { GameIcon, LangTaLogo } from './GameIcon'
 
 export function MainMenuModal() {
-  const open = useGameView((s) => s.mainMenuOpen)
+  const hasVillage = useGameView((s) => Boolean(s.village))
+  const open = useGameView((s) => s.activeModal === 'menu')
   const devMode = useGameView((s) => s.devMode)
   const graphicsQuality = useGameView((s) => s.graphicsQuality)
   const difficulty = useGameView((s) => s.difficulty)
@@ -97,6 +99,7 @@ export function MainMenuModal() {
           <button
             type="button"
             className="primary lt-btn-icon"
+            disabled={!hasVillage}
             onClick={() => {
               audioManager.playUiClick()
               closeMainMenu()
@@ -208,8 +211,9 @@ export function MainMenuModal() {
 
         {tab === 'new' && (
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault()
+              await checkpoint()
               audioManager.playBuildConfirm()
               generate(seed, size, regionId, villageName)
               closeMainMenu()

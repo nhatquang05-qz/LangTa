@@ -10,7 +10,7 @@ import { useGameView } from '../game/bridge'
 type GuideTab = 'tutorial' | 'quests' | 'encyclopedia'
 
 export function GuidePanel() {
-  const open = useGameView((s) => s.guidePanelOpen)
+  const open = useGameView((s) => s.activePanel === 'guidePanel')
   const village = useGameView((s) => s.village)
   const saveRevision = useGameView((s) => s.saveRevision)
   const toggleGuidePanel = useGameView((s) => s.toggleGuidePanel)

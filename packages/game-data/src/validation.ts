@@ -305,6 +305,7 @@ export function validateGameData(
         fail(p + '.suitableTerrain', 'not farmable ' + id)
     }
     range(p + '.growthDays', d.growthDays, 1)
+    if (d.growthTicks !== undefined) range(p + '.growthTicks', d.growthTicks, 1)
     range(p + '.waterPerDay', d.waterPerDay, 0)
     if (d.regrowthDays !== null) range(p + '.regrowthDays', d.regrowthDays, 1)
     amounts(p + '.harvest', d.harvest, d, true)

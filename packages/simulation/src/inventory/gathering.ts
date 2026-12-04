@@ -12,6 +12,7 @@ import {
   type VillagerTraitDefinition,
   type VillageState,
 } from '@langta/shared'
+import { isLandUnlocked } from '../world/expansion.ts'
 import { releaseJobWorkers, unassignVillagerFromJob } from '../jobs/commands.ts'
 import { computeWorkerEfficiency } from '../jobs/efficiency.ts'
 import { FALLBACK_JOB_SCHEDULER_CONFIG } from '../jobs/stateMachine.ts'
@@ -70,7 +71,11 @@ export function requestGatherNaturalObject(
   | { ok: true; state: VillageState; job: JobInstance; events: GameEvent[] }
   | { ok: false; error: string } {
   const obj = state.world.objects[objectId]
-  if (!obj || obj.remaining <= 0) {
+  if (
+    !obj ||
+    !isLandUnlocked(state.world, obj.x, obj.y) ||
+    obj.remaining <= 0
+  ) {
     return { ok: false, error: 'Natural object not found or already depleted.' }
   }
 

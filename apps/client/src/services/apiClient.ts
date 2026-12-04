@@ -19,6 +19,7 @@ async function apiFetch<T>(
   try {
     const res = await fetch(`${API_BASE}${path}`, {
       ...init,
+      signal: init.signal ?? AbortSignal.timeout(15000),
       credentials: 'include',
       headers: {
         'Content-Type': 'application/json',

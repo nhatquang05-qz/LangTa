@@ -11,6 +11,7 @@ import type {
   WorldState,
 } from '@langta/shared'
 import { tileKey } from '../buildings/footprint.ts'
+import { isLandUnlocked } from '../world/expansion.ts'
 import { isBuildingFootprintWalkable } from '../workplace/system.ts'
 
 export const FALLBACK_NAVIGATION_CONFIG: NavigationConfig = Object.freeze({
@@ -85,6 +86,7 @@ function computeCell(
     buildingId !== null &&
     (!activeBuilding || !isBuildingFootprintWalkable(activeBuilding))
   const staticObstacle =
+    !isLandUnlocked(world, x, y) ||
     !terrainWalkable ||
     naturalObjectBlocking ||
     depositBlocking ||

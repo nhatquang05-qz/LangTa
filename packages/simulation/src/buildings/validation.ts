@@ -6,6 +6,7 @@ import type {
   VillageState,
 } from '@langta/shared'
 import { tileAt } from '../world/queries.ts'
+import { isLandUnlocked } from '../world/expansion.ts'
 import { getOccupiedTiles, isValidRotation, tileKey } from './footprint.ts'
 import { getMissingResources } from './resources.ts'
 
@@ -85,7 +86,7 @@ export function validateBuildingPlacement(
 
   for (const pos of tiles) {
     const worldTile = tileAt(state.world, pos.x, pos.y)
-    if (!worldTile) {
+    if (!worldTile || !isLandUnlocked(state.world, pos.x, pos.y)) {
       pushSpatial({ code: 'OUT_OF_BOUNDS', tile: pos })
       continue
     }

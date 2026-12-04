@@ -12,6 +12,7 @@ import {
 import { createInitialCultureState } from '../culture/system.ts'
 import { computeGlobalResourceBalances } from '../inventory/queries.ts'
 import { buildNavigationGrid } from '../navigation/grid.ts'
+import { simplifyTerrain } from '../world/terrain.ts'
 import { createInitialProgressionState } from '../progression/system.ts'
 import {
   createInitialEnergyState,
@@ -43,7 +44,13 @@ export function createSaveSnapshot(
     createdAt?: string
   },
 ): SaveSnapshot {
-  const clonedState: VillageState = JSON.parse(JSON.stringify(state))
+  // Navigation cells are derived and rebuilt on load; avoid serializing a second full map.
+  const clonedState: VillageState = JSON.parse(
+    JSON.stringify({
+      ...state,
+      navigation: { ...state.navigation, cells: [] },
+    }),
+  )
   const checksum = computeSnapshotChecksum(clonedState)
   return {
     metadata: {
@@ -291,7 +298,10 @@ export function restoreVillageFromSnapshot(
   }
 
   // Rebuild derived NavigationGrid & authoritative global balances cleanly without duplicating jobs/resources
-  const restored = mig.snapshot.state
+  const restored = {
+    ...mig.snapshot.state,
+    world: simplifyTerrain(mig.snapshot.state.world),
+  }
   const rebuiltNav = buildNavigationGrid(
     restored.world,
     restored.buildings,

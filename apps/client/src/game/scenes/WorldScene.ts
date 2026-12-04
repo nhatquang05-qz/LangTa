@@ -161,6 +161,11 @@ export class WorldScene extends Phaser.Scene {
         if (!tile) return
         useGameView.getState().placeActiveBuilding(tile.x, tile.y)
       },
+      onTerraformArea: (from, to) => {
+        const start = resolveTileAtScreen(from),
+          end = resolveTileAtScreen(to)
+        if (start && end) useGameView.getState().terraformArea(start, end)
+      },
       onDemolishScreen: (point) => {
         const tile = resolveTileAtScreen(point)
         if (!tile) return
@@ -399,6 +404,7 @@ export class WorldScene extends Phaser.Scene {
     this.scale.on(Phaser.Scale.Events.RESIZE, onScaleResize)
 
     const unsubscribe = useGameView.subscribe((s, prev) => {
+      if (s.activeModal !== prev.activeModal) input.setEnabled(!s.activeModal)
       const worldSeedOrSizeChanged =
         s.world &&
         (!this.lastWorldRef ||
@@ -415,6 +421,7 @@ export class WorldScene extends Phaser.Scene {
         controller.setWorld(s.world, true)
         this.syncCameraSnapshot(true)
       } else if (
+        s.world !== prev.world ||
         s.gridVisible !== prev.gridVisible ||
         s.spawnVisible !== prev.spawnVisible ||
         s.objectsVisible !== prev.objectsVisible ||

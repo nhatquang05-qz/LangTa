@@ -106,7 +106,13 @@ export class ChunkManager {
    */
   public syncWorld(world: WorldState, options: ChunkRenderOptions) {
     const signature = `${world.seed}_${world.width}x${world.height}_${world.attempt}`
-    const worldChanged = signature !== this.worldSignature
+    const worldChanged =
+      signature !== this.worldSignature || world.spawn !== this.world?.spawn
+    const previous = this.world
+    const terrainChanged =
+      previous?.tiles !== world.tiles ||
+      previous?.objects !== world.objects ||
+      previous?.unlockedBounds !== world.unlockedBounds
     const optionsChanged =
       options.objectsVisible !== this.options.objectsVisible ||
       options.spawnVisible !== this.options.spawnVisible ||
@@ -119,7 +125,8 @@ export class ChunkManager {
       this.clearAllChunks()
       this.worldSignature = signature
       this.rebuildSpatialIndex(world)
-    } else if (optionsChanged) {
+    } else if (optionsChanged || terrainChanged) {
+      if (previous?.objects !== world.objects) this.rebuildSpatialIndex(world)
       for (const rec of this.chunks.values()) {
         rec.dirty = true
       }
@@ -181,6 +188,15 @@ export class ChunkManager {
 
     for (let cy = minVisibleCy; cy <= maxVisibleCy; cy++) {
       for (let cx = minVisibleCx; cx <= maxVisibleCx; cx++) {
+        const land = w.unlockedBounds
+        if (
+          land &&
+          (cx * cs >= land.x + land.width ||
+            (cx + 1) * cs <= land.x ||
+            cy * cs >= land.y + land.height ||
+            (cy + 1) * cs <= land.y)
+        )
+          continue
         const key = this.chunkKey(cx, cy)
         activeKeys.add(key)
 
@@ -349,6 +365,23 @@ export class ChunkManager {
         hdTextures: this.getHDTextures(),
       },
     )
+    const land = w.unlockedBounds
+    if (land) {
+      const ctx = tex.context,
+        px = this.config.tileRenderPx
+      const left = (land.x - startX) * px,
+        top = (land.y - startY) * px
+      const right = left + land.width * px,
+        bottom = top + land.height * px
+      ctx.fillStyle = '#415c3c'
+      ctx.fillRect(0, 0, Math.max(0, left), pixelH)
+      ctx.fillRect(Math.max(0, right), 0, Math.max(0, pixelW - right), pixelH)
+      ctx.fillRect(0, 0, pixelW, Math.max(0, top))
+      ctx.fillRect(0, Math.max(0, bottom), pixelW, Math.max(0, pixelH - bottom))
+      ctx.strokeStyle = '#f4d57a'
+      ctx.lineWidth = 4
+      ctx.strokeRect(left, top, land.width * px, land.height * px)
+    }
     tex.refresh()
   }
 

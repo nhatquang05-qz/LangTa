@@ -63,7 +63,7 @@ function categoryIcon(id: MenuCategoryId): GameIconName {
 
 export function BuildMenu() {
   const village = useGameView((s) => s.village)
-  const buildMenuOpen = useGameView((s) => s.buildMenuOpen)
+  const buildMenuOpen = useGameView((s) => s.activePanel === 'buildMenu')
   const activeBuildId = useGameView((s) => s.activeBuildId)
   const inputMode = useGameView((s) => s.inputMode)
   const previewRotation = useGameView((s) => s.previewRotation)

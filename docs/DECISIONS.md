@@ -1,5 +1,11 @@
 # Quyết định kỹ thuật
 
+## Đơn giản hóa gameplay · 2026-12-04
+
+- Navigation là dữ liệu dẫn xuất: bỏ cells khỏi snapshot mới và dựng lại khi tải; giữ tương thích save cũ.
+- MySQL dùng transaction và khóa world khi ghi revision; không thêm dependency runtime.
+- Save cũ không có unlockedBounds giữ toàn bộ đất; làng mới mở 32×32. Generator hiện vẫn sinh nền một lần, chưa lazy-generation từng vùng.
+
 ## Gameplay Experience Overhaul & Large World HD Foundation
 
 - **Chuyển định hướng mỹ thuật từ Pixel Art sang High-Resolution Stylized 2D (Non-Pixel Art):** Tắt hoàn toàn `pixelArt`, `roundPixels` và `image-rendering: pixelated`, chuyển sang `Phaser.AUTO` với `antialias: true`, `LINEAR` filtering và tách biệt kích thước ô logic (`32px`) với độ phân giải texture HD (`64px/tile` trên chunk; ảnh nguồn `128px–2048px`).

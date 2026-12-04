@@ -27,7 +27,7 @@ const PROD_STATUS_LABELS: Record<string, string> = {
 }
 
 export function EconomyPanel() {
-  const open = useGameView((s) => s.economyPanelOpen)
+  const open = useGameView((s) => s.activePanel === 'economyPanel')
   const village = useGameView((s) => s.village)
   const selection = useGameView((s) => s.selection)
   const toggleEconomyPanel = useGameView((s) => s.toggleEconomyPanel)
@@ -199,11 +199,7 @@ export function EconomyPanel() {
                     {FARM_STATE_LABELS[farm.state] ?? farm.state} (
                     {Math.round(farm.growthProgress * 100)}%)
                   </div>
-                  <div className="hint">
-                    Ẩm: {Math.round(farm.soilMoisture)}% · Màu mỡ:{' '}
-                    {Math.round(farm.soilFertility)}% · Đã gặt:{' '}
-                    {farm.totalHarvests}
-                  </div>
+                  <div className="hint">{farm.totalHarvests}</div>
                   <div className="switches">
                     <select
                       aria-label={`Cây trồng ${farm.id}`}

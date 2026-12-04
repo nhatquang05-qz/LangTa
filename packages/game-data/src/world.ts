@@ -57,3 +57,8 @@ export const worldGenerationConfig: WorldGenerationConfig = {
     },
   ],
 }
+export const landExpansionConfig = {
+  initialSize: 32,
+  step: 32,
+  levelsPerExpansion: 2,
+} as const
